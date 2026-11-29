@@ -1,5 +1,9 @@
 // Everything that differs between machines comes from the environment (see .env.example).
 import { randomBytes } from 'node:crypto'
+import { PROVIDERS } from './auth/providers/index.js'
+
+// CLIENT_ID -> clientId
+const camel = (key) => key.toLowerCase().replace(/_(\w)/g, (_, c) => c.toUpperCase())
 
 export function loadConfig(env = process.env) {
   const port = Number(env.PORT || 3210)
@@ -7,11 +11,15 @@ export function loadConfig(env = process.env) {
   const production = env.NODE_ENV === 'production'
   if (production && !env.SESSION_SECRET) throw new Error('SESSION_SECRET must be set in production.')
 
+  // A sign-in provider is on once every setting it needs is present.
   const providers = {}
-  for (const id of ['google', 'github']) {
-    const clientId = env[`${id.toUpperCase()}_CLIENT_ID`]
-    const clientSecret = env[`${id.toUpperCase()}_CLIENT_SECRET`]
-    if (clientId && clientSecret) providers[id] = { clientId, clientSecret }
+  for (const [id, { needs = ['CLIENT_ID', 'CLIENT_SECRET'], optional = [] }] of Object.entries(PROVIDERS)) {
+    const settings = {}
+    for (const key of [...needs, ...optional]) {
+      const value = env[`${id.toUpperCase()}_${key}`]
+      if (value) settings[camel(key)] = value
+    }
+    if (needs.every((key) => settings[camel(key)])) providers[id] = settings
   }
 
   return {

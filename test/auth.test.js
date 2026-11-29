@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { generateKeyPairSync, verify } from 'node:crypto'
 import { client, signIn, testApp, tokenFrom, uniqueEmail } from './helpers/app.js'
 
 test('nothing under /api works without signing in', async () => {
@@ -236,4 +237,177 @@ test('requests that change something are refused from another site', async () =>
   assert.equal(evil.statusCode, 403)
   const own = await c.request('POST', '/api/missions/switch', { id: 'qp' }, { origin: 'http://localhost:3210' })
   assert.equal(own.statusCode, 200)
+})
+
+// ---- The other providers: each differs from Google in some way worth pinning down.
+
+const ALL_PROVIDERS = {
+  MICROSOFT_CLIENT_ID: 'ms-id', MICROSOFT_CLIENT_SECRET: 'ms-secret',
+  FACEBOOK_CLIENT_ID: 'fb-id', FACEBOOK_CLIENT_SECRET: 'fb-secret',
+  LINKEDIN_CLIENT_ID: 'li-id', LINKEDIN_CLIENT_SECRET: 'li-secret',
+  X_CLIENT_ID: 'x-id', X_CLIENT_SECRET: 'x-secret',
+  LICHESS_CLIENT_ID: 'rankandfile.test',
+  CHESSCOM_CLIENT_ID: 'cc-id',
+}
+const idToken = (claims) => `h.${Buffer.from(JSON.stringify(claims)).toString('base64url')}.s`
+
+/** Answers the token request with `tokens` and any other request by the last part of its address. */
+function fakeProvider(tokens, pages = {}) {
+  const seen = []
+  const impl = async (url, opts = {}) => {
+    seen.push({ url, opts, body: new URLSearchParams(opts.body) })
+    if (opts.method === 'POST') return { ok: true, status: 200, json: async () => ({ access_token: 'at', ...tokens }) }
+    const page = pages[new URL(url).pathname.split('/').at(-1)]
+    if (!page) throw new Error(`unexpected ${url}`)
+    assert.equal(opts.headers.Authorization, 'Bearer at')
+    return { ok: true, status: 200, json: async () => page }
+  }
+  return { impl, seen }
+}
+
+/** Sign in with one provider and return where the user was sent, what was posted for the token, and who they are now. */
+async function signInWith(provider, fake, env = ALL_PROVIDERS) {
+  const ctx = await testApp({ env, fetchImpl: fake.impl })
+  const c = client(ctx.app)
+  const { to, back } = await oauth(c, provider, 'the-code')
+  const me = await c.get('/api/me')
+  return { ctx, c, to, back, token: fake.seen[0], email: me.statusCode === 200 ? me.json().email : null }
+}
+
+test('every provider is offered once its settings are present, in the listed order', async () => {
+  const { app } = await testApp({ env: { ...ALL_PROVIDERS, APPLE_CLIENT_ID: 'a', APPLE_TEAM_ID: 't', APPLE_KEY_ID: 'k', APPLE_PRIVATE_KEY: 'p' } })
+  assert.deepEqual((await app.inject({ url: '/auth/options' })).json().providers.map((p) => p.id),
+    ['chesscom', 'lichess', 'google', 'apple', 'microsoft', 'facebook', 'github', 'linkedin', 'x'])
+  // Apple needs all four of its values.
+  const partial = await testApp({ env: { APPLE_CLIENT_ID: 'a', APPLE_TEAM_ID: 't' } })
+  assert.equal((await partial.app.inject({ url: '/auth/apple/start' })).statusCode, 404)
+})
+
+test('Microsoft counts an email as verified only when the domain owner is', async () => {
+  const email = uniqueEmail('ms')
+  const ok = await signInWith('microsoft', fakeProvider({ id_token: idToken({ aud: 'ms-id', sub: `ms-${email}`, email, xms_edov: true }) }))
+  assert.equal(ok.to.searchParams.get('scope'), 'openid email')
+  assert.equal(ok.token.body.get('client_secret'), 'ms-secret')
+  assert.equal(ok.email, email)
+
+  const other = uniqueEmail('ms')
+  const unverified = await signInWith('microsoft', fakeProvider({ id_token: idToken({ aud: 'ms-id', sub: `ms-${other}`, email: other }) }))
+  assert.equal(unverified.back.headers.location, '/app#login-error=no-email')
+  const stolen = await signInWith('microsoft', fakeProvider({ id_token: idToken({ aud: 'another-app', sub: 's', email: other, xms_edov: true }) }))
+  assert.equal(stolen.back.headers.location, '/app#login-error=provider', 'an ID token made for another app is refused')
+  const none = await signInWith('microsoft', fakeProvider({}))
+  assert.equal(none.back.headers.location, '/app#login-error=provider', 'no ID token')
+})
+
+test('Chess.com signs in from the ID token, with or without a secret', async () => {
+  const email = uniqueEmail('cc')
+  const tokens = { id_token: idToken({ aud: 'cc-id', sub: `cc-${email}`, email, email_verified: true }) }
+  const r = await signInWith('chesscom', fakeProvider(tokens))
+  assert.equal(r.to.origin + r.to.pathname, 'https://oauth.chess.com/authorize')
+  assert.equal(r.to.searchParams.get('redirect_uri'), 'http://localhost:3210/auth/chesscom/callback')
+  assert.equal(r.token.url, 'https://oauth.chess.com/token')
+  assert.equal(r.token.body.has('client_secret'), false)
+  assert.ok(r.token.body.get('code_verifier'))
+  assert.equal(r.email, email)
+  assert.deepEqual((await r.c.get('/api/me')).json().methods, ['chesscom'])
+
+  const withSecret = await signInWith('chesscom', fakeProvider(tokens), { ...ALL_PROVIDERS, CHESSCOM_CLIENT_SECRET: 'cc-secret' })
+  assert.equal(withSecret.token.body.get('client_secret'), 'cc-secret')
+})
+
+test('Lichess signs in with PKCE alone', async () => {
+  const email = uniqueEmail('li')
+  const r = await signInWith('lichess', fakeProvider({}, { account: { id: `li-${email}` }, email: { email } }))
+  assert.equal(r.to.origin + r.to.pathname, 'https://lichess.org/oauth')
+  assert.equal(r.to.searchParams.get('client_id'), 'rankandfile.test')
+  assert.equal(r.to.searchParams.get('scope'), 'email:read')
+  assert.equal(r.token.body.has('client_secret'), false)
+  assert.ok(r.token.body.get('code_verifier'))
+  assert.equal(r.email, email)
+})
+
+test('LinkedIn is sent no PKCE values', async () => {
+  const email = uniqueEmail('in')
+  const r = await signInWith('linkedin', fakeProvider({}, { userinfo: { sub: `in-${email}`, email, email_verified: true } }))
+  assert.equal(r.to.searchParams.has('code_challenge'), false)
+  assert.ok(r.to.searchParams.get('state'))
+  assert.equal(r.token.url, 'https://www.linkedin.com/oauth/v2/accessToken')
+  assert.equal(r.token.body.has('code_verifier'), false)
+  assert.equal(r.token.body.get('client_secret'), 'li-secret')
+  assert.equal(r.email, email)
+
+  const other = uniqueEmail('in')
+  const unverified = await signInWith('linkedin', fakeProvider({}, { userinfo: { sub: `in-${other}`, email: other, email_verified: false } }))
+  assert.equal(unverified.back.headers.location, '/app#login-error=no-email')
+})
+
+test('X gets the client id and secret in a header, and gives a confirmed email or none', async () => {
+  const email = uniqueEmail('x')
+  const fake = fakeProvider({}, { me: { data: { id: `x-${email}`, confirmed_email: email } } })
+  const r = await signInWith('x', fake)
+  assert.equal(r.to.searchParams.get('scope'), 'users.read tweet.read users.email')
+  assert.equal(r.token.opts.headers.Authorization, `Basic ${Buffer.from('x-id:x-secret').toString('base64')}`)
+  assert.equal(r.token.body.has('client_id'), false)
+  assert.equal(r.token.body.has('client_secret'), false)
+  assert.ok(r.token.body.get('code_verifier'))
+  assert.ok(fake.seen.some((q) => q.url.endsWith('/2/users/me?user.fields=confirmed_email')))
+  assert.equal(r.email, email)
+
+  const none = await signInWith('x', fakeProvider({}, { me: { data: { id: 'x-nobody' } } }))
+  assert.equal(none.back.headers.location, '/app#login-error=no-email')
+})
+
+test('Facebook takes an address that arrives as confirmed', async () => {
+  const email = uniqueEmail('fb')
+  const r = await signInWith('facebook', fakeProvider({}, { me: { id: `fb-${email}`, email } }))
+  assert.equal(r.to.searchParams.get('scope'), 'email')
+  assert.equal(r.email, email)
+  const none = await signInWith('facebook', fakeProvider({}, { me: { id: 'fb-nobody' } }))
+  assert.equal(none.back.headers.location, '/app#login-error=no-email')
+})
+
+test('Apple gets a secret signed with the key, and its form POST is handed on to the usual callback', async () => {
+  const { privateKey, publicKey } = generateKeyPairSync('ec', { namedCurve: 'P-256' })
+  const pem = privateKey.export({ type: 'pkcs8', format: 'pem' })
+  const email = uniqueEmail('apple')
+  const fake = fakeProvider({ id_token: idToken({ aud: 'com.example.web', sub: `a-${email}`, email, email_verified: 'true' }) })
+  const env = { APPLE_CLIENT_ID: 'com.example.web', APPLE_TEAM_ID: 'TEAM', APPLE_KEY_ID: 'KEY', APPLE_PRIVATE_KEY: pem.replace(/\n/g, '\\n') }
+  const ctx = await testApp({ env, fetchImpl: fake.impl })
+  const c = client(ctx.app)
+
+  const to = new URL((await c.get('/auth/apple/start')).headers.location)
+  assert.equal(to.searchParams.get('response_mode'), 'form_post')
+  const state = to.searchParams.get('state')
+
+  // Apple's POST comes from its own site, without our cookies.
+  const posted = await ctx.app.inject({
+    method: 'POST', url: '/auth/apple/callback', payload: new URLSearchParams({ code: 'the-code', state }).toString(),
+    headers: { 'content-type': 'application/x-www-form-urlencoded', origin: 'https://appleid.apple.com' },
+  })
+  assert.equal(posted.statusCode, 200)
+  const next = posted.body.match(/url=([^"]+)"/)[1].replaceAll('&amp;', '&')
+  assert.equal(next, `/auth/apple/callback?code=the-code&state=${state}`)
+  assert.equal((await c.get(next)).headers.location, '/app')
+  assert.equal((await c.get('/api/me')).json().email, email)
+
+  const [head, claims, signature] = fake.seen[0].body.get('client_secret').split('.')
+  assert.deepEqual(JSON.parse(Buffer.from(head, 'base64url')), { alg: 'ES256', kid: 'KEY' })
+  const said = JSON.parse(Buffer.from(claims, 'base64url'))
+  assert.deepEqual([said.iss, said.sub, said.aud], ['TEAM', 'com.example.web', 'https://appleid.apple.com'])
+  assert.ok(verify('sha256', Buffer.from(`${head}.${claims}`), { key: publicKey, dsaEncoding: 'ieee-p1363' }, Buffer.from(signature, 'base64url')))
+
+  // The POST is for Apple alone, and other sites still cannot post anywhere else.
+  const form = { 'content-type': 'application/x-www-form-urlencoded', origin: 'https://evil.example' }
+  assert.equal((await ctx.app.inject({ method: 'POST', url: '/auth/google/callback', payload: 'code=x', headers: form })).statusCode, 404)
+  assert.equal((await ctx.app.inject({ method: 'POST', url: '/auth/logout', headers: { origin: 'https://evil.example' } })).statusCode, 403)
+})
+
+test('the privacy policy names the providers that are switched on', async () => {
+  const { app } = await testApp({ env: ALL_PROVIDERS })
+  const page = (await app.inject({ url: '/privacy' })).body
+  assert.match(page, /Chess\.com, Lichess, Google, Microsoft, Facebook, GitHub, LinkedIn or X/)
+  assert.doesNotMatch(page, /<b>Apple<\/b>/)
+  const bare = await testApp({ env: { GOOGLE_CLIENT_ID: '', GITHUB_CLIENT_ID: '' } })
+  assert.doesNotMatch((await bare.app.inject({ url: '/privacy' })).body, /GitHub/)
+  assert.match((await bare.app.inject({ url: '/terms' })).body, /You sign in with a link sent to your email;/)
 })

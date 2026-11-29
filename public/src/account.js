@@ -190,7 +190,10 @@ class CbWelcome extends View {
 }
 customElements.define('cb-welcome', CbWelcome)
 
-const METHOD = { google: 'Google', github: 'GitHub', email: 'Email link' }
+const METHOD = {
+  chesscom: 'Chess.com', lichess: 'Lichess', google: 'Google', apple: 'Apple', microsoft: 'Microsoft',
+  facebook: 'Facebook', github: 'GitHub', linkedin: 'LinkedIn', x: 'X', email: 'Email link',
+}
 
 /** Email, sign-in methods, email preferences, data download and deletion. */
 class CbAccount extends View {

@@ -6,6 +6,10 @@ import { GIFT_RENEW_DAYS } from '../services/billing.js'
 import { FREE_OPENINGS } from '../services/missions.js'
 import { EARLY_PLACES, EARLY_PRICE, FULL_PRICE } from '../services/pricing.js'
 import { esc, sitePage } from '../services/site.js'
+import { PROVIDERS } from '../services/auth/providers/index.js'
+
+/** "a, b or c" */
+const join = (items, word) => (items.length < 3 ? items.join(` ${word} `) : `${items.slice(0, -1).join(', ')} ${word} ${items.at(-1)}`)
 
 /** Both pages use the site's shell, set as a single column of text. */
 const layout = (config, path, title, description, body) => sitePage({
@@ -22,6 +26,9 @@ export default async function legalRoutes(app) {
   const { legal } = config
   // A missing detail shows as an obvious gap rather than a wrong statement.
   const v = (value, what) => (value ? esc(value) : `<mark>[${what} not set]</mark>`)
+  // The sign-in providers switched on here (see .env.example), so the text names the ones in use.
+  const signIn = Object.keys(PROVIDERS).filter((id) => config.providers[id]).map((id) => PROVIDERS[id].name)
+  const signInOr = join(signIn, 'or')
   const operator = v(legal.operator, 'operator name')
   const contact = legal.contact ? `<a href="mailto:${esc(legal.contact)}">${esc(legal.contact)}</a>` : v('', 'contact email')
 
@@ -33,7 +40,7 @@ export default async function legalRoutes(app) {
     <table>
       <tr><th>What</th><th>Why</th><th>Legal basis (GDPR)</th></tr>
       <tr><td>Your email address</td><td>To sign you in, to match your sign-in methods to one account, and to send sign-in links</td><td>Needed to provide the service</td></tr>
-      <tr><td>Your account id at Google or GitHub, if you sign in with them</td><td>To recognise you when you sign in again</td><td>Needed to provide the service</td></tr>
+      ${signIn.length ? `<tr><td>Your account id at ${signInOr}, if you sign in with ${signIn.length > 1 ? 'one of them' : 'it'}</td><td>To recognise you when you sign in again</td><td>Needed to provide the service</td></tr>` : ''}
       <tr><td>Your username on chess.com, on Lichess, or both, and the finished games those sites publish for it (moves of the opening, result, date, time control, and both players’ usernames and ratings)</td><td>To track your opening missions and score your games</td><td>Needed to provide the service</td></tr>
       <tr><td>The same games, counted together with every other player’s</td><td>To decide which openings, replies and plans to write lessons for next. We use only totals, such as how often a reply is played and how players score against it. No username, rating or single game appears in them, and a move met by fewer than 3 players is left out</td><td>Legitimate interest</td></tr>
       <tr><td>Your settings, missions and progress</td><td>To run the app for you</td><td>Needed to provide the service</td></tr>
@@ -53,8 +60,8 @@ export default async function legalRoutes(app) {
 
     <h2>Who else handles your data</h2>
     <ul>
-      <li><b>Google</b>: delivers our email, and signs you in if you choose Google. We ask Google only for your email address.</li>
-      <li><b>GitHub</b>: signs you in if you choose GitHub. We ask GitHub only for your email address.</li>
+      <li><b>Google</b>: delivers our email${config.providers.google ? ', and signs you in if you choose Google. We ask Google only for your email address' : ''}.</li>
+      ${signIn.filter((name) => name !== 'Google').map((name) => `<li><b>${name}</b>: signs you in if you choose ${name}. We ask ${name} only for your email address.</li>`).join('\n      ')}
       <li><b>Stripe</b>: takes payment if you subscribe, and receives your email address for receipts.</li>
       <li><b>chess.com</b> and <b>Lichess</b>: we ask each site’s public API for the games of the username you give us for it. A site you give no username for is never contacted about you.</li>
       <li>The company that hosts our server.</li>
@@ -62,15 +69,15 @@ export default async function legalRoutes(app) {
     <p><b>We do not sell your personal information, and we do not share it for advertising.</b> There are no advertising or analytics trackers on this site.</p>
 
     <h2>Cookies</h2>
-    <p>We set one cookie, which keeps you signed in, and a second one for a few minutes while you sign in with Google or GitHub.
+    <p>We set one cookie, which keeps you signed in, and a second one for a few minutes while you sign in with ${signInOr || 'an account elsewhere'}.
       Both are strictly necessary, so there is no cookie banner. We set no analytics or advertising cookies.</p>
 
     <h2>Where your data is and how long we keep it</h2>
-    <p>Our database is in ${v(legal.dataLocation, 'data location')}. Google, GitHub and Stripe may process data in the United States and elsewhere under their own safeguards.</p>
+    <p>Our database is in ${v(legal.dataLocation, 'data location')}. ${join([...new Set(['Google', ...signIn, 'Stripe'])], 'and')} may process data in the United States and elsewhere under their own safeguards.</p>
     <ul>
       <li>Account data: until you delete your account.</li>
       <li>An account whose terms were never accepted: deleted after one day.</li>
-      <li>Sign-in sessions: ${SESSION_DAYS} days after you last used them if you chose to be remembered or signed in with Google or GitHub; otherwise until you close your browser, or ${BRIEF_SESSION_HOURS} hours after you last used them. Emailed links: valid for ${LINK_MINUTES} minutes and removed within a day.</li>
+      <li>Sign-in sessions: ${SESSION_DAYS} days after you last used them if you chose to be remembered${signIn.length ? ` or signed in with ${signInOr}` : ''}; otherwise until you close your browser, or ${BRIEF_SESSION_HOURS} hours after you last used them. Emailed links: valid for ${LINK_MINUTES} minutes and removed within a day.</li>
       <li>Server logs: up to 30 days.</li>
       <li>Payment records: Stripe keeps invoices for as long as tax and accounting law requires, also after you delete your account.</li>
     </ul>
@@ -101,7 +108,7 @@ export default async function legalRoutes(app) {
       Rank and File is not affiliated with or endorsed by chess.com or Lichess.</p>
 
     <h2>Your account</h2>
-    <p>You must be 16 or older. You sign in with Google, GitHub or a link sent to your email; keep access to that email account secure, because it opens your Rank and File account.
+    <p>You must be 16 or older. You sign in with ${join([...signIn, 'a link sent to your email'], 'or')}; keep access to that email account secure, because it opens your Rank and File account.
       Give us only usernames that are yours.</p>
 
     <h2>Free use and membership</h2>

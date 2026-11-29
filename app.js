@@ -52,6 +52,8 @@ export function buildApp({ pool, config = loadConfig(), fetchImpl = fetch, maile
   app.addHook('onRequest', async (req, reply) => {
     if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) return
     const { origin } = req.headers
+    // The one exception is a sign-in provider returning the user with a form POST (see routes/auth.js).
+    if (req.routeOptions.config?.anyOrigin) return
     if (origin && origin !== config.origin) return reply.code(403).send({ error: 'That request came from another site.' })
   })
 
