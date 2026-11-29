@@ -77,15 +77,22 @@ npm test                # uses its own database, rank_and_file_test
 ```
 
 With an empty `.env` the app still runs for development: sign-in links are printed in the
-terminal instead of emailed, Google and GitHub sign-in are not offered, and membership is
+terminal instead of emailed, no outside sign-in (Google and the rest) is offered, and membership is
 not on sale.
 
 ## Accounts and sign-in
 
-There are no passwords. People sign in with Google, GitHub, or a link sent to their email.
+There are no passwords. People sign in with a link sent to their email, or with an account
+at Chess.com, Lichess, Google, Apple, Microsoft, Facebook, GitHub, LinkedIn or X. Each of
+those appears on the sign-in screen once its values are in `.env`; `.env.example` says what
+each needs and what to set up on the provider's side. The privacy policy and terms name
+whichever are switched on.
+
 An account is its verified email address, so every method that proves the same address opens
-the same account. To add a provider, copy `services/auth/providers/google.js`, list it in
-`services/auth/providers/index.js`, and add its id in `services/config.js`.
+the same account, and a provider that cannot vouch for the address is refused. To add a
+provider, copy `services/auth/providers/google.js` and list it in
+`services/auth/providers/index.js`; `services/auth/oauth.js` lists the options for providers
+that stray from the usual flow.
 
 Sign-in links are sent over SMTP (`services/mailer.js`), set up for Google Workspace's relay.
 The sending domain needs SPF and DKIM records.

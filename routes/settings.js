@@ -1,6 +1,6 @@
 import { adviceThreshold } from '../services/advice.js'
 import { locked } from '../services/engine.js'
-import { SITES, SITE_IDS, SITE_NAMES, usernamesOf } from '../services/sites.js'
+import { SITES, SITE_IDS, SITE_NAMES, USERNAME, usernamesOf } from '../services/sites.js'
 import { LAYOUTS, LAYOUT_DEVICES, openingsLayout } from '../services/store.js'
 import { MAX_PLIES } from '../services/chesscom.js'
 import { planView } from '../services/views.js'
@@ -18,7 +18,7 @@ export default async function settingsRoutes(app) {
     const body = req.body || {}
     const usernames = usernamesOf(body)
     for (const id of SITE_IDS) {
-      if (usernames[id] && !/^[A-Za-z0-9_-]{2,30}$/.test(usernames[id])) {
+      if (usernames[id] && !USERNAME.test(usernames[id])) {
         return reply.code(400).send({ error: `That ${SITES[id].name} username does not look right: use letters, numbers, dashes or underscores.` })
       }
     }

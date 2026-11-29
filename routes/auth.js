@@ -3,7 +3,10 @@ import { PROVIDERS } from '../services/auth/providers/index.js'
 import { authorizeUrl, completeSignIn, newAttempt } from '../services/auth/oauth.js'
 import { LINK_MINUTES, SESSION_DAYS, isEmail, normalizeEmail } from '../services/accounts.js'
 import { linkEmail } from '../services/mailer.js'
-import { APP_PATH } from '../services/site.js'
+import { APP_PATH, esc } from '../services/site.js'
+import { locked } from '../services/engine.js'
+import { MAX_PLIES } from '../services/chesscom.js'
+import { SITES, USERNAME, usernamesOf } from '../services/sites.js'
 
 export const SESSION_COOKIE = 'cb_sid'
 const cookieBase = (config) => ({ path: '/', httpOnly: true, sameSite: 'lax', secure: config.secureCookies })
@@ -12,7 +15,7 @@ export const sessionCookie = (config, remember) => ({ ...cookieBase(config), ...
 const ATTEMPT_COOKIE = 'cb_oauth'
 
 export default async function authRoutes(app) {
-  const { accounts, config, mailer, fetchImpl } = app.ctx
+  const { accounts, config, mailer, fetchImpl, store } = app.ctx
   const base = cookieBase(config)
   const enabled = (id) => (PROVIDERS[id] && config.providers[id] ? PROVIDERS[id] : null)
   const callbackUrl = (id) => `${config.baseUrl}/auth/${id}/callback`
@@ -23,6 +26,24 @@ export default async function authRoutes(app) {
     reply.setCookie(SESSION_COOKIE, id, sessionCookie(config, remember))
   }
   app.decorate('startSession', startSession)
+
+  /**
+   * Signing in with chess.com or Lichess says which account to follow there, so it is not asked for.
+   * A username already given for that site is left alone: changing one starts over, which is the user's call.
+   */
+  async function followAccount(userId, site, username) {
+    if (!SITES[site] || !USERNAME.test(username ?? '')) return
+    const mine = store.forUser(userId)
+    await locked(mine, async () => {
+      const p = await mine.loadProgress()
+      const usernames = usernamesOf(p.settings)
+      if (usernames[site]) return
+      p.settings = { ...p.settings, usernames: { ...usernames, [site]: username } }
+      // As when a site is added in Settings: nothing shorter is stored for it to re-read.
+      p.movesStored = { ...p.movesStored, [site]: MAX_PLIES }
+      await mine.saveProgress(p)
+    })
+  }
 
   /** What the sign-in screen should offer. */
   app.get('/auth/options', async () => ({
@@ -36,6 +57,20 @@ export default async function authRoutes(app) {
     const attempt = newAttempt()
     reply.setCookie(ATTEMPT_COOKIE, JSON.stringify({ ...attempt, provider: provider.id }), { ...base, signed: true, maxAge: 600 })
     return reply.redirect(authorizeUrl(provider, config.providers[provider.id], attempt, callbackUrl(provider.id)))
+  })
+
+  // Apple returns the user with a form POST from its own site. The browser leaves our cookies
+  // out of such a request, so this only hands the values on to the usual callback, as a link
+  // followed from our own page.
+  app.register(async (scope) => {
+    scope.addContentTypeParser('application/x-www-form-urlencoded', { parseAs: 'string' }, (req, body, done) => done(null, Object.fromEntries(new URLSearchParams(body))))
+    scope.post('/auth/:provider/callback', { config: { ...limit(20).config, anyOrigin: true } }, async (req, reply) => {
+      const provider = enabled(req.params.provider)
+      if (!provider?.formPost) return reply.code(404).send({ error: 'That sign-in method is not available.' })
+      const { code = '', state = '' } = req.body ?? {}
+      const next = esc(`/auth/${provider.id}/callback?${new URLSearchParams({ code: String(code), state: String(state) })}`)
+      return reply.type('text/html').send(`<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=${next}"><title>Signing in</title><p><a href="${next}">Continue</a></p>`)
+    })
   })
 
   app.get('/auth/:provider/callback', limit(20), async (req, reply) => {
@@ -62,6 +97,7 @@ export default async function authRoutes(app) {
     if (!profile.email || !profile.emailVerified) return fail('no-email')
 
     const userId = await accounts.signIn({ provider: provider.id, subject: profile.subject, email: profile.email })
+    await followAccount(userId, provider.id, profile.username)
     // There is no step here to ask, so a provider sign-in is remembered, as it always was.
     await startSession(reply, userId, { remember: true })
     return reply.clearCookie(ATTEMPT_COOKIE, base).redirect(APP_PATH)
