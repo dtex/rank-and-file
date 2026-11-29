@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs'
 import { ADVICE_WINDOW } from '../services/advice.js'
 import { FREE_OPENINGS } from '../services/missions.js'
-import { APP_PATH, ICON_TAGS, NAV, SITE_NAME, TAGLINE, boardHtml, esc, faq, pipsHtml, shareTags, sitePage } from '../services/site.js'
+import { APP_PATH, ICON_TAGS, NAV, SITE_NAME, TAGLINE, boardHtml, esc, faq, pipsHtml, schemaIds, shareTags, sitePage } from '../services/site.js'
 import { EARLY_PLACES, EARLY_PRICE, FULL_PRICE, earlyPlaces, priceFor } from '../services/pricing.js'
 import { DEFAULT_SETTINGS } from '../services/store.js'
 import { TREE_FILE, targetFor } from '../services/tree.js'
@@ -39,10 +39,18 @@ function tile(id, status, count) {
 
 const cta = (label = 'Start free') => `<a class="btn pri" href="${APP_PATH}">${label}</a>`
 
+/** Who publishes the site. Described here once; the site and the app point at it. */
+const organization = (config) => ({
+  '@context': 'https://schema.org', '@type': 'Organization', '@id': schemaIds(config).organization,
+  name: SITE_NAME, url: `${config.baseUrl}/`, logo: `${config.baseUrl}/icon-512.png`,
+})
+
+/** The app and its prices. Only the home page carries this; features and pricing are pages about it. */
 const software = (config) => ({
-  '@context': 'https://schema.org', '@type': 'SoftwareApplication',
+  '@context': 'https://schema.org', '@type': 'SoftwareApplication', '@id': schemaIds(config).app,
   name: SITE_NAME, url: `${config.baseUrl}/`, applicationCategory: 'GameApplication', operatingSystem: 'Web',
   description: 'Chess opening training that sets opening missions and tracks them against your own chess.com and Lichess games.',
+  author: { '@id': schemaIds(config).organization },
   offers: [
     { '@type': 'Offer', name: 'Free', price: '0', priceCurrency: 'USD', description: `${FREE_OPENINGS} openings` },
     { '@type': 'Offer', name: 'Membership, monthly', price: FULL_PRICE.month.toFixed(2), priceCurrency: 'USD' },
@@ -178,7 +186,12 @@ function home(config) {
     description: `${SITE_NAME} sets you one chess opening mission per colour and tracks it against your own chess.com and Lichess games. Free for your first ${FREE_OPENINGS} openings.`,
     body, share: SHARE,
     data: [
-      { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE_NAME, alternateName: 'Rank & File', url: `${config.baseUrl}/`, description: TAGLINE },
+      organization(config),
+      {
+        '@context': 'https://schema.org', '@type': 'WebSite', '@id': schemaIds(config).website,
+        name: SITE_NAME, alternateName: 'Rank & File', url: `${config.baseUrl}/`, description: TAGLINE,
+        publisher: { '@id': schemaIds(config).organization },
+      },
       software(config),
       questions.data,
     ],
@@ -236,7 +249,7 @@ function features(config) {
   return sitePage({
     config, path: '/features', title: 'Features',
     description: `Opening missions, a map of ${OPENINGS} chess openings, advice accuracy scores and a game log, all tracked against your own chess.com and Lichess games.`,
-    body, data: [questions.data],
+    body, data: [questions.data], about: schemaIds(config).app,
   })
 }
 
@@ -288,7 +301,7 @@ function pricing(config, onSale, offer) {
   return sitePage({
     config, path: '/pricing', title: 'Pricing',
     description: `${SITE_NAME} is free for your first ${FREE_OPENINGS} chess openings. Membership is ${PRICE.month} a month or ${PRICE.year} a year for all ${OPENINGS}${offer.early ? `, or $${offer.month} a month for the first ${EARLY_PLACES} subscribers` : ''}.`,
-    body, data: [software(config), questions.data],
+    body, data: [questions.data], about: schemaIds(config).app,
   })
 }
 

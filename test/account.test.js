@@ -160,6 +160,30 @@ test('the marketing site has the root, with a log in link to the app on every pa
     // Every answer in the data is also on the page for people to read.
     for (const q of faq.mainEntity) assert.ok(body.includes(`<h3>${q.name.replace(/&/g, '&amp;')}</h3>`), q.name)
   }
+  // The publisher, the site and the app are each described once, on the home page; the other pages point at them.
+  const dataOn = async (url) => [...(await app.inject({ url })).body.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].map((m) => JSON.parse(m[1]))
+  const base = 'https://chess.example'
+  const home = Object.fromEntries((await dataOn('/')).map((d) => [d['@type'], d]))
+  assert.deepEqual(Object.keys(home).sort(), ['FAQPage', 'Organization', 'SoftwareApplication', 'WebSite'])
+  assert.equal(home.Organization['@id'], `${base}/#organization`)
+  assert.equal(home.Organization.logo, `${base}/icon-512.png`)
+  assert.equal(home.WebSite['@id'], `${base}/#website`)
+  assert.equal(home.WebSite.publisher['@id'], home.Organization['@id'])
+  assert.equal(home.SoftwareApplication['@id'], `${base}/#app`)
+  assert.equal(home.SoftwareApplication.author['@id'], home.Organization['@id'])
+  for (const [url, name] of [['/features', 'Features'], ['/pricing', 'Pricing']]) {
+    const data = Object.fromEntries((await dataOn(url)).map((d) => [d['@type'], d]))
+    assert.deepEqual(Object.keys(data).sort(), ['BreadcrumbList', 'FAQPage', 'WebPage'], url)
+    assert.equal(data.WebPage['@id'], `${base}${url}`)
+    assert.equal(data.WebPage.name, `${name} · Rank and File`)
+    assert.ok(data.WebPage.description.length > 40, `${url} is described`)
+    assert.equal(data.WebPage.about['@id'], home.SoftwareApplication['@id'])
+    assert.equal(data.WebPage.isPartOf['@id'], home.WebSite['@id'])
+    assert.equal(data.BreadcrumbList.itemListElement[1].item, `${base}${url}`)
+  }
+  // The legal pages are not described: only their place in the site.
+  for (const url of ['/privacy', '/terms']) assert.deepEqual((await dataOn(url)).map((d) => d['@type']), ['BreadcrumbList'], url)
+  for (const url of ['/', '/features', '/pricing']) assert.doesNotMatch(JSON.stringify(await dataOn(url)), /\[[A-Z ,]+\]/, `${url} ships no placeholder`)
   assert.match((await app.inject({ url: '/pricing' })).body, /\$5<small> a month<\/small>/)
   const robots = (await app.inject({ url: '/robots.txt' })).body
   assert.match(robots, /Sitemap: https:\/\/chess\.example\/sitemap\.xml/)

@@ -39,6 +39,16 @@ export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '
 // "<" is escaped so no text in the data can close the script element.
 const jsonLd = (data) => `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`
 
+/**
+ * The addresses the schema.org data uses to name the publisher, the site and the app. Each is
+ * described once, on the home page; every other page points at these instead of describing it again.
+ */
+export const schemaIds = (config) => ({
+  organization: `${config.baseUrl}/#organization`,
+  website: `${config.baseUrl}/#website`,
+  app: `${config.baseUrl}/#app`,
+})
+
 const GLYPH = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' }
 
 /** The position after a line of moves, as the board markup the app draws. `flip` shows it from Black's side. */
@@ -83,8 +93,10 @@ export function faq(title, items) {
  * A whole public page. `path` is the page's own address, used for the canonical link and
  * to mark the current tab; `data` is a list of schema.org objects describing the page. `share`
  * is the title and description printed when the page is shared, where they differ from the page's own.
+ * `about` is the schema.org address of the thing the page is about; a page that names one is also
+ * described as a WebPage about it. The legal pages name nothing and are not described.
  */
-export function sitePage({ config, path, title, description, body, data = [], index = true, share = {} }) {
+export function sitePage({ config, path, title, description, body, data = [], index = true, share = {}, about }) {
   const url = `${config.baseUrl}${path === '/' ? '/' : path}`
   const fullTitle = path === '/' ? title : `${title} · ${SITE_NAME}`
   const crumbs = path === '/' ? [] : [{
@@ -94,6 +106,10 @@ export function sitePage({ config, path, title, description, body, data = [], in
       { '@type': 'ListItem', position: 2, name: title, item: url },
     ],
   }]
+  const page = about ? [{
+    '@context': 'https://schema.org', '@type': 'WebPage', '@id': url, url, name: fullTitle, description,
+    about: { '@id': about }, isPartOf: { '@id': schemaIds(config).website },
+  }] : []
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -106,7 +122,7 @@ export function sitePage({ config, path, title, description, body, data = [], in
   ${ICON_TAGS}
   <script src="/theme.js"></script>
   <link rel="stylesheet" href="/app.css">
-  ${[...data, ...crumbs].map(jsonLd).join('\n  ')}
+  ${[...page, ...crumbs, ...data].map(jsonLd).join('\n  ')}
 </head>
 <body class="site">
   <header class="mast">
