@@ -1,7 +1,7 @@
 // The privacy policy and terms of use. The text describes what this code does;
 // when either changes, update the other and bump POLICY_VERSION in services/accounts.js.
 // Have a lawyer review both before taking sign-ups.
-import { LINK_MINUTES, POLICY_VERSION, SESSION_DAYS } from '../services/accounts.js'
+import { BRIEF_SESSION_HOURS, LINK_MINUTES, POLICY_VERSION, SESSION_DAYS } from '../services/accounts.js'
 import { GIFT_RENEW_DAYS } from '../services/billing.js'
 import { FREE_OPENINGS } from '../services/missions.js'
 import { EARLY_PLACES, EARLY_PRICE, FULL_PRICE } from '../services/pricing.js'
@@ -70,7 +70,7 @@ export default async function legalRoutes(app) {
     <ul>
       <li>Account data: until you delete your account.</li>
       <li>An account whose terms were never accepted: deleted after one day.</li>
-      <li>Sign-in sessions: ${SESSION_DAYS} days after you last used them. Emailed links: valid for ${LINK_MINUTES} minutes and removed within a day.</li>
+      <li>Sign-in sessions: ${SESSION_DAYS} days after you last used them if you chose to be remembered or signed in with Google or GitHub; otherwise until you close your browser, or ${BRIEF_SESSION_HOURS} hours after you last used them. Emailed links: valid for ${LINK_MINUTES} minutes and removed within a day.</li>
       <li>Server logs: up to 30 days.</li>
       <li>Payment records: Stripe keeps invoices for as long as tax and accounting law requires, also after you delete your account.</li>
     </ul>

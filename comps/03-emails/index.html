@@ -1,0 +1,255 @@
+<title>Rank & File Emails</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@700&family=Playfair+Display:ital,wght@0,800;0,900;1,500&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+/* Layout: one column of five options, each an email at its real width beside short notes. The page wears the site's own tokens. */
+:root {
+  --bg: #FBFAF6; --surface2: #F0EEE6; --ink: #121212; --muted: #6B6B66; --line: #C9C7BF; --accent: #8A1C2B;
+  --head: "Playfair Display", Didot, Georgia, serif;
+  --text: "Source Serif 4", Georgia, serif;
+  --caps: "Libre Franklin", "Helvetica Neue", Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #141413; --surface2: #242421; --ink: #EDEBE4; --muted: #A3A199; --line: #3B3A36; --accent: #E58C99; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --bg: #141413; --surface2: #242421; --ink: #EDEBE4; --muted: #A3A199; --line: #3B3A36; --accent: #E58C99; color-scheme: dark; }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font: 17px/1.5 var(--text); }
+.pg { max-width: 1180px; margin: 0 auto; padding-block: 28px 90px; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+.pg h1, .pg h2 { font-family: var(--head); margin: 0; line-height: 1.08; text-wrap: balance; }
+.pg h1 { font-size: clamp(34px, 4.4vw, 52px); font-weight: 900; letter-spacing: -.012em; margin: 22px 0 8px; }
+.pg h1 em { font-weight: 500; }
+.caps { font: 700 11px/1.3 var(--caps); letter-spacing: .14em; text-transform: uppercase; }
+.top { border-bottom: 1px solid var(--ink); padding-bottom: 6px; color: var(--muted); display: flex; gap: 8px 18px; flex-wrap: wrap; }
+.stand { font-style: italic; color: var(--muted); margin: 0 0 14px; }
+.why { max-width: 46em; }
+.why p { margin: 0 0 10px; }
+
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 2; background: var(--bg); margin-top: 22px; border-top: 3px solid var(--ink); border-bottom: 1px solid var(--ink); padding: 10px 0; display: flex; gap: 10px 28px; flex-wrap: wrap; align-items: center; }
+.grp { display: flex; gap: 10px; align-items: center; color: var(--muted); }
+.seg { display: inline-flex; }
+.seg button { font: 700 11px/1.3 var(--caps); letter-spacing: .14em; text-transform: uppercase; padding: 7px 11px 6px; border: 1px solid var(--ink); border-radius: 0; background: none; color: var(--ink); cursor: pointer; white-space: nowrap; }
+.seg button + button { border-left: 0; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.inbox { margin-top: 26px; max-width: 760px; }
+.inbox .row { margin-top: 8px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 10px 0; display: flex; gap: 4px 16px; flex-wrap: wrap; align-items: baseline; font: 14px/1.4 -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+.inbox b { flex: none; }
+.inbox span { color: var(--muted); min-width: 0; }
+
+.opt { margin-top: 56px; display: grid; grid-template-columns: minmax(0, 640px) minmax(0, 1fr); gap: 20px 44px; align-items: start; }
+.opt > header { grid-column: 1 / -1; display: flex; gap: 14px; align-items: baseline; flex-wrap: wrap; border-top: 3px solid var(--ink); padding-top: 10px; }
+.opt .ltr { font: italic 500 40px/.8 var(--head); color: var(--accent); }
+.opt h2 { font-size: 28px; font-weight: 800; }
+.opt .rec { color: var(--accent); }
+.shot { min-width: 0; width: 100%; border: 1px solid var(--ink); box-shadow: 0 0 0 4px var(--bg), 0 0 0 5px var(--line); transition: max-width .2s; }
+.phone .shot { max-width: 375px; }
+.shot a { cursor: default; }
+.notes { min-width: 0; max-width: 34em; }
+.notes h3 { font: 700 11px/1.3 var(--caps); letter-spacing: .14em; text-transform: uppercase; margin: 0 0 8px; color: var(--muted); }
+.notes h3:not(:first-child) { margin-top: 20px; }
+.notes ul { margin: 0; padding-left: 20px; font-size: 16px; }
+.notes li { margin-bottom: 5px; }
+.needs { max-width: 46em; margin-top: 64px; border-top: 3px solid var(--ink); padding-top: 8px; }
+.needs ul { margin: 8px 0 0; padding-left: 20px; font-size: 16px; }
+.needs li { margin-bottom: 5px; }
+code { font: 13.5px ui-monospace, Menlo, monospace; }
+@media (max-width: 900px) { .opt { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .shot { transition: none; } }
+</style>
+
+<div class="pg" id="pg">
+  <div class="top caps"><span>Comps 03</span><span>Email templates</span></div>
+  <h1>Letters from Rank <em>&amp;</em> File</h1>
+  <p class="stand">Five ways to dress the two emails we send, so they look like they came from the site.</p>
+  <div class="why">
+    <p>Today both emails are three unstyled paragraphs and a blue link. Each option below keeps the wording from
+      <code>services/mailer.js</code> and adds a headline, the wordmark and the site's type and colours. Every one is built the way
+      email has to be: tables, inline styles, one column, no images.</p>
+  </div>
+
+  <div class="bar">
+    <div class="grp"><span class="caps">Email</span>
+      <span class="seg" id="seg-kind">
+        <button id="k-login" data-k="kind" data-v="login" aria-pressed="true">Sign-in link</button><button id="k-change" data-k="kind" data-v="change" aria-pressed="false">Confirm address</button>
+      </span></div>
+    <div class="grp"><span class="caps">Fonts</span>
+      <span class="seg" id="seg-fonts">
+        <button id="f-site" data-k="fonts" data-v="site" aria-pressed="true">Apple Mail</button><button id="f-fall" data-k="fonts" data-v="fall" aria-pressed="false">Gmail, Outlook</button>
+      </span></div>
+    <div class="grp"><span class="caps">Width</span>
+      <span class="seg" id="seg-width">
+        <button id="w-desk" data-k="width" data-v="desk" aria-pressed="true">Laptop</button><button id="w-phone" data-k="width" data-v="phone" aria-pressed="false">Phone</button>
+      </span></div>
+  </div>
+
+  <div class="inbox">
+    <span class="caps">In the inbox, the same for all five</span>
+    <div class="row"><b>Rank and File</b><span id="inbox-line"></span></div>
+  </div>
+
+  <div id="opts"></div>
+
+  <div class="needs">
+    <span class="caps">The same in every option</span>
+    <ul>
+      <li>The subject lines, the plain-text part and the link itself do not change. Only the <code>html</code> string in <code>linkEmail</code> does.</li>
+      <li>Each adds a headline and a line of hidden preview text, which the inbox shows after the subject.</li>
+      <li>Gmail and Outlook do not load web fonts, so most people will see Georgia and Arial. The Fonts switch shows that. Apple Mail
+        shows Playfair and Source Serif only if the email loads them from our server, which also tells the server the email was opened.
+        I would leave them out and let Apple Mail fall back to Didot, which is close.</li>
+      <li>The emails are light only. Mail apps that force dark mode will invert them; the near-black and off-white survive that well, the oxblood less so.</li>
+      <li>The buttons here go nowhere.</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+const P = '#FBFAF6', S2 = '#F0EEE6', INK = '#121212', MUT = '#6B6B66', LINE = '#C9C7BF', ACC = '#8A1C2B', SL = '#E3E8EB', SD = '#8CA2AE', PB = '#1B222A'
+const H = 'var(--eh)', T = 'var(--et)', C = 'var(--ec)'
+const FONTS = {
+  site: { '--eh': '"Playfair Display", Didot, Georgia, serif', '--et': '"Source Serif 4", Georgia, serif', '--ec': '"Libre Franklin", "Helvetica Neue", Arial, sans-serif' },
+  fall: { '--eh': 'Georgia, "Times New Roman", serif', '--et': 'Georgia, "Times New Roman", serif', '--ec': 'Arial, Helvetica, sans-serif' },
+}
+const MINUTES = 15
+const TAIL = `The link works once and expires in ${MINUTES} minutes. If you did not ask for it, you can ignore this email.`
+const TAGLINE = 'Chess training for the rest of us'
+const KINDS = {
+  login: { subject: 'Your Rank and File sign-in link', head: 'Your sign-in link', lead: 'Use this link to sign in to Rank and File.', cta: 'Sign in to Rank and File', kicker: 'Sign in', field: 'To' },
+  change: { subject: 'Confirm your new email address for Rank and File', head: 'Confirm your new address', lead: 'Confirm this address to use it for your Rank and File account.', cta: 'Confirm this address', kicker: 'Your account', field: 'New address' },
+}
+const now = new Date()
+const DATE = now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })
+const SHORT = now.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+
+// Pieces of email markup. Everything is inline, as it would be in mailer.js.
+const mark = (size, color = INK) => `<span style="font:900 ${size}px/1 ${H};letter-spacing:-.01em;color:${color}">Rank <em style="font-weight:500;font-style:italic">&amp;</em> File</span>`
+const caps = (s, color = MUT, size = 10.5) => `<span style="font:700 ${size}px/1.4 ${C};letter-spacing:.14em;text-transform:uppercase;color:${color}">${s}</span>`
+const btn = (label, bg = INK, fg = P) => `<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="${bg}" style="background:${bg}"><a href="#" style="display:inline-block;padding:14px 22px 13px;font:700 12px/1.3 ${C};letter-spacing:.14em;text-transform:uppercase;color:${fg};text-decoration:none">${label}</a></td></tr></table>`
+const para = (s, extra = '') => `<p style="margin:0 0 20px;font:17px/1.5 ${T};color:${INK};${extra}">${s}</p>`
+const small = (s, extra = '') => `<p style="margin:0;font:italic 14.5px/1.5 ${T};color:${MUT};${extra}">${s}</p>`
+const headline = (s, size = 30, extra = '') => `<h1 style="margin:0 0 12px;font:800 ${size}px/1.1 ${H};color:${INK};${extra}">${s}</h1>`
+const shell = (inner, { bg = P, pad = '32px 24px 36px', max = 520 } = {}) =>
+  `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${bg}" style="background:${bg}"><tr><td align="center" style="padding:${pad}">
+   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:${max}px"><tr><td align="left">${inner}</td></tr></table></td></tr></table>`
+
+const GLYPH = { K: '♔', Q: '♕', R: '♖', B: '♗', N: '♘', P: '♙', k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' }
+function board(fen, sq) {
+  const rows = fen.split('/').map((r, y) => {
+    let x = 0, out = ''
+    for (const ch of r) {
+      const n = Number(ch)
+      const cells = n ? Array(n).fill('') : [GLYPH[ch] + '︎']
+      for (const g of cells) { out += `<td width="${sq}" height="${sq}" align="center" valign="middle" bgcolor="${(x + y) % 2 ? SD : SL}" style="width:${sq}px;height:${sq}px;background:${(x + y) % 2 ? SD : SL};font:${Math.round(sq * .78)}px/${sq}px 'Apple Symbols','Segoe UI Symbol','Noto Sans Symbols2','DejaVu Sans',sans-serif;color:${PB}">${g}</td>`; x++ }
+    }
+    return `<tr>${out}</tr>`
+  }).join('')
+  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border:1px solid ${INK}"><tr><td style="padding:2px"><table role="presentation" cellpadding="0" cellspacing="0" border="0">${rows}</table></td></tr></table>`
+}
+
+const OPTIONS = [
+  {
+    name: 'The masthead', rec: true,
+    borrows: ['The site header, whole: dateline, wordmark, tagline, then the thick and thin rules of the navigation bar.', 'The black capitals button from the landing page.'],
+    watch: ['The tallest header of the five. On a phone the button sits just below the first screen.'],
+    html: (k) => shell(`
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+        <td style="padding-bottom:6px;border-bottom:1px solid ${INK}">${caps(DATE)}</td>
+        <td align="right" style="padding-bottom:6px;border-bottom:1px solid ${INK}">${caps('By email')}</td></tr></table>
+      <div style="text-align:center;padding:18px 0 14px">${mark(42)}
+        <div style="font:italic 15px/1.4 ${T};color:${MUT};padding-top:6px">${TAGLINE}</div></div>
+      <div style="border-top:3px solid ${INK};border-bottom:1px solid ${INK};padding:8px 0;text-align:center">
+        <span style="display:inline-block;padding-bottom:3px;border-bottom:2px solid ${ACC}">${caps(k.kicker, INK, 11)}</span></div>
+      <div style="padding-top:30px">${headline(k.head, 32)}${para(k.lead)}${btn(k.cta)}</div>
+      <div style="padding-top:22px">${small(TAIL)}</div>
+      <div style="margin-top:30px;border-top:1px solid ${LINE};padding-top:10px">${caps('Rank and File &nbsp;·&nbsp; ' + TAGLINE)}</div>`),
+  },
+  {
+    name: 'The diagram',
+    borrows: ['The chess column itself: a slate board with a caption, the way the landing page leads with one.', 'The board is the only colour, as on the site.'],
+    watch: ['Drawn here with chess symbols in table cells. Some mail apps swap the black pawn for an emoji, so the real one should be a small PNG served from our site, which most apps hide until the reader allows images.', 'The most to build and test.'],
+    html: (k) => shell(`
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+        <td style="padding-bottom:10px;border-bottom:3px solid ${INK}">${mark(26)}</td>
+        <td align="right" valign="bottom" style="padding-bottom:12px;border-bottom:3px solid ${INK}">${caps(k.kicker, ACC)}</td></tr></table>
+      <div style="padding-top:26px;font-size:0">
+        <div style="display:inline-block;vertical-align:top;width:214px;padding:0 26px 22px 0">${board('rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR', 26)}
+          <div style="font:14px/1.45 ${T};color:${MUT};padding-top:10px">${caps('Diagram', INK, 10)}&nbsp; After <i>1. e4</i>. The next move is yours.</div></div>
+        <div style="display:inline-block;vertical-align:top;width:100%;max-width:270px">${headline(k.head, 30)}${para(k.lead)}${btn(k.cta)}
+          <div style="padding-top:20px">${small(TAIL)}</div></div>
+      </div>
+      <div style="margin-top:26px;border-top:1px solid ${LINE};padding-top:10px">${caps('Rank and File &nbsp;·&nbsp; ' + TAGLINE)}</div>`),
+  },
+  {
+    name: 'The correspondence card',
+    borrows: ['Chess was played by post long before it was played online, one move to a card. This is that card: a ruled form with the details filled in.', 'The double border is the outline the site draws round every board.'],
+    watch: ['Shows the address the email was sent to. That is useful when confirming a new address, and it means passing the address into <code>linkEmail</code>.', 'The only option with a box, on a site that avoids them.'],
+    html: (k) => {
+      const row = (l, v) => `<tr><td width="112" valign="baseline" style="padding:8px 0 7px;border-bottom:1px solid ${LINE}">${caps(l)}</td><td valign="baseline" style="padding:8px 0 7px;border-bottom:1px solid ${LINE};font:16px/1.4 ${T};color:${INK};word-break:break-word">${v}</td></tr>`
+      return shell(`
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid ${LINE}"><tr><td style="padding:3px">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${P}" style="border:1px solid ${INK};background:${P}"><tr><td style="padding:22px 24px 26px">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+          <td>${mark(24)}</td><td align="right" valign="bottom">${caps('Correspondence', ACC)}</td></tr></table>
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:14px;border-top:3px solid ${INK}">
+          ${row(k.field, 'you@example.com')}${row('Sent', SHORT)}${row('Good for', `${MINUTES} minutes, one use`)}</table>
+        <div style="padding-top:26px">
+          <div style="font:italic 500 19px/1.2 ${H};color:${ACC};padding-bottom:4px">Your move.</div>
+          ${headline(k.head, 30)}${para(k.lead)}${btn(k.cta)}</div>
+      </td></tr></table></td></tr></table>
+      <div style="padding:16px 4px 0">${small('If you did not ask for this, you can ignore this email.')}</div>
+      <div style="padding:14px 4px 0">${caps('Rank and File &nbsp;·&nbsp; ' + TAGLINE)}</div>`, { bg: S2, pad: '28px 16px 32px' })
+    },
+  },
+  {
+    name: 'The back rank',
+    borrows: ['The board slate, used as a band of colour: one rank of eight squares under the wordmark, with the files lettered beneath. A rank and the files, which is the name.', 'The dark header is the board’s black piece colour, not the page ink.'],
+    watch: ['The most colour, and the least like the nearly black-and-white site.', 'The squares are plain table cells, so they show in every mail app with images off.'],
+    html: (k) => {
+      const sqs = [...'abcdefgh'].map((f, i) => `<td width="12.5%" height="34" bgcolor="${i % 2 ? SD : SL}" style="height:34px;background:${i % 2 ? SD : SL};font-size:0;line-height:0">&nbsp;</td>`).join('')
+      const files = [...'abcdefgh'].map((f) => `<td width="12.5%" align="center" style="padding-top:5px">${caps(f, MUT, 10)}</td>`).join('')
+      return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${PB}" style="background:${PB}"><tr><td align="center" style="padding:30px 24px 26px">
+          ${mark(38, P)}<div style="font:italic 15px/1.4 ${T};color:#B9C4CC;padding-top:7px">${TAGLINE}</div></td></tr></table>
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${P}" style="background:${P}"><tr>${sqs}</tr><tr>${files}</tr></table>` +
+        shell(`${caps(k.kicker, ACC)}<div style="padding-top:8px">${headline(k.head, 32)}${para(k.lead)}${btn(k.cta, PB)}</div>
+          <div style="padding-top:22px">${small(TAIL)}</div>`, { pad: '30px 24px 36px' })
+    },
+  },
+  {
+    name: 'The note',
+    borrows: ['Only the wordmark, the type and the oxblood accent. It reads like a short letter from a person.', 'Closest to what we send now, so the least likely to be treated as marketing by a spam filter.'],
+    watch: ['No button. The link is a line of text, which is a smaller target on a phone.', 'In Gmail, with fallback fonts, little is left to say whose email it is.'],
+    html: (k) => shell(`
+      <div style="padding-bottom:12px;border-bottom:1px solid ${INK}">${mark(24)}</div>
+      <div style="padding-top:26px">${para(k.lead.replace(/\.$/, ':'), 'margin-bottom:14px')}
+        <p style="margin:0 0 22px;font:600 19px/1.4 ${T}"><a href="#" style="color:${ACC};text-decoration:underline;text-underline-offset:3px">${k.cta}</a></p>
+        ${para(TAIL, `font-size:16px;color:${MUT};margin-bottom:26px`)}
+        <div style="font:italic 500 18px/1.3 ${H};color:${INK}">Rank &amp; File</div>
+        <div style="font:italic 14.5px/1.4 ${T};color:${MUT}">${TAGLINE}</div></div>`, { pad: '32px 24px 40px', max: 460 }),
+  },
+]
+
+const state = { kind: 'login', fonts: 'site', width: 'desk' }
+const pg = document.getElementById('pg'), opts = document.getElementById('opts')
+function render() {
+  const k = KINDS[state.kind]
+  for (const [name, value] of Object.entries(FONTS[state.fonts])) pg.style.setProperty(name, value)
+  pg.classList.toggle('phone', state.width === 'phone')
+  document.getElementById('inbox-line').textContent = `${k.subject} · ${k.lead} ${TAIL}`
+  opts.innerHTML = OPTIONS.map((o, i) => `<section class="opt">
+    <header><span class="ltr">${'abcde'[i]}</span><h2>${o.name}</h2>${o.rec ? '<span class="caps rec">Suggested</span>' : ''}</header>
+    <div class="shot">${o.html(k)}</div>
+    <div class="notes"><h3>What it borrows</h3><ul>${o.borrows.map((s) => `<li>${s}</li>`).join('')}</ul>
+      <h3>What to watch</h3><ul>${o.watch.map((s) => `<li>${s}</li>`).join('')}</ul></div>
+  </section>`).join('')
+  for (const b of document.querySelectorAll('.seg button')) b.setAttribute('aria-pressed', String(state[b.dataset.k] === b.dataset.v))
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('.seg button')
+  if (b) { state[b.dataset.k] = b.dataset.v; render(); return }
+  if (e.target.closest('.shot a')) e.preventDefault()
+})
+render()
+</script>

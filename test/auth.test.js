@@ -44,6 +44,69 @@ test('an emailed link signs in, then consent and a username are needed before th
   assert.equal((await c.get('/api/me')).statusCode, 401)
 })
 
+/** Sign in by emailed link, returning the client and the cookie the server set. */
+async function linkSignIn(ctx, body = {}) {
+  const email = uniqueEmail('remember')
+  const c = client(ctx.app)
+  await c.post('/auth/magic', { email })
+  const res = await c.post('/auth/magic/verify', { token: tokenFrom(ctx.mail.at(-1)), ...body })
+  assert.equal(res.statusCode, 200)
+  const session = async () => (await ctx.pool.query(
+    `select s.remember, extract(epoch from s.expires_at - now()) / 3600 as hours from sessions s join users u on u.id = s.user_id where u.email = $1`, [email])).rows[0]
+  const age = (interval) => ctx.pool.query(
+    `update sessions set last_seen_at = now() - $2::interval where user_id = (select id from users where email = $1)`, [email, interval])
+  return { c, cookie: res.cookies.find((k) => k.name === 'cb_sid'), session, age }
+}
+
+test('a sign-in is not remembered unless asked: the cookie goes with the browser and the session lasts a day unused', async () => {
+  const ctx = await testApp()
+  for (const body of [{}, { remember: 'yes' }, { remember: false }]) {
+    const { c, cookie, session, age } = await linkSignIn(ctx, body)
+    assert.equal(cookie.maxAge, undefined, 'a cookie with no lifetime ends with the browser')
+    assert.equal(cookie.expires, undefined)
+    let s = await session()
+    assert.equal(s.remember, false)
+    assert.ok(s.hours > 23 && s.hours <= 24)
+
+    await ctx.pool.query(`update sessions set expires_at = now() + interval '2 hours' where remember = false and last_seen_at > now() - interval '1 minute'`)
+    await age('2 hours')
+    const res = await c.get('/api/me')
+    assert.equal(res.statusCode, 200)
+    assert.equal(res.cookies.find((k) => k.name === 'cb_sid'), undefined, 'the cookie is not made to last')
+    s = await session()
+    assert.ok(s.hours > 23 && s.hours <= 24, 'using it gives it another day')
+  }
+})
+
+test('a remembered sign-in lasts 30 days from its last use, cookie included', async () => {
+  const ctx = await testApp()
+  const { c, cookie, session, age } = await linkSignIn(ctx, { remember: true })
+  assert.equal(cookie.maxAge, 30 * 86400)
+  assert.equal((await session()).remember, true)
+
+  const soon = await c.get('/api/me')
+  assert.equal(soon.cookies.length, 0, 'nothing is re-sent within the day')
+
+  await age('2 days')
+  await ctx.pool.query(`update sessions set expires_at = now() + interval '28 days' where remember and last_seen_at < now() - interval '1 day'`)
+  const sid = c.jar.get('cb_sid')
+  const later = await c.get('/api/me')
+  assert.equal(later.statusCode, 200)
+  const again = later.cookies.find((k) => k.name === 'cb_sid')
+  assert.deepEqual([again.value, again.maxAge, again.httpOnly, again.sameSite], [sid, 30 * 86400, true, 'Lax'], 'the same cookie, for another 30 days')
+  const s = await session()
+  assert.ok(s.hours > 29 * 24 && s.hours <= 30 * 24)
+})
+
+test('the link to confirm a new address is told apart from a sign-in link', async () => {
+  const ctx = await testApp()
+  const c = await signIn(ctx)
+  assert.match(ctx.mail.at(-1).text, /\/app#magic=/)
+  const res = await c.post('/api/account/email', { email: uniqueEmail('new') })
+  assert.equal(res.statusCode, 200)
+  assert.match(ctx.mail.at(-1).text, /\/app#confirm=/)
+})
+
 test('session and token values are stored only as hashes', async () => {
   const ctx = await testApp()
   const c = await signIn(ctx, uniqueEmail(), { ready: false })

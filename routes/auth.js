@@ -6,18 +6,21 @@ import { linkEmail } from '../services/mailer.js'
 import { APP_PATH } from '../services/site.js'
 
 export const SESSION_COOKIE = 'cb_sid'
+const cookieBase = (config) => ({ path: '/', httpOnly: true, sameSite: 'lax', secure: config.secureCookies })
+/** A remembered session's cookie is kept for as long as the session; any other goes when the browser closes. */
+export const sessionCookie = (config, remember) => ({ ...cookieBase(config), ...(remember ? { maxAge: SESSION_DAYS * 86400 } : {}) })
 const ATTEMPT_COOKIE = 'cb_oauth'
 
 export default async function authRoutes(app) {
   const { accounts, config, mailer, fetchImpl } = app.ctx
-  const cookieBase = { path: '/', httpOnly: true, sameSite: 'lax', secure: config.secureCookies }
+  const base = cookieBase(config)
   const enabled = (id) => (PROVIDERS[id] && config.providers[id] ? PROVIDERS[id] : null)
   const callbackUrl = (id) => `${config.baseUrl}/auth/${id}/callback`
   const limit = (max) => ({ config: { rateLimit: { max, timeWindow: '1 minute' } } })
 
-  async function startSession(reply, userId) {
-    const id = await accounts.createSession(userId)
-    reply.setCookie(SESSION_COOKIE, id, { ...cookieBase, maxAge: SESSION_DAYS * 86400 })
+  async function startSession(reply, userId, { remember = false } = {}) {
+    const id = await accounts.createSession(userId, { remember })
+    reply.setCookie(SESSION_COOKIE, id, sessionCookie(config, remember))
   }
   app.decorate('startSession', startSession)
 
@@ -31,12 +34,12 @@ export default async function authRoutes(app) {
     const provider = enabled(req.params.provider)
     if (!provider) return reply.code(404).send({ error: 'That sign-in method is not available.' })
     const attempt = newAttempt()
-    reply.setCookie(ATTEMPT_COOKIE, JSON.stringify({ ...attempt, provider: provider.id }), { ...cookieBase, signed: true, maxAge: 600 })
+    reply.setCookie(ATTEMPT_COOKIE, JSON.stringify({ ...attempt, provider: provider.id }), { ...base, signed: true, maxAge: 600 })
     return reply.redirect(authorizeUrl(provider, config.providers[provider.id], attempt, callbackUrl(provider.id)))
   })
 
   app.get('/auth/:provider/callback', limit(20), async (req, reply) => {
-    const fail = (code) => reply.clearCookie(ATTEMPT_COOKIE, cookieBase).redirect(`${APP_PATH}#login-error=${code}`)
+    const fail = (code) => reply.clearCookie(ATTEMPT_COOKIE, base).redirect(`${APP_PATH}#login-error=${code}`)
     const provider = enabled(req.params.provider)
     if (!provider) return fail('unavailable')
 
@@ -59,8 +62,9 @@ export default async function authRoutes(app) {
     if (!profile.email || !profile.emailVerified) return fail('no-email')
 
     const userId = await accounts.signIn({ provider: provider.id, subject: profile.subject, email: profile.email })
-    await startSession(reply, userId)
-    return reply.clearCookie(ATTEMPT_COOKIE, cookieBase).redirect(APP_PATH)
+    // There is no step here to ask, so a provider sign-in is remembered, as it always was.
+    await startSession(reply, userId, { remember: true })
+    return reply.clearCookie(ATTEMPT_COOKIE, base).redirect(APP_PATH)
   })
 
   // Always answers the same way, so it cannot be used to find out who has an account.
@@ -90,13 +94,14 @@ export default async function authRoutes(app) {
       return { purpose: link.purpose }
     }
     const userId = await accounts.signIn({ provider: 'email', subject: link.email, email: link.email })
-    await startSession(reply, userId)
+    // Remembered only when the box on the confirmation page was ticked.
+    await startSession(reply, userId, { remember: req.body?.remember === true })
     return { purpose: link.purpose }
   })
 
   app.post('/auth/logout', async (req, reply) => {
     await accounts.endSession(req.cookies[SESSION_COOKIE])
-    reply.clearCookie(SESSION_COOKIE, cookieBase)
+    reply.clearCookie(SESSION_COOKIE, base)
     return { ok: true }
   })
 

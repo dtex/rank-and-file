@@ -40,7 +40,7 @@ export function client(app) {
   }
 }
 
-export const tokenFrom = (message) => message.text.match(/#magic=([\w-]+)/)[1]
+export const tokenFrom = (message) => message.text.match(/#(?:magic|confirm)=([\w-]+)/)[1]
 
 /** Sign in by emailed link. With `ready`, also accept the terms and set a chess.com username. */
 export async function signIn(ctx, email = uniqueEmail(), { ready = true, marketing = false, username = 'me' } = {}) {

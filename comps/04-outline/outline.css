@@ -1,0 +1,102 @@
+/* Three ways to draw the outline. These rules would replace the "outline" block in public/app.css with whichever
+   option is built. The fonts and the small ? squares come from ../02-openings-list/views.css. */
+.otools { align-items: baseline; }
+.otools .fine { margin-right: auto; }
+.quiet { font: italic 400 14px var(--text); color: var(--muted); letter-spacing: 0; text-transform: none; }
+.inside { font: italic 400 14px var(--text); color: var(--muted); white-space: nowrap; }
+.fogs { color: var(--muted); font: 400 14px var(--text); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.fogs .q { width: 15px; height: 15px; font-size: 10px; vertical-align: -2px; margin: 0 3px 0 6px; }
+.fogs .q:first-child { margin-left: 0; }
+
+/* A · Variations: set like a chess book's tree of variations. The move leads, and lines join each reply to its parent. */
+.va, .va ul { list-style: none; margin: 0; padding: 0; }
+.va > li { border-top: 1px solid var(--ink); padding: 7px 0 9px; }
+.va > li:last-child { border-bottom: 1px solid var(--ink); }
+.va ul { margin-left: 8px; }
+.va ul > li { position: relative; padding-left: 20px; }
+.va ul > li::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; border-left: 1px solid var(--line); }
+.va ul > li:last-child::before { bottom: auto; height: 17px; }
+.va ul > li::after { content: ""; position: absolute; left: 0; top: 17px; width: 13px; border-top: 1px solid var(--line); }
+.vr { display: flex; align-items: center; gap: 9px; min-height: 34px; }
+.fold { flex: none; width: 17px; height: 17px; padding: 0; border: 1px solid var(--ink); background: var(--bg); display: grid; place-items: center; font: 700 13px/1 var(--caps); letter-spacing: 0; color: var(--ink); position: relative; z-index: 1; }
+.fold.none { border: 0; background: none; width: 0; margin-right: -9px; }
+.vn { display: flex; align-items: baseline; gap: 0 9px; flex-wrap: wrap; min-width: 0; color: var(--ink); text-decoration: none; }
+.vn .dot { margin-right: 0; align-self: center; }
+.vn .mvn { font: 800 18px/1.2 var(--head); min-width: 58px; }
+.vn .nm { font: 400 17px/1.3 var(--text); }
+.vn:hover .nm { text-decoration: underline; text-underline-offset: 3px; }
+.va > li > .vr .mvn { font-size: 24px; min-width: 66px; }
+.va > li > .vr .nm { font: 800 20px/1.2 var(--head); }
+.vr .dots { flex: 1; min-width: 14px; border-bottom: 1px dotted var(--line); transform: translateY(4px); }
+.vst { flex: none; display: flex; gap: 8px; align-items: center; color: var(--muted); white-space: nowrap; }
+.vr.active .mvn, .vr.active .vst { color: var(--accent); }
+.vr.active .nm { font-weight: 600; }
+.vr.active .pips i { border-color: var(--accent); } .vr.active .pips i.on { background: var(--accent); }
+.vr.parked .vn { opacity: .62; }
+.vfog { min-height: 30px; display: flex; align-items: center; gap: 6px; }
+
+/* B · Diagrams: each row carries its position, so the slate boards step down the page as the lines deepen. */
+.da, .da ul { list-style: none; margin: 0; padding: 0; }
+.da ul { margin-left: 36px; }
+.da { border-top: 1px solid var(--ink); }
+.dr { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 18px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.dr .board { --sq: 9px; margin: 3px; }
+.dr.active .board { outline: 3px solid var(--accent); outline-offset: 2px; }
+.dr.parked .board, .dr.parked .dt .nm { opacity: .6; }
+.dt { display: flex; flex-direction: column; gap: 2px; align-items: flex-start; min-width: 0; }
+.dt .nm { font: 800 20px/1.15 var(--head); text-decoration: none; }
+.dt .nm:hover { text-decoration: underline; text-underline-offset: 3px; }
+.dt .mv { font-size: 15px; color: var(--muted); }
+.dt .mv b { color: var(--ink); font-weight: 600; }
+.dt .more { display: flex; gap: 6px 16px; flex-wrap: wrap; align-items: center; margin-top: 3px; }
+.dt .more button { font-size: 10.5px; }
+.dst { display: flex; gap: 8px; align-items: center; color: var(--muted); white-space: nowrap; }
+.dr.active .dst, .dr.active .dt .mv b { color: var(--accent); }
+.dr.active .pips i { border-color: var(--accent); } .dr.active .pips i.on { background: var(--accent); }
+
+/* C · Chapters: each first move heads a chapter, and the rules between rows shorten as the lines deepen. */
+.ch { margin-bottom: 26px; }
+.chh { display: flex; align-items: baseline; gap: 12px; border-top: 3px solid var(--ink); padding: 10px 0 10px; }
+.chh a { display: flex; align-items: baseline; gap: 4px 12px; flex-wrap: wrap; text-decoration: none; min-width: 0; flex: 1; }
+.chh .mvn { font: italic 500 26px/1 var(--head); color: var(--accent); }
+.chh h3 { font-size: 28px; font-weight: 900; letter-spacing: -.01em; }
+.chh a:hover h3 { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.cl, .cl ul { list-style: none; margin: 0; padding: 0; }
+.cl ul { margin-left: 26px; }
+.cr { display: flex; align-items: center; gap: 8px; padding: 10px 0; border-top: 1px solid var(--line); }
+.chev { flex: none; width: 18px; height: 22px; padding: 0; border: 0; background: none; font: 400 22px/1 var(--text); letter-spacing: 0; color: var(--ink); display: grid; place-items: center; transition: transform .15s; }
+button.chev:hover { background: none; color: var(--accent); }
+.chev[aria-expanded="true"] { transform: rotate(90deg); }
+.cn { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 2px 10px; flex-wrap: wrap; text-decoration: none; }
+.cn .dot { margin-right: 0; align-self: center; }
+.cn .nm { font: 800 18px/1.2 var(--head); }
+.cn:hover .nm { text-decoration: underline; text-underline-offset: 3px; }
+.cn .mv { font-size: 15px; color: var(--muted); }
+.cst { flex: none; display: flex; gap: 8px; align-items: center; color: var(--muted); white-space: nowrap; }
+.cr.done .pips i, .chh.done .pips i { border-color: var(--muted); } .cr.done .pips i.on, .chh.done .pips i.on { background: var(--muted); }
+.cr.active .cst, .cr.active .cn .mv { color: var(--accent); }
+.cr.active .pips i { border-color: var(--accent); } .cr.active .pips i.on { background: var(--accent); }
+.cr.parked .cn { opacity: .62; }
+.cr.cfog { color: var(--muted); padding-left: 26px; }
+
+@media (max-width: 860px) {
+  .vr, .cr { flex-wrap: wrap; row-gap: 2px; }
+  .vr { padding: 4px 0; }
+  .vr .dots { display: none; }
+  .vn { flex: 1; }
+  .vn .mvn { min-width: 0; }
+  .vst { flex-basis: 100%; padding-left: 26px; }
+  .vr:has(.fold.none) .vst { padding-left: 0; }
+  .va ul > li { padding-left: 15px; } .va ul > li::after { width: 9px; }
+  .va > li > .vr .mvn { font-size: 20px; min-width: 0; } .va > li > .vr .nm { font-size: 18px; }
+  .da ul { margin-left: 14px; }
+  .dr { grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; }
+  .dr .board { --sq: 8px; }
+  .dst { grid-column: 2; }
+  .dt .nm { font-size: 18px; }
+  .chh { flex-wrap: wrap; row-gap: 4px; } .chh h3 { font-size: 23px; } .chh .mvn { font-size: 21px; }
+  .chh a { flex: 1 1 0; order: 1; } .chh .chev { order: 2; } .chh .cst { order: 3; padding-left: 0; }
+  .cl ul { margin-left: 14px; }
+  .cst { flex-basis: 100%; padding-left: 26px; }
+}
+@media (prefers-reduced-motion: reduce) { .chev { transition: none; } }

@@ -71,12 +71,12 @@ customElements.define('cb-login', CbLogin)
 
 /** Reached from an emailed link. The button makes the request, so a mail scanner opening the link changes nothing. */
 class CbMagic extends View {
-  static properties = { token: {}, busy: { state: true }, error: { state: true }, done: { state: true } }
+  static properties = { token: {}, signIn: { attribute: false }, remember: { state: true }, busy: { state: true }, error: { state: true }, done: { state: true } }
 
   async confirm() {
     this.busy = true
     try {
-      const res = await api('/auth/magic/verify', { method: 'POST', body: { token: this.token } })
+      const res = await api('/auth/magic/verify', { method: 'POST', body: { token: this.token, remember: !!this.remember } })
       if (res.purpose === 'change_email') this.done = true
       else location.replace(APP_PATH)
     } catch (err) {
@@ -90,6 +90,11 @@ class CbMagic extends View {
     if (this.done) return gate(html`<h2>Email address confirmed</h2><p>Your account now uses the new address.</p><a class="btn pri" href=${APP_PATH}>Continue</a>`)
     if (this.error) return gate(html`<h2>That link did not work</h2><p>${this.error}</p><a class="btn" href=${APP_PATH}>Back to sign-in</a>`)
     return gate(html`<h2>Almost there</h2><p>Select the button to finish.</p>
+      ${this.signIn
+        ? html`<div><label class="check"><input id="magic-remember" type="checkbox" .checked=${!!this.remember} @change=${(e) => (this.remember = e.target.checked)}>
+              <span>Remember me on this computer</span></label>
+            <p class="fine caution">Only use this on your own device. Anyone else who uses this browser could open your account.</p></div>`
+        : nothing}
       <div><button class="pri" ?disabled=${this.busy} @click=${() => this.confirm()}>${this.busy ? 'One moment…' : 'Continue to Rank and File'}</button></div>`)
   }
 }

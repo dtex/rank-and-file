@@ -37,11 +37,13 @@ class CbApp extends View {
 
   async connectedCallback() {
     super.connectedCallback()
-    // An emailed link arrives as #magic=<token>. Take it out of the address bar straight away.
-    const magic = location.hash.match(/^#magic=([\w-]+)$/)
+    // An emailed link arrives as #magic=<token> to sign in, or #confirm=<token> for a new address.
+    // Take it out of the address bar straight away.
+    const magic = location.hash.match(/^#(magic|confirm)=([\w-]+)$/)
     const loginError = location.hash.match(/^#login-error=([\w-]+)$/)
     if (magic || loginError) history.replaceState(null, '', APP_PATH)
-    this.magic = magic?.[1] ?? null
+    this.magic = magic?.[2] ?? null
+    this.magicConfirms = magic?.[1] === 'confirm'
     this.loginError = loginError?.[1] ?? null
 
     window.addEventListener('hashchange', () => (this.route = this.readRoute()))
@@ -229,7 +231,7 @@ class CbApp extends View {
   }
 
   render() {
-    if (this.magic) return html`<cb-magic .token=${this.magic}></cb-magic>`
+    if (this.magic) return html`<cb-magic .token=${this.magic} .signIn=${!this.magicConfirms}></cb-magic>`
     if (!this.booted) return html`<div class="page"><p class="muted">Loading…</p></div>`
     if (!this.me) return html`<cb-login .error=${this.loginError}></cb-login>`
     if (this.me.needsConsent) return html`<cb-consent .me=${this.me}></cb-consent>`

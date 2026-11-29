@@ -1,6 +1,11 @@
 // Create the database if needed and apply pending migrations: `npm run migrate`.
 import { createPool, ensureDatabase, migrate } from '../services/db.js'
 
+// Settings come from .env when there is one, as they do for the app itself.
+try {
+  process.loadEnvFile()
+} catch { /* no .env file: use the environment as it is */ }
+
 if (await ensureDatabase()) console.log('Created the database.')
 const pool = createPool()
 try {

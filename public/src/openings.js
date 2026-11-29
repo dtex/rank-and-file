@@ -12,11 +12,11 @@ const deviceType = () => (MOBILE.matches ? 'mobile' : 'desktop')
 
 const LAYOUTS = [['map', 'Map'], ['outline', 'Outline']]
 
-/** The uncovered openings as a tree under the starting position, with the fog hanging off its parents. */
+/** The uncovered openings as a tree under the starting position, each with the unexplored lines that leave it. */
 function buildTree(state) {
-  const items = new Map(state.nodes.map((n) => [n.id, { id: n.id, node: n, kids: [] }]))
+  const items = new Map(state.nodes.map((n) => [n.id, { id: n.id, node: n, kids: [], fog: [] }]))
   for (const n of state.nodes) if (n.parent) items.get(n.parent)?.kids.push(items.get(n.id))
-  for (const f of state.fog) items.get(f.parent)?.kids.push({ id: `fog-${f.fid}`, fog: f, kids: [] })
+  for (const f of state.fog) items.get(f.parent)?.fog.push(f)
   return { root: items.get('start'), items }
 }
 
@@ -30,7 +30,29 @@ function ancestorsOf(state, ids) {
   return out
 }
 
-const STATUS_WORD = { active: 'Active mission', parked: 'Parked', done: 'Complete' }
+const STATUS_WORD = { active: 'Mission', parked: 'Parked' }
+const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`
+const FOG_TITLE = 'Finishing a mission uncovers the hidden opening that is most popular on chess.com.'
+
+/** Unexplored lines as small squares with a count: white ones, then black. */
+function fogCount(fog) {
+  if (!fog.length) return nothing
+  return html`<span class="fogs" title=${FOG_TITLE}>${['w', 'b'].map((s) => {
+    const n = fog.filter((f) => f.side === s).length
+    return n ? html`<b class="q ${s}" role="img" aria-label="${sideName(s)} lines, unexplored">?</b>${n}` : nothing
+  })}</span>`
+}
+const fogWords = (fog) => ['w', 'b'].map((s) => [fog.filter((f) => f.side === s).length, s]).filter(([n]) => n)
+  .map(([n, s]) => plural(n, `${sideName(s)} line`)).join(' and ')
+
+/** What a folded opening is hiding: the openings under it and the unexplored lines among them. */
+function inside(it) {
+  let openings = 0
+  let fog = it.fog.length
+  const count = (x) => { for (const k of x.kids) { openings++; fog += k.fog.length; count(k) } }
+  count(it)
+  return [openings && plural(openings, 'opening'), fog && `${fog} unexplored`].filter(Boolean).join(', ') + ' inside'
+}
 
 class CbOutline extends View {
   static properties = {
@@ -61,47 +83,73 @@ class CbOutline extends View {
     this.open = on ? new Set(this.state.nodes.filter((n) => n.id !== 'start').map((n) => n.id)) : new Set()
   }
 
-  renderItem(it) {
-    if (it.fog) {
-      const f = it.fog
-      const label = html`<b class=${f.side}>?</b><span>${sideName(f.side)} line, unexplored</span>`
-      // Only an admin's rows carry an id: they open the study page without uncovering anything.
-      return html`<li class="ofog"><span class="twist" aria-hidden="true"></span>${f.id
-        ? html`<a href="#opening-${f.id}" title="View this hidden opening's page">${label}</a>`
-        : html`<span title="Finishing a mission uncovers the hidden opening that is most popular on chess.com.">${label}</span>`}</li>`
+  /** Progress as dots. A finished opening shows only its dots; a mission or a parked opening is named too. */
+  renderStatus(n) {
+    const word = n.status === 'done' ? '' : STATUS_WORD[n.status] ?? n.status
+    return html`<span class="cst">${n.struggling
+        ? html`<span class="caps vs" title="${n.struggling.games} games against stronger opponents, scoring ${n.struggling.score}%">${n.struggling.score}% v stronger</span>`
+        : nothing}${n.adviceMission ? html`<span class="flag" title="Advice mission: follow this opening's ideas more closely">!</span>` : nothing}
+      ${word ? html`<span class="caps">${word}</span>` : nothing}${pips(n.count, n.target)}</span>`
+  }
+
+  renderChevron(n, open) {
+    return html`<button class="chev" aria-expanded=${open ? 'true' : 'false'} aria-label="${open ? 'Hide' : 'Show'} what comes after ${n.name}"
+      @click=${() => this.toggle(n.id)}>›</button>`
+  }
+
+  /** The unexplored lines that leave an opening, as its last rows. Only an admin's carry an id: each then links to the hidden opening's page. */
+  renderFog(fog) {
+    if (!fog.length) return nothing
+    if (fog.some((f) => f.id)) {
+      return fog.map((f) => html`<li><a class="cr cfog" href="#opening-${f.id}" title="View this hidden opening's page">
+        <b class="q ${f.side}">?</b><span class="quiet">${sideName(f.side)} line, unexplored</span></a></li>`)
     }
+    return html`<li><div class="cr cfog">${fogCount(fog)}<span class="quiet">${fogWords(fog)} from here, unexplored</span></div></li>`
+  }
+
+  renderItem(it) {
+    const n = it.node
+    // An opening folds if openings follow it, or if an admin has hidden ones to list under it.
+    const folds = it.kids.length > 0 || it.fog.some((f) => f.id)
+    const open = this.open.has(n.id)
+    return html`<li>
+      <div class="cr ${n.status} ${this.fresh?.has(n.id) ? 'fresh' : ''}">
+        ${folds ? this.renderChevron(n, open) : html`<span class="chev" aria-hidden="true"></span>`}
+        <a class="cn" href="#opening-${n.id}">
+          <span class="dot ${n.side}" title=${sideName(n.side)}></span><span class="nm">${n.name}</span><span class="mv">${n.lastMove}</span>
+          ${folds && !open ? html`<span class="inside">${inside(it)}</span>` : nothing}
+        </a>
+        ${folds ? nothing : fogCount(it.fog)}${this.renderStatus(n)}
+      </div>
+      ${folds && open ? html`<ul>${it.kids.map((k) => this.renderItem(k))}${this.renderFog(it.fog)}</ul>` : nothing}
+    </li>`
+  }
+
+  /** A first move heads a chapter of its own. */
+  renderChapter(it) {
     const n = it.node
     const open = this.open.has(n.id)
-    const word = STATUS_WORD[n.status] ?? n.status
-    return html`<li>
-      <div class="orow ${n.status} ${this.fresh?.has(n.id) ? 'fresh' : ''}">
-        ${it.kids.length
-          ? html`<button class="twist" aria-expanded=${open ? 'true' : 'false'} aria-label="${open ? 'Hide' : 'Show'} what comes after ${n.name}"
-              @click=${() => this.toggle(n.id)}>${open ? '▾' : '▸'}</button>`
-          : html`<span class="twist" aria-hidden="true"></span>`}
-        <a class="oname" href="#opening-${n.id}">
-          <span class="dot ${n.side}" title=${sideName(n.side)}></span><b class="mvn">${n.lastMove}</b>
-          <span class="nm">${n.name}</span>
-          ${n.moves === n.lastMove ? nothing : html`<span class="mv">${n.moves}</span>`}
-        </a>
-        <span class="ost">${n.struggling
-            ? html`<span class="caps vs" title="${n.struggling.games} games against stronger opponents, scoring ${n.struggling.score}%">${n.struggling.score}% v stronger</span>`
-            : nothing}${n.adviceMission ? html`<span class="flag" title="Advice mission: follow this opening's ideas more closely">!</span>` : nothing}
-          <span class="caps">${word}</span>${n.status === 'done' ? nothing : pips(n.count, n.target)}</span>
+    return html`<section class="ch">
+      <div class="chh ${n.status} ${this.fresh?.has(n.id) ? 'fresh' : ''}">
+        <a href="#opening-${n.id}"><span class="mvn">${n.lastMove}</span><h3>${n.name}</h3>${open ? nothing : html`<span class="inside">${inside(it)}</span>`}</a>
+        ${this.renderStatus(n)}${this.renderChevron(n, open)}
       </div>
-      ${open && it.kids.length ? html`<ul>${it.kids.map((k) => this.renderItem(k))}</ul>` : nothing}
-    </li>`
+      ${open ? html`<ul class="outline">${it.kids.map((k) => this.renderItem(k))}${this.renderFog(it.fog)}</ul>` : nothing}
+    </section>`
   }
 
   render() {
     if (!this.open) return nothing
     const { root } = buildTree(this.state)
+    const admin = root.fog.some((f) => f.id)
     return html`
       <div class="otools">
+        ${root.fog.length && !admin ? html`<span class="fine">${fogCount(root.fog)} other first ${root.fog.length === 1 ? 'move' : 'moves'}, unexplored</span>` : nothing}
         <button class="link" @click=${() => this.setAll(true)}>Unfold all</button>
         <button class="link" @click=${() => this.setAll(false)}>Fold all</button>
       </div>
-      <ul class="outline">${root.kids.map((k) => this.renderItem(k))}</ul>`
+      ${root.kids.map((k) => this.renderChapter(k))}
+      ${admin ? html`<ul class="outline">${this.renderFog(root.fog)}</ul>` : nothing}`
   }
 }
 customElements.define('cb-outline', CbOutline)
