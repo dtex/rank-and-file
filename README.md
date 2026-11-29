@@ -200,3 +200,256 @@ To bring over the JSON files an older, single-user version kept in `data/`:
 npm run import-data -- path/to/data
 npm run claim -- you@example.com     # then sign in with that address
 ```
+
+
+# Deploying with gcloud
+Here is the single-VM version. It drops the load balancer, NAT gateway, and Cloud SQL, which are the expensive parts, but keeps the properties that make it easy to split later: one setup script builds the whole box, the app is stateless, and everything Postgres owns lives on a separate disk.
+
+I have not run this end to end, so rehearse it once before launch (step 7). Names, region, domain, and the Node version are placeholders.
+
+1. Project, network, and firewall
+
+The VM gets a public IP directly; SSH is only reachable through IAP.
+
+bash
+PROJECT_ID=your-project
+REGION=us-central1
+ZONE=us-central1-a
+gcloud config set project $PROJECT_ID
+gcloud services enable compute.googleapis.com secretmanager.googleapis.com iap.googleapis.com
+
+gcloud compute networks create saas-vpc --subnet-mode=custom
+gcloud compute networks subnets create saas-subnet \
+  --network=saas-vpc --region=$REGION --range=10.10.0.0/24
+
+gcloud compute firewall-rules create allow-web --network=saas-vpc \
+  --allow=tcp:80,tcp:443 --source-ranges=0.0.0.0/0 --target-tags=web
+gcloud compute firewall-rules create allow-iap-ssh --network=saas-vpc \
+  --allow=tcp:22 --source-ranges=35.235.240.0/20 --target-tags=web
+
+Set a billing budget alert in the console while you are here.
+
+2. Service account, buckets, and secrets
+bash
+gcloud iam service-accounts create saas-app
+SA=saas-app@$PROJECT_ID.iam.gserviceaccount.com
+for role in roles/secretmanager.secretAccessor roles/logging.logWriter roles/monitoring.metricWriter; do
+  gcloud projects add-iam-policy-binding $PROJECT_ID \
+    --member=serviceAccount:$SA --role=$role
+done
+
+gcloud storage buckets create gs://$PROJECT_ID-releases gs://$PROJECT_ID-backups --location=$REGION
+gcloud storage buckets add-iam-policy-binding gs://$PROJECT_ID-releases \
+  --member=serviceAccount:$SA --role=roles/storage.objectViewer
+gcloud storage buckets add-iam-policy-binding gs://$PROJECT_ID-backups \
+  --member=serviceAccount:$SA --role=roles/storage.objectCreator
+
+# Keep 30 days of backups
+echo '{"rule":[{"action":{"type":"Delete"},"condition":{"age":30}}]}' > lifecycle.json
+gcloud storage buckets update gs://$PROJECT_ID-backups --lifecycle-file=lifecycle.json
+
+# Secrets
+DB_PASS=$(openssl rand -hex 24)
+printf '%s' "$DB_PASS" | gcloud secrets create db-password --data-file=-
+cat > app.env <<EOF
+DATABASE_URL=postgres://app:${DB_PASS}@127.0.0.1:5432/app
+SESSION_SECRET=$(openssl rand -hex 32)
+EOF
+gcloud secrets create app-env --data-file=app.env
+rm app.env
+
+The server can create backups but not delete them, so a compromised box cannot wipe them.
+
+3. The setup script
+
+Save this as setup.sh in your repo. It runs on every boot and is safe to re-run. Edit the four variables at the top.
+
+bash
+#!/usr/bin/env bash
+set -euo pipefail
+export DEBIAN_FRONTEND=noninteractive
+export PATH=$PATH:/snap/bin
+
+DOMAIN=app.example.com
+EMAIL=you@example.com
+RELEASES=gs://YOUR-PROJECT-releases
+BACKUPS=gs://YOUR-PROJECT-backups
+printf 'RELEASES=%s\nBACKUPS=%s\n' "$RELEASES" "$BACKUPS" > /etc/saas.conf
+
+# --- 1. Persistent data disk (Postgres data, Postgres config, TLS certs) ---
+DISK=/dev/disk/by-id/google-pgdata
+blkid "$DISK" >/dev/null || mkfs.ext4 -F "$DISK"
+mkdir -p /mnt/data
+grep -q /mnt/data /etc/fstab || \
+  echo "$DISK /mnt/data ext4 discard,defaults,nofail 0 2" >> /etc/fstab
+mountpoint -q /mnt/data || mount /mnt/data
+mkdir -p /mnt/data/{pg-data,pg-config,letsencrypt}
+[ -e /var/lib/postgresql ] || ln -s /mnt/data/pg-data /var/lib/postgresql
+[ -e /etc/postgresql ]     || ln -s /mnt/data/pg-config /etc/postgresql
+[ -e /etc/letsencrypt ]    || ln -s /mnt/data/letsencrypt /etc/letsencrypt
+
+# --- 2. Packages ---
+apt-get update
+apt-get install -y nginx postgresql certbot python3-certbot-nginx
+if ! command -v node >/dev/null; then
+  curl -fsSL https://deb.nodesource.com/setup_24.x | bash -
+  apt-get install -y nodejs
+fi
+if ! systemctl is-active -q google-cloud-ops-agent; then
+  curl -sSO https://dl.google.com/cloudagents/add-google-cloud-ops-agent-repo.sh
+  bash add-google-cloud-ops-agent-repo.sh --also-install
+fi
+
+# --- 3. Postgres ---
+chown -R postgres:postgres /mnt/data/pg-data /mnt/data/pg-config
+systemctl restart postgresql
+until sudo -u postgres pg_isready -q; do sleep 1; done
+DB_PASS=$(gcloud secrets versions access latest --secret=db-password)
+sudo -u postgres psql -tAc "SELECT 1 FROM pg_roles WHERE rolname='app'" | grep -q 1 \
+  || sudo -u postgres psql -c "CREATE ROLE app LOGIN PASSWORD '${DB_PASS}'"
+sudo -u postgres psql -tAc "SELECT 1 FROM pg_database WHERE datname='app'" | grep -q 1 \
+  || sudo -u postgres createdb -O app app
+
+# --- 4. Nightly backup to Cloud Storage (2:15 am Central) ---
+cat >/usr/local/bin/pg-backup.sh <<'EOF'
+#!/usr/bin/env bash
+set -euo pipefail
+export PATH=$PATH:/snap/bin
+. /etc/saas.conf
+sudo -u postgres pg_dump -Fc app | gcloud storage cp - "$BACKUPS/app-$(date +%F).dump"
+EOF
+chmod +x /usr/local/bin/pg-backup.sh
+echo '15 8 * * * root /usr/local/bin/pg-backup.sh' > /etc/cron.d/pg-backup
+
+# --- 5. Nginx + TLS ---
+cat >/etc/nginx/sites-available/default <<EOF
+server {
+  listen 80 default_server;
+  server_name ${DOMAIN};
+  gzip on;
+  client_max_body_size 20m;
+  location / {
+    proxy_pass http://127.0.0.1:3000;
+    proxy_http_version 1.1;
+    proxy_set_header Host \$host;
+    proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto \$scheme;
+    proxy_set_header Upgrade \$http_upgrade;
+    proxy_set_header Connection "upgrade";
+  }
+}
+EOF
+systemctl reload nginx
+certbot --nginx -d "$DOMAIN" -m "$EMAIL" --agree-tos -n --redirect --keep-until-expiring \
+  || echo "certbot failed: point DNS at this server, then re-run this script"
+
+# --- 6. App service + deploy script ---
+id app &>/dev/null || useradd --system --create-home app
+mkdir -p /opt/app/releases
+
+cat >/etc/systemd/system/app.service <<'EOF'
+[Unit]
+Description=SaaS app
+After=network-online.target postgresql.service
+
+[Service]
+User=app
+WorkingDirectory=/opt/app/current
+EnvironmentFile=/etc/app.env
+Environment=NODE_ENV=production PORT=3000
+ExecStart=/usr/bin/node server.js
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+cat >/usr/local/bin/deploy.sh <<'EOF'
+#!/usr/bin/env bash
+set -euo pipefail
+export PATH=$PATH:/snap/bin
+. /etc/saas.conf
+REL=/opt/app/releases/$(date +%Y%m%d%H%M%S)
+mkdir -p "$REL"
+gcloud storage cp "$RELEASES/current.tgz" /tmp/app.tgz
+tar -xzf /tmp/app.tgz -C "$REL"
+chown -R app:app "$REL"
+gcloud secrets versions access latest --secret=app-env > /etc/app.env
+chmod 600 /etc/app.env
+systemd-run --wait --pipe -p User=app -p EnvironmentFile=/etc/app.env \
+  -p WorkingDirectory="$REL" /usr/bin/npm run migrate
+ln -sfn "$REL" /opt/app/current
+systemctl restart app
+ls -1dt /opt/app/releases/* | tail -n +6 | xargs -r rm -rf
+EOF
+chmod +x /usr/local/bin/deploy.sh
+
+systemctl daemon-reload
+systemctl enable app
+/usr/local/bin/deploy.sh || echo "no release deployed yet"
+
+Adjust server.js and npm run migrate to match your app. The release tarball should include node_modules, built in CI.
+
+4. Create the disk and the VM
+bash
+gcloud compute addresses create saas-ip --region=$REGION
+gcloud compute disks create saas-pgdata --size=20GB --type=pd-balanced --zone=$ZONE
+
+gcloud compute instances create saas-app-1 --zone=$ZONE \
+  --machine-type=e2-medium \
+  --image-family=ubuntu-2404-lts-amd64 --image-project=ubuntu-os-cloud \
+  --subnet=saas-subnet --address=saas-ip --tags=web \
+  --service-account=$SA --scopes=cloud-platform \
+  --disk=name=saas-pgdata,device-name=pgdata,auto-delete=no \
+  --metadata-from-file=startup-script=setup.sh
+
+# Daily snapshots of the data disk, kept 7 days
+gcloud compute resource-policies create snapshot-schedule saas-daily \
+  --region=$REGION --daily-schedule --start-time=09:00 --max-retention-days=7
+gcloud compute disks add-resource-policies saas-pgdata \
+  --resource-policies=saas-daily --zone=$ZONE
+
+Stay on the Ubuntu 24.04 image family: a newer Ubuntu ships a newer Postgres major version, which will not open the existing data directory without an upgrade.
+
+5. DNS and TLS
+
+Get the address with gcloud compute addresses describe saas-ip --region=$REGION and point your A record at it. Once DNS resolves, re-run the script to issue the certificate:
+
+bash
+gcloud compute ssh saas-app-1 --zone=$ZONE --tunnel-through-iap \
+  --command="sudo google_metadata_script_runner startup"
+
+Renewal is automatic through the certbot timer.
+
+6. Deploying
+bash
+tar -czf current.tgz -C build .
+gcloud storage cp current.tgz gs://$PROJECT_ID-releases/current.tgz
+gcloud compute ssh saas-app-1 --zone=$ZONE --tunnel-through-iap \
+  --command="sudo /usr/local/bin/deploy.sh"
+
+Each deploy restarts the app, so expect a second or two of dropped requests. That goes away when you move behind a load balancer.
+
+7. Rehearse a rebuild and a restore
+
+Do both before you have customers:
+
+Rebuild: delete the VM (gcloud compute instances delete saas-app-1 --zone=$ZONE; the data disk survives) and re-run the create command from step 4. The site should come back with its data and certificate. This is the least certain part of the script, because it relies on the Postgres package adopting an existing cluster through the symlinks.
+Restore: download a nightly dump and load it into a scratch database with pg_restore -d scratch app-DATE.dump.
+
+Also add an uptime check on your URL and an alert on disk usage in Cloud Monitoring.
+
+8. Keep the app stateless
+Sessions: store them in Postgres, not process memory.
+Uploads: write them to a Cloud Storage bucket, not local disk.
+Config: read everything from the environment, and reach the database only through DATABASE_URL.
+Scheduled jobs: guard them with a Postgres advisory lock so they run once when there are several servers.
+Health check: expose /healthz and return 200 only when the database is reachable.
+9. When one server stops being enough
+Move the database to Cloud SQL or its own VM (dump and restore), then update DATABASE_URL in the app-env secret.
+Delete the data disk, Postgres, backup, and certbot sections from setup.sh.
+Use what remains as the startup script for the instance template, managed group, and load balancer from my earlier steps.
+
+Before that, the cheapest move is resizing the VM to a bigger machine type, which takes a few minutes of downtime.
+
+On cost, expect very roughly $30 to $40 a month for an e2-medium with its disks and IP, or about half that on an e2-small. Those are ballpark figures, so confirm them in the pricing calculator.
