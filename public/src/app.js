@@ -1,5 +1,5 @@
 import { html, nothing } from 'lit'
-import { APP_PATH, TAGLINE, View, api, ago, board, sideName, siteName, wordmark } from './lib.js'
+import { APP_PATH, SITES, TAGLINE, View, api, ago, board, profileUrl, sideName, siteName, wordmark } from './lib.js'
 import './openings.js'
 import './settings.js'
 import './games.js'
@@ -8,6 +8,8 @@ import './account.js'
 
 const TABS = [['openings', 'Openings'], ['games', 'Games'], ['settings', 'Settings']]
 const SYNC_EVERY_MS = 5 * 60 * 1000
+/** How long after a sync the masthead says when it was, before it offers to check again. */
+const SYNC_FRESH_S = 10 * 60
 
 class CbApp extends View {
   static properties = {
@@ -136,11 +138,21 @@ class CbApp extends View {
     }
   }
 
-  /** When the last sync was or, during the one slow sync that fetches older games again, what is taking the time. */
+  /**
+   * The masthead's word on syncing. For ten minutes after a sync it says when that was and offers
+   * nothing; after that it is only the link to check again. A sync under way says what it is doing.
+   */
   syncStatus() {
     const behind = this.state.catchingUp
-    if (!this.syncing || !behind) return `synced ${ago(this.state.lastSync)}`
-    return `reading older ${behind.site ? `${siteName(behind.site)} ` : ''}games again, once`
+    if (this.syncing) return behind ? `reading older ${behind.site ? `${siteName(behind.site)} ` : ''}games again, once` : 'Checking…'
+    if (this.state.lastSync && Date.now() / 1000 - this.state.lastSync < SYNC_FRESH_S) return `synced ${ago(this.state.lastSync)}`
+    return html`<button class="link" @click=${() => this.sync()}>Check for new games</button>`
+  }
+
+  /** The followed usernames, each a link to its profile: "donovan / dbuck". */
+  accountLinks() {
+    const names = this.state.usernames
+    return SITES.filter(([id]) => names[id]).map(([id, site], i) => html`${i ? ' / ' : nothing}<a href=${profileUrl(id, names[id])} target="_blank" rel="noopener" title="${names[id]} on ${site}">${names[id]}</a>`)
   }
 
   async dismissEvent(event, to = 'openings') {
@@ -242,8 +254,7 @@ class CbApp extends View {
         <div class="dl caps">
           <span>${new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</span>
           <span class="sp"></span>
-          ${this.state ? html`<span>${this.state.accounts} · ${this.syncStatus()}</span>` : nothing}
-          <button class="link" ?disabled=${this.syncing} @click=${() => this.sync()}>${this.syncing ? 'Checking…' : 'Check for new games'}</button>
+          ${this.state ? html`<span>${this.accountLinks()} · ${this.syncStatus()}</span>` : nothing}
         </div>
         ${wordmark('#openings')}
         <div class="tagline">${TAGLINE}</div>

@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs'
 import { ADVICE_WINDOW } from '../services/advice.js'
 import { FREE_OPENINGS } from '../services/missions.js'
-import { APP_PATH, NAV, SITE_NAME, TAGLINE, boardHtml, esc, faq, pipsHtml, sitePage } from '../services/site.js'
+import { APP_PATH, ICON_TAGS, NAV, SITE_NAME, TAGLINE, boardHtml, esc, faq, pipsHtml, shareTags, sitePage } from '../services/site.js'
 import { EARLY_PLACES, EARLY_PRICE, FULL_PRICE, earlyPlaces, priceFor } from '../services/pricing.js'
 import { DEFAULT_SETTINGS } from '../services/store.js'
 import { TREE_FILE, targetFor } from '../services/tree.js'
@@ -17,6 +17,12 @@ const target = (n) => n.target ?? targetFor(n.moves.split(/\s+/).length)
 const TARGET_MAX = targetFor(1)
 const TARGET_MIN = targetFor(99)
 const THRESHOLD = DEFAULT_SETTINGS.adviceThreshold
+
+/** What is printed beside the share card when the home page or the app is shared. */
+const SHARE = {
+  title: 'A chess repertoire that grows one opening at a time',
+  description: `${OPENINGS} openings on one map, uncovered as you play. ${SITE_NAME} tracks each mission against your own chess.com and Lichess games.`,
+}
 
 /** An opening as the map draws it: a captioned diagram with its progress. */
 function tile(id, status, count) {
@@ -170,7 +176,7 @@ function home(config) {
     config, path: '/',
     title: `${SITE_NAME}: learn chess openings from your own chess.com and Lichess games`,
     description: `${SITE_NAME} sets you one chess opening mission per colour and tracks it against your own chess.com and Lichess games. Free for your first ${FREE_OPENINGS} openings.`,
-    body,
+    body, share: SHARE,
     data: [
       { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE_NAME, alternateName: 'Rank & File', url: `${config.baseUrl}/`, description: TAGLINE },
       software(config),
@@ -299,11 +305,15 @@ export default async function siteRoutes(app) {
     return html(reply, pricingPages[offer.month] ??= pricing(config, billing.enabled, offer))
   })
 
-  app.get(APP_PATH, async (req, reply) => reply.sendFile('app.html'))
+  // The app is one static page. Its icons and share tags are written in here, because they need the site's address.
+  const appPage = readFileSync(new URL('../public/app.html', import.meta.url), 'utf8')
+    .replace('<!-- head -->', `${shareTags({ config, url: `${config.baseUrl}${APP_PATH}`, ...SHARE })}\n  ${ICON_TAGS}`)
+  app.get(APP_PATH, async (req, reply) => reply.type('text/html').send(appPage))
   app.get(`${APP_PATH}/`, async (req, reply) => reply.redirect(301, APP_PATH))
 
+  // The app is not disallowed here: it carries noindex, and sites that unfurl a shared link must be able to read its share card.
   app.get('/robots.txt', async (req, reply) => reply.type('text/plain').send(
-    `User-agent: *\nDisallow: /api/\nDisallow: /auth/\nDisallow: ${APP_PATH}\n\nSitemap: ${config.baseUrl}/sitemap.xml\n`))
+    `User-agent: *\nDisallow: /api/\nDisallow: /auth/\n\nSitemap: ${config.baseUrl}/sitemap.xml\n`))
   app.get('/sitemap.xml', async (req, reply) => reply.type('application/xml').send(
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${
       [...NAV.map(([p]) => p), '/privacy', '/terms'].map((p) => `  <url><loc>${esc(config.baseUrl + p)}</loc></url>`).join('\n')}\n</urlset>\n`))
