@@ -32,8 +32,9 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 
 /** The sign-in or confirm-address email. The token rides in the URL fragment, which is never sent to a server or logged. */
 export function linkEmail({ baseUrl, token, purpose, minutes }) {
-  const url = `${baseUrl}${APP_PATH}#magic=${token}`
   const change = purpose === 'change_email'
+  // The app shows "remember me" for a sign-in link only, so the two kinds are told apart here.
+  const url = `${baseUrl}${APP_PATH}#${change ? 'confirm' : 'magic'}=${token}`
   const subject = change ? 'Confirm your new email address for Rank and File' : 'Your Rank and File sign-in link'
   const lead = change ? 'Confirm this address to use it for your Rank and File account:' : 'Use this link to sign in to Rank and File:'
   const tail = `The link works once and expires in ${minutes} minutes. If you did not ask for it, you can ignore this email.`

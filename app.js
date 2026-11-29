@@ -12,7 +12,7 @@ import { loadPlan } from './services/entitlement.js'
 import { createMailer } from './services/mailer.js'
 import { createStore } from './services/store.js'
 import accountRoutes from './routes/account.js'
-import authRoutes, { SESSION_COOKIE } from './routes/auth.js'
+import authRoutes, { SESSION_COOKIE, sessionCookie } from './routes/auth.js'
 import billingRoutes, { stripeWebhook } from './routes/billing.js'
 import legalRoutes from './routes/legal.js'
 import missionRoutes from './routes/missions.js'
@@ -90,6 +90,8 @@ export function buildApp({ pool, config = loadConfig(), fetchImpl = fetch, maile
     api.addHook('preHandler', async (req, reply) => {
       const user = await accounts.sessionUser(req.cookies[SESSION_COOKIE])
       if (!user) return reply.code(401).send({ error: 'Sign in to continue.' })
+      // A remembered session rolls forward with use, and its cookie has to roll with it.
+      if (user.session.renewed && user.session.remember) reply.setCookie(SESSION_COOKIE, req.cookies[SESSION_COOKIE], sessionCookie(config, true))
       req.user = user
       req.cb = {
         store: store.forUser(user.id), fetchImpl, plan: await loadPlan(pool, user, { billing: billing.enabled }),

@@ -273,6 +273,7 @@ figcaption b { font: 700 11px var(--caps); letter-spacing: .14em; text-transform
 .form h3 { font: 700 11px/1.3 var(--caps); letter-spacing: .14em; text-transform: uppercase; }
 .form .check { display: flex; gap: 9px; align-items: baseline; font-weight: 400; margin-top: 6px; }
 .form .check input { flex: none; position: relative; top: 2px; }
+.form .caution { margin: 6px 0 0 25px; color: var(--ink); }
 .stack { display: grid; gap: 12px; }
 .wide { width: 100%; text-align: center; padding: 12px 14px 11px; }
 .gate { display: grid; place-items: center; }

@@ -11,6 +11,11 @@ export const CONSENT_TEXT = {
 }
 
 export const SESSION_DAYS = 30
+/** A session that was not asked to be remembered ends with the browser, or after this long unused. */
+export const BRIEF_SESSION_HOURS = 24
+const sessionHours = (remember) => (remember ? SESSION_DAYS * 24 : BRIEF_SESSION_HOURS)
+/** How long a session goes between extensions: a day when remembered, an hour otherwise. */
+const renewAfterMs = (remember) => (remember ? 86_400_000 : 3_600_000)
 export const LINK_MINUTES = 15
 /** Emailed links one address may request within LINK_MINUTES. */
 const LINKS_PER_WINDOW = 3
@@ -40,24 +45,35 @@ export function createAccounts(pool, { secret }) {
       })
     },
 
-    async createSession(userId) {
+    async createSession(userId, { remember = false } = {}) {
       const id = newToken()
-      await pool.query(`insert into sessions (id_hash, user_id, expires_at) values ($1, $2, now() + $3 * interval '1 day')`, [sha(id), userId, SESSION_DAYS])
+      await pool.query(
+        `insert into sessions (id_hash, user_id, remember, expires_at) values ($1, $2, $3, now() + $4 * interval '1 hour')`,
+        [sha(id), userId, remember, sessionHours(remember)],
+      )
       return id
     },
 
-    /** The signed-in user for a session cookie, or null. Extends the session about once a day. */
+    /**
+     * The signed-in user for a session cookie, or null. A session in use is extended from time
+     * to time; `user.session.renewed` then tells the caller to send a remembered cookie again,
+     * so the browser keeps it as long as the server does.
+     */
     async sessionUser(id) {
       if (!id) return null
       const { rows } = await pool.query(
-        `select u.*, s.last_seen_at from sessions s join users u on u.id = s.user_id where s.id_hash = $1 and s.expires_at > now()`,
+        `select u.*, s.last_seen_at, s.remember from sessions s join users u on u.id = s.user_id where s.id_hash = $1 and s.expires_at > now()`,
         [sha(id)],
       )
       const user = rows[0]
       if (!user) return null
-      if (Date.now() - new Date(user.last_seen_at).getTime() > 86_400_000) {
-        await pool.query(`update sessions set last_seen_at = now(), expires_at = now() + $2 * interval '1 day' where id_hash = $1`, [sha(id), SESSION_DAYS])
+      const { remember } = user
+      const renewed = Date.now() - new Date(user.last_seen_at).getTime() > renewAfterMs(remember)
+      if (renewed) {
+        await pool.query(`update sessions set last_seen_at = now(), expires_at = now() + $2 * interval '1 hour' where id_hash = $1`, [sha(id), sessionHours(remember)])
       }
+      delete user.remember
+      user.session = { remember, renewed }
       return user
     },
 
@@ -154,7 +170,7 @@ export function createAccounts(pool, { secret }) {
         account: user,
         signInMethods: await one('select provider, created_at from identities where user_id = $1 order by created_at'),
         consents: await one('select kind, granted, version, source, at from consents where user_id = $1 order by at, id'),
-        sessions: await one('select created_at, last_seen_at, expires_at from sessions where user_id = $1 order by created_at'),
+        sessions: await one('select created_at, last_seen_at, expires_at, remember from sessions where user_id = $1 order by created_at'),
         gifts: await one('select days, note, created_at, redeemed_at, expires_at, revoked_at from gifts where redeemed_by = $1 order by created_at'),
         progress: progress?.data ?? null,
         games: (await one('select data, verdict from games where user_id = $1 order by ended_at, uuid')).map((r) => ({ ...r.data, verdict: r.verdict })),
