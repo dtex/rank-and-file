@@ -14,6 +14,7 @@
     "claim": "node scripts/claim-account.js",
     "gift": "node scripts/gift.js",
     "marketing-list": "node scripts/marketing-list.js",
+    "brand": "node scripts/brand-assets.js",
     "tree:check": "node scripts/build-tree.js",
     "openings": "node tools/openings/server.js",
     "popularity": "node tools/openings/popularity.js",

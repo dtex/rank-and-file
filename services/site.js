@@ -8,6 +8,29 @@ export const APP_PATH = '/app'
 export const SITE_NAME = 'Rank and File'
 export const TAGLINE = 'Chess training for the rest of us'
 
+/** What the share card shows, for people who cannot see it. The picture is drawn by scripts/brand-assets.js. */
+const CARD_ALT = 'Four chess openings from the Rank and File map: one mission finished, two in progress and one still hidden.'
+
+/** The icons, the manifest and the colour of the browser's own bars. The same on every page, the app included. */
+export const ICON_TAGS = `<link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="theme-color" content="#FBFAF6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#141413" media="(prefers-color-scheme: dark)">`
+
+/** What a chat app or social site prints when a link to `url` is shared: the card, a title and a description. */
+export const shareTags = ({ config, url, title, description }) => `<meta property="og:type" content="website">
+  <meta property="og:site_name" content="${SITE_NAME}">
+  <meta property="og:title" content="${esc(title)}">
+  <meta property="og:description" content="${esc(description)}">
+  <meta property="og:url" content="${esc(url)}">
+  <meta property="og:image" content="${esc(config.baseUrl)}/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="${esc(CARD_ALT)}">
+  <meta name="twitter:card" content="summary_large_image">`
+
 /** The marketing pages, in the order the navigation and the sitemap list them. */
 export const NAV = [['/', 'Home'], ['/features', 'Features'], ['/pricing', 'Pricing']]
 
@@ -58,9 +81,10 @@ export function faq(title, items) {
 
 /**
  * A whole public page. `path` is the page's own address, used for the canonical link and
- * to mark the current tab; `data` is a list of schema.org objects describing the page.
+ * to mark the current tab; `data` is a list of schema.org objects describing the page. `share`
+ * is the title and description printed when the page is shared, where they differ from the page's own.
  */
-export function sitePage({ config, path, title, description, body, data = [], index = true }) {
+export function sitePage({ config, path, title, description, body, data = [], index = true, share = {} }) {
   const url = `${config.baseUrl}${path === '/' ? '/' : path}`
   const fullTitle = path === '/' ? title : `${title} · ${SITE_NAME}`
   const crumbs = path === '/' ? [] : [{
@@ -78,12 +102,8 @@ export function sitePage({ config, path, title, description, body, data = [], in
   <title>${esc(fullTitle)}</title>
   <meta name="description" content="${esc(description)}">
   ${index ? '' : '<meta name="robots" content="noindex">\n  '}<link rel="canonical" href="${esc(url)}">
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="${SITE_NAME}">
-  <meta property="og:title" content="${esc(fullTitle)}">
-  <meta property="og:description" content="${esc(description)}">
-  <meta property="og:url" content="${esc(url)}">
-  <meta name="twitter:card" content="summary">
+  ${shareTags({ config, url, title: share.title ?? fullTitle, description: share.description ?? description })}
+  ${ICON_TAGS}
   <script src="/theme.js"></script>
   <link rel="stylesheet" href="/app.css">
   ${[...data, ...crumbs].map(jsonLd).join('\n  ')}

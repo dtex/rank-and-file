@@ -119,7 +119,28 @@ test('the privacy policy and terms are public, and every page carries the securi
   assert.equal((await app.inject({ url: '/api/me' })).headers['cache-control'], 'no-store')
   const page = (await app.inject({ url: '/app' })).body
   assert.match(page, /<cb-app>/)
-  assert.equal(/https?:\/\//.test(page), false, 'the page loads nothing from another site')
+  assert.equal(/(src|href)="https?:/.test(page), false, 'the page loads nothing from another site')
+})
+
+test('every page has the icons, and the share card with words to go beside it', async () => {
+  const { app } = await testApp({ env: { BASE_URL: 'https://chess.example' } })
+  const share = (body, name) => body.match(new RegExp(`<meta property="og:${name}" content="([^"]*)">`))?.[1]
+  for (const url of ['/', '/features', '/pricing', '/privacy', '/terms', '/app']) {
+    const { body } = await app.inject({ url })
+    assert.match(body, /<link rel="icon" href="\/favicon\.svg" type="image\/svg\+xml">/, `${url} has the icon`)
+    assert.equal(share(body, 'image'), 'https://chess.example/og.png', `${url} has the share card`)
+    assert.equal(share(body, 'url'), `https://chess.example${url}`)
+    assert.ok(share(body, 'title') && share(body, 'description'), `${url} has share text`)
+    assert.match(body, /<meta name="twitter:card" content="summary_large_image">/)
+  }
+  // The home page and the app are shared with the same words; the other pages describe themselves.
+  const [home, inApp, pricing] = await Promise.all(['/', '/app', '/pricing'].map(async (url) => share((await app.inject({ url })).body, 'title')))
+  assert.equal(home, 'A chess repertoire that grows one opening at a time')
+  assert.equal(inApp, home)
+  assert.match(pricing, /^Pricing/)
+  for (const file of ['favicon.ico', 'favicon.svg', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'og.png', 'site.webmanifest']) {
+    assert.equal((await app.inject({ url: `/${file}` })).statusCode, 200, file)
+  }
 })
 
 test('the marketing site has the root, with a log in link to the app on every page', async () => {
