@@ -126,6 +126,7 @@ npm run gift -- --list
 ```
 
 The gift waits for that address and starts the first time the person uses the app signed in with it.
+They are sent an email that says what Rank and File is and how long the membership lasts; add `--no-email` to skip it.
 
 ## Admins
 
