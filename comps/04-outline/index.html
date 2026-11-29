@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The outline, redrawn</title>
+<link rel="stylesheet" href="../../public/app.css">
+<link rel="stylesheet" href="../02-openings-list/views.css">
+<link rel="stylesheet" href="../02-openings-list/kit.css">
+<style>
+  .opt { margin-top: 70px; border-top: 3px solid var(--ink); padding-top: 12px; }
+  .opt h2 { font-size: 34px; font-weight: 900; display: flex; gap: 14px; align-items: baseline; flex-wrap: wrap; }
+  .opt h2 i { font: italic 500 40px/.8 var(--head); color: var(--accent); }
+  .opt h2 .rec { color: var(--accent); }
+  .opt .stand { margin: 6px 0 0; max-width: 46em; }
+  .fr { margin-top: 30px; }
+</style>
+</head>
+<body>
+<div class="comp" style="padding-bottom:0"><div class="comp-top caps"><span>The outline, redrawn</span>
+  <a href="#now">As it is now</a><a href="#a">A · Variations</a><a href="#b">B · Diagrams</a><a href="#c">C · Chapters</a>
+  <span class="sp"></span>
+  <span class="seg" role="group" aria-label="Appearance"><button data-theme-set="light">Light</button><button data-theme-set="dark">Dark</button></span></div></div>
+<main class="comp" style="padding-top:0">
+  <h1>The outline, redrawn</h1>
+  <p class="stand">Three ways to draw the folding outline on the Openings screen. It stays an outline in all three.</p>
+  <div class="why">
+    <p>The last round replaced the outline with something else. This round keeps what it is: one indented list of every uncovered
+      opening, each under the move it grows from, folding and unfolding where you choose. Only the drawing changes.</p>
+    <p>All three use the same sample player as before: sixteen openings uncovered, one active mission for each colour, two parked,
+      and twenty-five lines still unexplored. Folding works in every frame.</p>
+  </div>
+
+  <section class="opt" id="now">
+    <h2>As it is now</h2>
+    <p class="stand">For comparison. What I took to be wrong with it is listed under the frame.</p>
+    <div class="fr"><div class="shot"><iframe data-opt="now" title="The outline as it is now"></iframe></div></div>
+    <div class="needs"><span class="caps">What the three options change</span><ul>
+      <li>Twelve of the sixteen rows end in COMPLETE in capitals, as loud as the two missions. Finished openings now go quiet, so the missions stand out.</li>
+      <li>Every unexplored line has a row of its own, twenty-five of them. They are now counted beside the opening they leave from.</li>
+      <li>A rule under every row and a line down every level makes a grid of boxes. Each option keeps one or the other.</li>
+      <li>The name is small italic and the grey line of moves under it repeats what the indenting already says.</li>
+      <li>A folded opening gives no hint of what is inside. It now says how many openings and unexplored lines it holds.</li>
+    </ul></div>
+  </section>
+
+  <section class="opt" id="a">
+    <h2><i>a</i>Variations <span class="caps rec">Suggested</span></h2>
+    <p class="stand">Set like the tree of variations in a chess book. The move leads each row, thin lines join every reply to the move it answers, and a dotted leader runs out to the progress.</p>
+    <div class="fr"><div class="caps"><b>1</b><span>On a laptop</span></div><div class="shot"><iframe data-opt="a" title="A · Variations on a laptop"></iframe></div></div>
+    <div class="fr"><div class="caps"><b>2</b><span>On a phone</span></div>
+      <div class="pair"><div class="shot"><iframe data-opt="a" title="A · Variations on a phone"></iframe></div>
+        <div class="notes"><h4>What works</h4><ul><li>The shortest of the three: the whole sample fits one laptop screen with the mission lines unfolded.</li><li>No rules between rows, so the joining lines carry the structure and the two first moves read as two blocks.</li><li>The moves line up in a column at each depth, so a level reads down as the choices at that turn.</li></ul>
+        <h4>What it costs</h4><ul><li>The plainest. Nothing on it is bigger than 24 pixels, and there are no boards.</li><li>The joining lines take width at each level. On a phone, a line eight moves deep would leave little room for the name.</li></ul>
+        <h4>What it needs</h4><ul><li>New markup and styles for <code>cb-outline</code> in <code>public/src/openings.js</code> and <code>public/app.css</code>. Nothing new from the server.</li></ul></div></div></div>
+  </section>
+
+  <section class="opt" id="b">
+    <h2><i>b</i>Diagrams</h2>
+    <p class="stand">Every row carries its position. The slate boards step down and to the right as a line deepens, so the indent is drawn by the boards themselves.</p>
+    <div class="fr"><div class="caps"><b>1</b><span>On a laptop</span></div><div class="shot"><iframe data-opt="b" title="B · Diagrams on a laptop"></iframe></div></div>
+    <div class="fr"><div class="caps"><b>2</b><span>On a phone</span></div>
+      <div class="pair"><div class="shot"><iframe data-opt="b" title="B · Diagrams on a phone"></iframe></div>
+        <div class="notes"><h4>What works</h4><ul><li>Looks like the rest of the site, where the board is the main colour. The current outline has none.</li><li>A mission is marked the way the map marks it, with a red frame round its board.</li><li>The fold control is words, "Show the 5 after this", which is a bigger target on a phone than an arrow.</li></ul>
+        <h4>What it costs</h4><ul><li>The tallest by far: about 100 pixels a row, so the unfolded sample is three laptop screens.</li><li>It is close to the map turned on its side. If the outline is there to be the compact view, this is not it.</li><li>Each row spells out the whole line of moves again, since a board alone does not say how it was reached.</li></ul>
+        <h4>What it needs</h4><ul><li>As A, plus drawing sixteen small boards. The map already draws them, so it is the same component at a smaller size.</li></ul></div></div></div>
+  </section>
+
+  <section class="opt" id="c">
+    <h2><i>c</i>Chapters</h2>
+    <p class="stand">Each first move heads a chapter in headline type. Inside, the name leads, progress is shown as dots alone, and the rule between rows gets shorter as the line gets deeper.</p>
+    <div class="fr"><div class="caps"><b>1</b><span>On a laptop</span></div><div class="shot"><iframe data-opt="c" title="C · Chapters on a laptop"></iframe></div></div>
+    <div class="fr"><div class="caps"><b>2</b><span>On a phone</span></div>
+      <div class="pair"><div class="shot"><iframe data-opt="c" title="C · Chapters on a phone"></iframe></div>
+        <div class="notes"><h4>What works</h4><ul><li>The closest to the newspaper look: a headline, then a list under hairlines.</li><li>Names are set in the headline face, so it reads as a list of openings first and a list of moves second.</li><li>A finished opening is a row of grey dots with no word at all. Only missions and parked openings are labelled.</li></ul>
+        <h4>What it costs</h4><ul><li>Depth is shown only by the indent and the shorter rule. Past four or five levels that is harder to follow than A's joining lines.</li><li>Filled dots for a finished opening need learning. Nothing says "complete".</li><li>The chapter heads make 1.e4 and 1.d4 look different in kind from the openings under them, though each is an opening with a page of its own.</li></ul>
+        <h4>What it needs</h4><ul><li>As A.</li></ul></div></div></div>
+  </section>
+
+  <div class="needs" style="margin-top:70px">
+    <span class="caps">The same in every option</span>
+    <ul>
+      <li>The masthead, the sidebar, the map and the Map/Outline switch are unchanged, and so is what starts unfolded: the way to each active and parked mission.</li>
+      <li>Unexplored lines are counted, not listed. An admin's rows link to each hidden opening's page today, so admins would need the separate rows kept, or a list behind the count.</li>
+      <li>The full line of moves under each name is gone in A and C. It is on the opening's own page, and in the sidebar for missions.</li>
+      <li>Fold and unfold work in these frames. Other links go nowhere.</li>
+    </ul>
+  </div>
+</main>
+<script>
+const set = (t) => {
+  document.documentElement.dataset.theme = t
+  document.querySelectorAll('[data-theme-set]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.themeSet === t)))
+  document.querySelectorAll('iframe[data-opt]').forEach((f) => { f.src = `screen.html?opt=${f.dataset.opt}&theme=${t}` })
+}
+set(matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+document.querySelectorAll('[data-theme-set]').forEach((b) => b.addEventListener('click', () => set(b.dataset.themeSet)))
+</script>
+</body>
+</html>

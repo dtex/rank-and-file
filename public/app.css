@@ -103,31 +103,43 @@ cb-openings { flex: 1; min-height: 0; display: grid; grid-template-columns: minm
 
 /* outline: the same tree as a list that folds */
 .oscroll { flex: 1; min-height: 0; overflow-y: auto; padding: 0 26px 30px 0; }
-.otools { display: flex; gap: 18px; justify-content: flex-end; margin-bottom: 6px; }
+.otools { display: flex; gap: 18px; justify-content: flex-end; align-items: baseline; margin-bottom: 6px; }
+.otools .fine { margin-right: auto; }
+/* Each first move heads a chapter. Inside, the rule between rows shortens as the line deepens. */
+.ch { margin-bottom: 26px; }
+.chh { display: flex; align-items: baseline; gap: 12px; border-top: 3px solid var(--ink); padding: 10px 0; }
+.chh a { display: flex; align-items: baseline; gap: 4px 12px; flex-wrap: wrap; text-decoration: none; min-width: 0; flex: 1; }
+.chh .mvn { font: italic 500 26px/1 var(--head); color: var(--accent); }
+.chh h3 { font-size: 28px; font-weight: 900; letter-spacing: -.01em; }
+.chh a:hover h3 { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
 .outline, .outline ul { list-style: none; margin: 0; padding: 0; }
-.outline ul { margin-left: 11px; padding-left: 14px; border-left: 1px solid var(--line); }
-.orow, .ofog { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); }
-.twist { flex: none; width: 22px; height: 22px; padding: 0; border: 0; display: grid; place-items: center; font: 400 16px/1 var(--text); letter-spacing: 0; color: var(--ink); }
-button.twist:hover { background: none; color: var(--accent); }
-.oname { flex: 1; min-width: 0; display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 9px; color: var(--ink); text-decoration: none; }
-.oname:hover .nm { text-decoration: underline; text-underline-offset: 3px; }
-.oname .mvn { font: 800 18px/1.2 var(--head); }
-.oname .nm { font: italic 400 17px/1.3 var(--text); }
-.oname .mv { flex-basis: 100%; padding-left: 15px; font-size: 13px; color: var(--muted); }
-.ost { flex: none; display: flex; gap: 8px; align-items: center; color: var(--muted); }
-.ost .flag { font: 800 13px/15px var(--head); color: var(--bg); background: var(--accent); border-radius: 50%; width: 15px; height: 15px; text-align: center; }
-.ost .vs { color: var(--bad); }
-/* On an active row the status is red too, so a dot keeps the two apart. */
-.ost .vs::after { content: "·"; margin-left: 8px; color: var(--muted); }
-.orow.active .mvn, .orow.active .ost { color: var(--accent); }
-.orow.active .pips i { border-color: var(--accent); } .orow.active .pips i.on { background: var(--accent); }
-.orow.parked .oname, .orow.locked .oname { opacity: .6; }
-.ofog { color: var(--muted); font: italic 400 15px var(--text); }
-.ofog > :last-child { display: flex; align-items: center; gap: 9px; color: inherit; text-decoration: none; }
-.ofog b { width: 18px; height: 18px; flex: none; border: 1px solid var(--muted); display: grid; place-items: center; font: 800 12px var(--head); font-style: normal; }
-.ofog b.b { background: var(--ink); color: var(--bg); border-color: var(--ink); }
-.ofog a:hover { color: var(--ink); }
-.orow.fresh { animation: uncover .5s ease-out; }
+.outline ul { margin-left: 26px; }
+.cr { display: flex; align-items: center; gap: 8px; padding: 10px 0; border-top: 1px solid var(--line); }
+.chev { flex: none; width: 18px; height: 22px; padding: 0; border: 0; background: none; font: 400 22px/1 var(--text); letter-spacing: 0; color: var(--ink); display: grid; place-items: center; transition: transform .15s; }
+button.chev:hover { background: none; color: var(--accent); }
+.chev[aria-expanded="true"] { transform: rotate(90deg); }
+.cn { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 2px 10px; flex-wrap: wrap; text-decoration: none; }
+.cn .dot { margin-right: 0; align-self: center; }
+.cn .nm { font: 800 18px/1.2 var(--head); }
+.cn:hover .nm { text-decoration: underline; text-underline-offset: 3px; }
+.cn .mv { font-size: 15px; color: var(--muted); }
+.inside, .quiet { font: italic 400 14px var(--text); color: var(--muted); }
+.cst { flex: none; display: flex; gap: 8px; align-items: center; color: var(--muted); white-space: nowrap; }
+.cst .flag { font: 800 13px/15px var(--head); color: var(--bg); background: var(--accent); border-radius: 50%; width: 15px; height: 15px; text-align: center; }
+.cst .vs { color: var(--bad); }
+/* A finished opening is a row of grey dots; only missions and parked openings are named. */
+.cr.done .pips i, .chh.done .pips i { border-color: var(--muted); } .cr.done .pips i.on, .chh.done .pips i.on { background: var(--muted); }
+.cr.active .cst, .cr.active .cn .mv, .chh.active .cst { color: var(--accent); }
+.cr.active .pips i, .chh.active .pips i { border-color: var(--accent); } .cr.active .pips i.on, .chh.active .pips i.on { background: var(--accent); }
+.cr.parked .cn, .cr.locked .cn { opacity: .62; }
+/* Unexplored lines: a small square with a question mark for each colour, and a count. */
+.q { display: inline-grid; place-items: center; width: 15px; height: 15px; border: 1px solid var(--muted); font: 800 10px var(--head); font-style: normal; vertical-align: -2px; margin: 0 3px 0 6px; }
+.q.b { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.fogs { color: var(--muted); font: 400 14px var(--text); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.fogs .q:first-child, .cfog > .q { margin-left: 0; }
+.cr.cfog { color: var(--muted); padding-left: 26px; text-decoration: none; }
+a.cfog:hover .quiet { color: var(--ink); }
+.cr.fresh, .chh.fresh { animation: uncover .5s ease-out; }
 
 /* map: diagrams and captions joined by hairlines */
 cb-map { flex: 1; min-height: 0; display: flex; flex-direction: column; }
@@ -291,7 +303,7 @@ figcaption b { font: 700 11px var(--caps); letter-spacing: .14em; text-transform
 @keyframes rise { from { transform: translateY(14px); opacity: 0; } }
 @keyframes uncover { from { transform: scale(.6); opacity: 0; } }
 .node.fresh { animation: uncover .5s ease-out; }
-@media (prefers-reduced-motion: reduce) { .rcard, .node.fresh, .orow.fresh { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .rcard, .node.fresh, .cr.fresh, .chh.fresh { animation: none; } .chev { transition: none; } }
 
 @media (max-width: 980px) {
   .detail { grid-template-columns: auto minmax(0, 1fr); }
@@ -302,9 +314,11 @@ figcaption b { font: 700 11px var(--caps); letter-spacing: .14em; text-transform
   .notice { margin: 0 16px; }
   cb-openings { grid-template-columns: 1fr; grid-template-rows: auto auto; overflow-y: auto; padding: 0 16px; }
   .omain { min-height: auto; }
-  .outline ul { margin-left: 10px; padding-left: 6px; }
-  .orow { flex-wrap: wrap; row-gap: 4px; }
-  .orow .ost { flex-basis: 100%; padding-left: 32px; }
+  .outline ul { margin-left: 14px; }
+  .cr { flex-wrap: wrap; row-gap: 2px; }
+  .cr .cst { flex-basis: 100%; padding-left: 26px; }
+  .chh { flex-wrap: wrap; row-gap: 4px; } .chh h3 { font-size: 23px; } .chh .mvn { font-size: 21px; }
+  .chh a { flex: 1 1 0; order: 1; } .chh .chev { order: 2; } .chh .cst { order: 3; }
   .omain.map { height: max(420px, 70vh); }
   .viewbar, .oscroll { padding-right: 0; }
   .oscroll { flex: none; overflow: visible; }
