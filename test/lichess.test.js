@@ -140,7 +140,9 @@ test('either site is enough to start; adding one keeps progress, changing one st
 
   const both = await c.put('/api/settings', { ...base, usernames: { chesscom: 'dtexus', lichess: 'DTEX' } })
   assert.equal(both.statusCode, 200, 'adding a site, or changing only the capitals, needs no reset')
-  assert.equal((await c.get('/api/state')).json().accounts, 'dtexus on chess.com, DTEX on Lichess')
+  const shown = (await c.get('/api/state')).json()
+  assert.equal(shown.accounts, 'dtexus on chess.com, DTEX on Lichess')
+  assert.deepEqual(shown.usernames, { chesscom: 'dtexus', lichess: 'DTEX' })
 
   for (const usernames of [{ chesscom: 'dtexus', lichess: 'other' }, { chesscom: 'dtexus' }]) {
     const res = await c.put('/api/settings', { ...base, usernames })

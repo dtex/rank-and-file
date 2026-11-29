@@ -194,6 +194,7 @@ export function stateView(tree, progress, games, plan = { subscribed: true, sour
   const recent = games.filter((g) => g.verdict && g.verdict.type !== 'history').slice(-5).reverse()
   return {
     accounts: describeAccounts(progress.settings),
+    usernames: usernamesOf(progress.settings),
     adviceThreshold: adviceThreshold(progress.settings),
     openingsLayout: openingsLayout(progress.settings),
     lastSync: progress.lastSync,

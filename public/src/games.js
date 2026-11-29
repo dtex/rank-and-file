@@ -87,7 +87,7 @@ class CbGames extends View {
             ${g.advice && this.open.has(g.uuid) ? html`<tr class="sub"><td colspan="8">${adviceDetail(g.advice, target)}</td></tr>` : nothing}`)}
           </table></div>`
         : html`<p class="muted" style="margin-top:16px">${this.filter === 'all'
-            ? 'No games yet. Use "Check for new games" after you finish one.'
+            ? 'No games yet. A game appears here a few minutes after you finish it.'
             : 'No games match this filter.'}</p>`}
     </div>`
   }

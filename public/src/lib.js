@@ -14,6 +14,10 @@ export const APP_PATH = '/app'
 export const SITES = [['chesscom', 'chess.com'], ['lichess', 'Lichess']]
 export const siteName = (id) => SITES.find(([s]) => s === id)?.[1] ?? id
 
+const PROFILE = { chesscom: 'https://www.chess.com/member/', lichess: 'https://lichess.org/@/' }
+/** A player's public page on the site their games come from. */
+export const profileUrl = (site, username) => PROFILE[site] + encodeURIComponent(username)
+
 /** Light, dark, or whatever the system says. Kept in this browser, so it also covers the pages outside the app. */
 export const THEMES = [['system', 'Match my system'], ['light', 'Light'], ['dark', 'Dark']]
 
