@@ -161,7 +161,9 @@ test('the marketing site has the root, with a log in link to the app on every pa
     for (const q of faq.mainEntity) assert.ok(body.includes(`<h3>${q.name.replace(/&/g, '&amp;')}</h3>`), q.name)
   }
   assert.match((await app.inject({ url: '/pricing' })).body, /\$5<small> a month<\/small>/)
-  assert.match((await app.inject({ url: '/robots.txt' })).body, /Sitemap: https:\/\/chess\.example\/sitemap\.xml/)
+  const robots = (await app.inject({ url: '/robots.txt' })).body
+  assert.match(robots, /Sitemap: https:\/\/chess\.example\/sitemap\.xml/)
+  assert.doesNotMatch(robots, /Disallow: \/app/, 'sites that unfurl links can read the app page for its share card')
   assert.match((await app.inject({ url: '/sitemap.xml' })).body, /<loc>https:\/\/chess\.example\/features<\/loc>/)
 })
 

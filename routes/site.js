@@ -311,8 +311,9 @@ export default async function siteRoutes(app) {
   app.get(APP_PATH, async (req, reply) => reply.type('text/html').send(appPage))
   app.get(`${APP_PATH}/`, async (req, reply) => reply.redirect(301, APP_PATH))
 
+  // The app is not disallowed here: it carries noindex, and sites that unfurl a shared link must be able to read its share card.
   app.get('/robots.txt', async (req, reply) => reply.type('text/plain').send(
-    `User-agent: *\nDisallow: /api/\nDisallow: /auth/\nDisallow: ${APP_PATH}\n\nSitemap: ${config.baseUrl}/sitemap.xml\n`))
+    `User-agent: *\nDisallow: /api/\nDisallow: /auth/\n\nSitemap: ${config.baseUrl}/sitemap.xml\n`))
   app.get('/sitemap.xml', async (req, reply) => reply.type('application/xml').send(
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${
       [...NAV.map(([p]) => p), '/privacy', '/terms'].map((p) => `  <url><loc>${esc(config.baseUrl + p)}</loc></url>`).join('\n')}\n</urlset>\n`))
