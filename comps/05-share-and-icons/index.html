@@ -1,0 +1,359 @@
+<title>Rank & File Share Cards and Icons</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@700&family=Playfair+Display:ital,wght@0,800;0,900;1,500&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+/* Layout: two parts, each a column of five options. A share card sits in a link preview beside its wording; an icon is shown at every size it ships in. The page wears the site's own tokens. */
+:root {
+  --bg: #FBFAF6; --surface2: #F0EEE6; --ink: #121212; --muted: #6B6B66; --line: #C9C7BF; --accent: #8A1C2B;
+  --head: "Playfair Display", Didot, Georgia, serif;
+  --text: "Source Serif 4", Georgia, serif;
+  --caps: "Libre Franklin", "Helvetica Neue", Arial, sans-serif;
+  /* The artwork is the same in both themes: these are the colours of the files that would ship. */
+  --a-paper: #FBFAF6; --a-ink: #121212; --a-muted: #6B6B66; --a-line: #C9C7BF; --a-ox: #8A1C2B;
+  --a-night: #141413; --a-bone: #EDEBE4; --a-rose: #E58C99; --a-ash: #A3A199;
+  --a-sql: #E3E8EB; --a-sqd: #8CA2AE; --a-pw: #FFFFFF; --a-pb: #1B222A;
+  /* Browser chrome for the tab mock-ups, also fixed. */
+  --tab-l-bar: #DEE1E6; --tab-l: #FFFFFF; --tab-l-ink: #202124; --tab-d-bar: #202124; --tab-d: #35363A; --tab-d-ink: #E8EAED;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #141413; --surface2: #242421; --ink: #EDEBE4; --muted: #A3A199; --line: #3B3A36; --accent: #E58C99; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --bg: #141413; --surface2: #242421; --ink: #EDEBE4; --muted: #A3A199; --line: #3B3A36; --accent: #E58C99; color-scheme: dark; }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font: 17px/1.5 var(--text); }
+.pg { max-width: 1180px; margin: 0 auto; padding-block: 28px 90px; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+.pg h1, .pg h2, .pg h3 { font-family: var(--head); margin: 0; line-height: 1.08; text-wrap: balance; }
+.pg h1 { font-size: clamp(34px, 4.4vw, 52px); font-weight: 900; letter-spacing: -.012em; margin: 22px 0 8px; }
+.pg h1 em, .part h2 em { font-weight: 500; }
+.caps { font: 700 11px/1.3 var(--caps); letter-spacing: .14em; text-transform: uppercase; }
+.top { border-bottom: 1px solid var(--ink); padding-bottom: 6px; color: var(--muted); display: flex; gap: 8px 18px; flex-wrap: wrap; }
+.stand { font-style: italic; color: var(--muted); margin: 0 0 14px; }
+.why { max-width: 46em; }
+.why p { margin: 0 0 10px; }
+code { font: 13.5px ui-monospace, Menlo, monospace; }
+
+.part { margin-top: 64px; border-top: 3px solid var(--ink); border-bottom: 1px solid var(--ink); padding: 14px 0 12px; }
+.part h2 { font-size: clamp(28px, 3.4vw, 40px); font-weight: 900; letter-spacing: -.012em; }
+.part p { margin: 6px 0 0; max-width: 46em; }
+
+.opt { margin-top: 44px; display: grid; grid-template-columns: minmax(0, 640px) minmax(0, 1fr); gap: 18px 44px; align-items: start; }
+.opt > header { grid-column: 1 / -1; display: flex; gap: 14px; align-items: baseline; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 12px; }
+.opt .ltr { font: italic 500 40px/.8 var(--head); color: var(--accent); }
+.opt h3 { font-size: 28px; font-weight: 800; }
+.notes { min-width: 0; max-width: 34em; }
+.notes h4 { font: 700 11px/1.3 var(--caps); letter-spacing: .14em; text-transform: uppercase; margin: 0 0 6px; color: var(--muted); }
+.notes h4:not(:first-child) { margin-top: 18px; }
+.notes p { margin: 0 0 8px; font-size: 16px; }
+.notes .copy { font-style: italic; }
+.notes .ct { color: var(--muted); font-style: normal; font-size: 14px; white-space: nowrap; }
+
+/* A link preview as a chat or social app draws it: the picture, then the site, title and description. */
+.card { min-width: 0; border: 1px solid var(--line); background: var(--surface2); }
+.card svg { display: block; width: 100%; height: auto; }
+.card .meta { padding: 10px 14px 12px; font: 14px/1.35 -apple-system, "Segoe UI", Roboto, Arial, sans-serif; border-top: 1px solid var(--line); }
+.card .dom { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+.card .ttl { font-weight: 600; margin-top: 2px; }
+.card .dsc { color: var(--muted); margin-top: 2px; }
+
+/* Icons: one row of real sizes, then the two browser tabs and the home-screen tile. */
+.sizes { min-width: 0; display: flex; gap: 22px 28px; flex-wrap: wrap; align-items: flex-end; }
+.sizes figure { margin: 0; display: grid; gap: 8px; justify-items: start; }
+.sizes figcaption { color: var(--muted); }
+.sizes svg { display: block; box-shadow: 0 0 0 1px var(--line); }
+.touch svg { border-radius: 22.5%; }
+.round svg { border-radius: 50%; }
+.tabs { display: grid; gap: 10px; margin-top: 22px; max-width: 420px; }
+.tabbar { display: flex; align-items: flex-end; padding: 8px 10px 0; background: var(--tab-l-bar); }
+.tabbar span { display: flex; gap: 8px; align-items: center; padding: 8px 40px 8px 10px; background: var(--tab-l); color: var(--tab-l-ink); border-radius: 8px 8px 0 0; font: 12px/1 -apple-system, "Segoe UI", Roboto, Arial, sans-serif; white-space: nowrap; }
+.tabbar.dk { background: var(--tab-d-bar); }
+.tabbar.dk span { background: var(--tab-d); color: var(--tab-d-ink); }
+
+/* An icon's colours. Those that turn over in a dark browser redefine them under .dk. */
+.ic { --i-bg: var(--a-ink); --i-fg: var(--a-paper); --i-ac: var(--a-ox); }
+.ic.paper { --i-bg: var(--a-paper); --i-fg: var(--a-ink); }
+.dk .ic.flip { --i-bg: var(--a-paper); --i-fg: var(--a-ink); }
+.dk .ic.paper.flip { --i-bg: var(--a-night); --i-fg: var(--a-bone); --i-ac: var(--a-rose); }
+
+.needs { max-width: 46em; margin-top: 64px; border-top: 3px solid var(--ink); padding-top: 8px; }
+.needs ul { margin: 8px 0 0; padding-left: 20px; font-size: 16px; }
+.needs li { margin-bottom: 5px; }
+@media (max-width: 900px) { .opt { grid-template-columns: minmax(0, 1fr); } }
+</style>
+
+<!-- The five icons, each drawn once on a 64-unit square. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-amp" viewBox="0 0 64 64">
+    <rect width="64" height="64" fill="var(--i-bg)"/>
+    <text x="31" y="52" text-anchor="middle" font-family="'Playfair Display', Didot, Georgia, serif" font-style="italic" font-weight="500" font-size="62" fill="var(--i-fg)">&amp;</text>
+  </symbol>
+  <symbol id="i-pawn" viewBox="0 0 64 64">
+    <rect width="64" height="64" fill="var(--a-sqd)"/>
+    <g fill="var(--a-pb)">
+      <circle cx="32" cy="19" r="10.5"/>
+      <rect x="19" y="29" width="26" height="6" rx="3"/>
+      <path d="M25 34 C26 43 22 47 17 51 L47 51 C42 47 38 43 39 34 Z"/>
+      <rect x="12" y="50" width="40" height="8" rx="2"/>
+    </g>
+  </symbol>
+  <symbol id="i-cross" viewBox="0 0 64 64">
+    <rect width="64" height="64" fill="var(--a-sql)"/>
+    <rect x="0" y="32" width="64" height="16" fill="var(--a-sqd)"/>
+    <rect x="16" y="0" width="16" height="64" fill="var(--a-sqd)"/>
+    <rect x="16" y="32" width="16" height="16" fill="var(--a-ox)"/>
+  </symbol>
+  <symbol id="i-r" viewBox="0 0 64 64">
+    <rect width="64" height="64" fill="var(--i-bg)"/>
+    <rect x="6" y="6" width="52" height="5" fill="var(--i-fg)"/>
+    <rect x="6" y="56.5" width="52" height="1.5" fill="var(--i-fg)"/>
+    <text x="32" y="50" text-anchor="middle" font-family="'Playfair Display', Didot, Georgia, serif" font-weight="900" font-size="48" fill="var(--i-fg)">R</text>
+  </symbol>
+  <symbol id="i-pips" viewBox="0 0 64 64">
+    <rect width="64" height="64" fill="var(--i-bg)"/>
+    <circle cx="20" cy="20" r="11" fill="var(--i-fg)"/>
+    <circle cx="44" cy="20" r="11" fill="var(--i-fg)"/>
+    <circle cx="20" cy="44" r="11" fill="var(--i-fg)"/>
+    <circle cx="44" cy="44" r="8.5" fill="none" stroke="var(--i-ac)" stroke-width="5"/>
+  </symbol>
+</svg>
+
+<div class="pg">
+  <div class="top caps"><span>Comps 05</span><span>Share card and favicons</span></div>
+  <h1>Rank <em>&amp;</em> File, away from home</h1>
+  <p class="stand">Five share cards and five icons, for the two places the site is seen without its own page around it.</p>
+  <div class="why">
+    <p>Today a link to the site unfurls as a line of text with no picture, and the browser tab shows a blank page icon. Each option below is drawn in the site's type and colours. Pick one card and one icon; they do not have to share a letter, and the wording under any card can go with any picture.</p>
+  </div>
+
+  <div class="part">
+    <h2>Share cards</h2>
+    <p>The picture is 1200 by 630, the size chat apps and social sites ask for. Under it is the title and description they print beside it. The pictures do not change with light or dark, because the app showing them decides the surroundings.</p>
+  </div>
+  <div id="cards"></div>
+
+  <div class="part">
+    <h2>Favicons</h2>
+    <p>Each icon is shown at its real sizes: 16 and 32 for browser tabs, 48 for shortcuts, the round crop search results use, and the rounded tile phones put on the home screen. Below that is the tab in a light and a dark browser.</p>
+  </div>
+  <div id="icons"></div>
+
+  <div class="needs">
+    <div class="caps">What ships once you choose</div>
+    <ul>
+      <li>The card as a PNG at 1200 by 630, with <code>og:image</code>, its size and alt text, and <code>twitter:card</code> changed from <code>summary</code> to <code>summary_large_image</code>.</li>
+      <li>The chosen title and description as the share text. The app page at <code>/app</code> has no share tags today, so a link to it shows nothing; it gets the same card.</li>
+      <li>The icon as an SVG for current browsers, a 32-pixel <code>favicon.ico</code> for old ones, a 180-pixel home-screen tile, and 192 and 512 pixel tiles in a web app manifest, with the tab bar colour set to match.</li>
+      <li>Lettering in the icon is converted to outlines, so it does not depend on a font being loaded.</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+// The artwork is drawn here as SVG so each picture is the size it would ship at and scales to the column.
+const HEAD = "'Playfair Display', Didot, Georgia, serif"
+const TEXT = "'Source Serif 4', Georgia, serif"
+const CAPS = "'Libre Franklin', 'Helvetica Neue', Arial, sans-serif"
+const SYM = "'Apple Symbols', 'Segoe UI Symbol', 'Noto Sans Symbols2', 'DejaVu Sans', sans-serif"
+const GLYPH = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' }
+const FEN = {
+  kp: 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR',
+  open: 'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR',
+  knight: 'rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R',
+  italian: 'r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R',
+}
+
+/** A position as the site draws it: slate squares, black glyphs, white ones filled and outlined. */
+function board(fen, x, y, sq, { flip = false, frame = 'var(--a-ink)', opacity = 1 } = {}) {
+  let cells = []
+  fen.split('/').forEach((row, r) => {
+    let f = 0
+    for (const ch of row) {
+      if (/\d/.test(ch)) for (let i = 0; i < Number(ch); i++) cells.push({ r, f: f++, p: '' })
+      else cells.push({ r, f: f++, p: ch })
+    }
+  })
+  if (flip) cells = cells.reverse().map((c, i) => ({ ...c, r: Math.floor(i / 8), f: i % 8, dark: (c.r + c.f) % 2 }))
+  let out = `<g opacity="${opacity}"><rect x="${x - 3}" y="${y - 3}" width="${sq * 8 + 6}" height="${sq * 8 + 6}" fill="none" stroke="${frame}" stroke-width="1.5"/>`
+  for (const c of cells) {
+    const dark = c.dark ?? (c.r + c.f) % 2
+    const cx = x + c.f * sq, cy = y + c.r * sq
+    out += `<rect x="${cx}" y="${cy}" width="${sq}" height="${sq}" fill="var(${dark ? '--a-sqd' : '--a-sql'})"/>`
+    if (!c.p) continue
+    const white = c.p === c.p.toUpperCase()
+    out += `<text x="${cx + sq / 2}" y="${cy + sq * .79}" text-anchor="middle" font-family="${SYM}" font-size="${sq * .8}" fill="var(${white ? '--a-pw' : '--a-pb'})"${white ? ` stroke="#000" stroke-width="${Math.max(1, sq * .045)}" paint-order="stroke" stroke-linejoin="round"` : ''}>${GLYPH[c.p.toLowerCase()]}︎</text>`
+  }
+  return out + '</g>'
+}
+
+/** Mission progress as the site's row of dots. */
+function pips(n, of, x, y, r, colour = 'var(--a-ink)') {
+  let out = ''
+  for (let i = 0; i < of; i++) out += `<circle cx="${x + r + i * (r * 2 + r * .9)}" cy="${y}" r="${r - 1}" fill="${i < n ? colour : 'none'}" stroke="${colour}" stroke-width="2"/>`
+  return out
+}
+
+const caps = (s, x, y, { size = 17, fill = 'var(--a-muted)', anchor = 'start' } = {}) =>
+  `<text x="${x}" y="${y}" text-anchor="${anchor}" font-family="${CAPS}" font-weight="700" font-size="${size}" letter-spacing="${size * .14}" fill="${fill}">${s.toUpperCase()}</text>`
+
+/** The wordmark as one line: heavy roman with the light italic ampersand. */
+const mark = (x, y, size, { fill = 'var(--a-ink)', amp = fill, anchor = 'start' } = {}) =>
+  `<text x="${x}" y="${y}" text-anchor="${anchor}" font-family="${HEAD}" font-weight="900" font-size="${size}" letter-spacing="${-size * .01}" fill="${fill}">Rank <tspan font-style="italic" font-weight="500" fill="${amp}">&amp;</tspan> File</text>`
+
+const frame = (bg, inner) => `<svg viewBox="0 0 1200 630" role="img" xmlns="http://www.w3.org/2000/svg"><rect width="1200" height="630" fill="${bg}"/>${inner}</svg>`
+
+const CARDS = [
+  {
+    name: 'Nameplate',
+    title: 'Rank & File: chess training for the rest of us',
+    desc: 'Opening missions tracked against your own chess.com and Lichess games. Free for your first 4 openings.',
+    why: 'The top of the site, lifted whole: the dateline, the name, the tagline and the double rule. Nothing but type, so it holds up when an app shrinks it to a thumbnail.',
+    risk: 'Says who you are before it says what you do. It has no board in it, so at a glance it could be a newspaper.',
+    art: () => frame('var(--a-paper)',
+      caps('Opening missions for chess.com and Lichess players', 70, 92) +
+      caps('Free for your first 4 openings', 1130, 92, { anchor: 'end' }) +
+      `<rect x="70" y="110" width="1060" height="1.5" fill="var(--a-ink)"/>` +
+      mark(600, 330, 172, { anchor: 'middle' }) +
+      `<text x="600" y="408" text-anchor="middle" font-family="${TEXT}" font-style="italic" font-size="42" fill="var(--a-muted)">Chess training for the rest of us</text>` +
+      `<rect x="70" y="470" width="1060" height="6" fill="var(--a-ink)"/>` +
+      caps('Learn openings in the games you already play', 600, 520, { size: 20, fill: 'var(--a-ink)', anchor: 'middle' }) +
+      `<rect x="70" y="548" width="1060" height="1.5" fill="var(--a-ink)"/>` +
+      `<rect x="486" y="540" width="228" height="4" fill="var(--a-ox)"/>`),
+  },
+  {
+    name: 'The column',
+    title: 'Learn chess openings in the games you already play',
+    desc: 'Rank and File sets one opening mission per colour and counts the chess.com and Lichess games that reach it. No drills. Free to start.',
+    why: 'The home page in one frame: the headline on the left, the Italian Game diagram and its mission caption on the right. A reader learns what the product does without clicking.',
+    risk: 'The busiest of the five. The caption under the board is small once the card is shown at phone width.',
+    art: () => frame('var(--a-paper)',
+      caps('Opening training from your own games', 70, 96, { fill: 'var(--a-ox)' }) +
+      ['Learn chess', 'openings in the', 'games you', 'already play'].map((l, i) =>
+        `<text x="68" y="${190 + i * 84}" font-family="${HEAD}" font-weight="900" font-size="86" letter-spacing="-1.3" fill="var(--a-ink)">${l}</text>`).join('') +
+      `<rect x="70" y="508" width="560" height="5" fill="var(--a-ink)"/>` +
+      mark(70, 572, 46) +
+      board(FEN.italian, 730, 66, 50) +
+      caps('Mission', 730, 512, { size: 15, fill: 'var(--a-ink)' }) +
+      `<text x="730" y="548" font-family="${TEXT}" font-size="27" fill="var(--a-ink)">Italian Game, after <tspan font-style="italic">3.Bc4</tspan></text>` +
+      pips(3, 5, 730, 578, 9) +
+      `<text x="872" y="585" font-family="${TEXT}" font-style="italic" font-size="21" fill="var(--a-muted)">3 of 5 games</text>`),
+  },
+  {
+    name: 'Slate',
+    title: 'Your games are the practice',
+    desc: 'Rank and File reads your finished chess.com and Lichess games and scores how well you followed each opening’s ideas.',
+    why: 'The dark theme with the board run off the edge at poster scale. The slate squares are the only colour on the site, and here they fill half the picture. It stands out most in a feed of white cards.',
+    risk: 'Dark, where most visitors meet the site in light. The pieces rely on the chess glyphs in the font used to make the picture.',
+    art: () => frame('var(--a-night)',
+      `<g transform="translate(560 -52)">${board(FEN.italian, 0, 0, 92, { frame: 'none' })}</g>` +
+      `<rect x="0" y="0" width="560" height="630" fill="var(--a-night)"/>` +
+      caps('Opening missions', 70, 150, { fill: 'var(--a-rose)' }) +
+      `<text x="66" y="290" font-family="${HEAD}" font-weight="900" font-size="150" letter-spacing="-2" fill="var(--a-bone)">Rank</text>` +
+      `<text x="66" y="424" font-family="${HEAD}" font-weight="900" font-size="150" letter-spacing="-2" fill="var(--a-bone)"><tspan font-style="italic" font-weight="500">&amp;</tspan> File</text>` +
+      `<rect x="70" y="466" width="420" height="4" fill="var(--a-bone)"/>` +
+      `<text x="70" y="520" font-family="${TEXT}" font-style="italic" font-size="32" fill="var(--a-ash)">Chess training for the rest of us</text>`),
+  },
+  {
+    name: 'The map',
+    title: 'A chess repertoire that grows one opening at a time',
+    desc: '60 openings on one map, uncovered as you play. Rank and File tracks each mission against your own chess.com and Lichess games.',
+    why: 'Four openings from the map in the order you meet them: one finished, two in progress with the oxblood frame, one still in fog. It is the only card that shows progress, which is what brings people back.',
+    risk: 'Four small boards read as texture more than as positions when the card is small.',
+    art: () => {
+      const tiles = [
+        ['kp', '1.e4', 'King’s Pawn', 10, 10, 'done', false],
+        ['open', '1...e5', 'Open Game', 5, 8, 'active', true],
+        ['knight', '2.Nf3', 'King’s Knight', 2, 6, 'active', false],
+        ['italian', '3.Bc4', 'Italian Game', 0, 5, 'hidden', false],
+      ]
+      return frame('var(--a-paper)',
+        mark(70, 112, 62) +
+        caps('Chess training for the rest of us', 1130, 106, { anchor: 'end' }) +
+        `<rect x="70" y="138" width="1060" height="5" fill="var(--a-ink)"/>` +
+        tiles.map(([id, mv, name, n, of, state, flip], i) => {
+          const x = 70 + i * 284, sq = 26
+          const colour = state === 'active' ? 'var(--a-ox)' : state === 'done' ? 'var(--a-muted)' : 'var(--a-ink)'
+          return board(FEN[id], x, 186, sq, { flip, opacity: state === 'hidden' ? .45 : 1 }) +
+            (state === 'active' ? `<rect x="${x - 7}" y="179" width="${sq * 8 + 14}" height="${sq * 8 + 14}" fill="none" stroke="var(--a-ox)" stroke-width="4"/>` : '') +
+            `<text x="${x}" y="446" font-family="${TEXT}" font-style="italic" font-size="22" fill="var(--a-ox)">${mv}</text>` +
+            `<text x="${x}" y="478" font-family="${HEAD}" font-weight="800" font-size="27" fill="var(--a-ink)">${name}</text>` +
+            pips(n, of, x, 500, 7, colour)
+        }).join('') +
+        `<rect x="70" y="536" width="1060" height="1.5" fill="var(--a-ink)"/>` +
+        `<text x="70" y="584" font-family="${TEXT}" font-style="italic" font-size="30" fill="var(--a-ink)">One opening at a time, from your own chess.com and Lichess games.</text>`)
+    },
+  },
+  {
+    name: 'Oxblood',
+    title: 'Rank & File',
+    desc: 'Chess training for the rest of us. Opening missions for chess.com and Lichess players, free for your first 4 openings.',
+    why: 'The site’s one accent colour as the whole ground, with the italic ampersand at four times the size of the words it joins. The simplest of the five and the easiest to recognise the second time you see it.',
+    risk: 'On the site oxblood is a thin accent; here it is everything. The card is a signature, and leaves the explaining to the title and description.',
+    art: () => frame('var(--a-ox)',
+      `<text x="590" y="492" text-anchor="middle" font-family="${HEAD}" font-style="italic" font-weight="500" font-size="620" fill="var(--a-paper)" fill-opacity=".16">&amp;</text>` +
+      mark(600, 338, 150, { fill: 'var(--a-paper)', anchor: 'middle' }) +
+      `<rect x="70" y="70" width="1060" height="1.5" fill="var(--a-paper)"/>` +
+      `<rect x="70" y="558" width="1060" height="1.5" fill="var(--a-paper)"/>` +
+      `<text x="600" y="420" text-anchor="middle" font-family="${TEXT}" font-style="italic" font-size="38" fill="var(--a-paper)">Chess training for the rest of us</text>` +
+      caps('Opening missions for chess.com and Lichess players', 600, 524, { fill: 'var(--a-paper)', anchor: 'middle' })),
+  },
+]
+
+const ICONS = [
+  { id: 'i-amp', cls: 'flip', name: 'Ampersand',
+    why: 'The italic ampersand from the masthead, the one letter in the name that is drawn differently. Light on ink in a light browser; it turns over to ink on paper in a dark one so it never sinks into the tab.',
+    risk: 'Says nothing about chess. Many other names have an ampersand in them.' },
+  { id: 'i-pawn', cls: '', name: 'Pawn',
+    why: 'A pawn standing on a dark square, in the board’s own two colours. The rank and file are the foot soldiers, and the site is for the rest of us. The clearest chess signal of the five at 16 pixels.',
+    risk: 'Plenty of chess sites use a pawn. The slate square is what makes this one yours.' },
+  { id: 'i-cross', cls: '', name: 'The crossing',
+    why: 'The name as a diagram: one rank and one file marked on a corner of the board, with the square where they meet in oxblood. No lettering, so nothing to blur at small sizes.',
+    risk: 'Needs a second look to be read as a chessboard. At 16 pixels it is a pattern, not a picture.' },
+  { id: 'i-r', cls: 'paper flip', name: 'Initial',
+    why: 'A heavy capital R between the thick and thin rules the masthead sits between. It is the closest match to the wordmark on the page beside it.',
+    risk: 'The rules thin out below 32 pixels, leaving a plain letter R.' },
+  { id: 'i-pips', cls: 'paper flip', name: 'Pips',
+    why: 'The mission dots: three games counted and one to go, the last ringed in oxblood. It is the mark people see most inside the app.',
+    risk: 'Means nothing to someone who has not used the app yet. Four dots could be many things.' },
+]
+
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
+const LTR = 'ABCDE'
+
+document.getElementById('cards').innerHTML = CARDS.map((c, i) => `
+  <section class="opt">
+    <header><span class="ltr">${LTR[i]}</span><h3>${c.name}</h3></header>
+    <div class="card">
+      ${c.art().replace('role="img"', `role="img" aria-label="Share card ${LTR[i]}, ${c.name}"`)}
+      <div class="meta"><div class="dom">rankandfile.app</div><div class="ttl">${esc(c.title)}</div><div class="dsc">${esc(c.desc)}</div></div>
+    </div>
+    <div class="notes">
+      <h4>Title</h4><p class="copy">${esc(c.title)} <span class="ct">${c.title.length} characters</span></p>
+      <h4>Description</h4><p class="copy">${esc(c.desc)} <span class="ct">${c.desc.length} characters</span></p>
+      <h4>Why this one</h4><p>${c.why}</p>
+      <h4>What it gives up</h4><p>${c.risk}</p>
+    </div>
+  </section>`).join('')
+
+const icon = (o, px) => `<svg class="ic ${o.cls}" width="${px}" height="${px}" aria-hidden="true"><use href="#${o.id}"/></svg>`
+document.getElementById('icons').innerHTML = ICONS.map((o, i) => `
+  <section class="opt">
+    <header><span class="ltr">${i + 1}</span><h3>${o.name}</h3></header>
+    <div>
+      <div class="sizes">
+        <figure>${icon(o, 16)}<figcaption class="caps">16</figcaption></figure>
+        <figure>${icon(o, 32)}<figcaption class="caps">32</figcaption></figure>
+        <figure>${icon(o, 48)}<figcaption class="caps">48</figcaption></figure>
+        <figure class="round">${icon(o, 48)}<figcaption class="caps">Search</figcaption></figure>
+        <figure class="touch">${icon(o, 120)}<figcaption class="caps">Home screen</figcaption></figure>
+      </div>
+      <div class="tabs">
+        <div class="tabbar"><span>${icon(o, 16)}Rank and File</span></div>
+        <div class="tabbar dk"><span>${icon(o, 16)}Rank and File</span></div>
+      </div>
+    </div>
+    <div class="notes">
+      <h4>Why this one</h4><p>${o.why}</p>
+      <h4>What it gives up</h4><p>${o.risk}</p>
+    </div>
+  </section>`).join('')
+</script>
