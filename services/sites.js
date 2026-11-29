@@ -6,6 +6,9 @@ export const SITES = {
 }
 export const SITE_IDS = Object.keys(SITES)
 
+/** What a username on either site can look like. */
+export const USERNAME = /^[A-Za-z0-9_-]{2,30}$/
+
 /** Both sites named in a sentence: "chess.com and Lichess". */
 export const SITE_NAMES = SITE_IDS.map((id) => SITES[id].name).join(' and ')
 

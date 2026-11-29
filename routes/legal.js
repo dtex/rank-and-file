@@ -8,6 +8,9 @@ import { EARLY_PLACES, EARLY_PRICE, FULL_PRICE } from '../services/pricing.js'
 import { esc, sitePage } from '../services/site.js'
 import { PROVIDERS } from '../services/auth/providers/index.js'
 
+// Signing in with a site games are read from also tells us the username there (routes/auth.js).
+const SITE_NAMES_SET = new Set(['Chess.com', 'Lichess'])
+
 /** "a, b or c" */
 const join = (items, word) => (items.length < 3 ? items.join(` ${word} `) : `${items.slice(0, -1).join(', ')} ${word} ${items.at(-1)}`)
 
@@ -61,7 +64,7 @@ export default async function legalRoutes(app) {
     <h2>Who else handles your data</h2>
     <ul>
       <li><b>Google</b>: delivers our email${config.providers.google ? ', and signs you in if you choose Google. We ask Google only for your email address' : ''}.</li>
-      ${signIn.filter((name) => name !== 'Google').map((name) => `<li><b>${name}</b>: signs you in if you choose ${name}. We ask ${name} only for your email address.</li>`).join('\n      ')}
+      ${signIn.filter((name) => name !== 'Google').map((name) => `<li><b>${name}</b>: signs you in if you choose ${name}. We ask ${name} only for your email address${SITE_NAMES_SET.has(name) ? ' and your username there' : ''}.</li>`).join('\n      ')}
       <li><b>Stripe</b>: takes payment if you subscribe, and receives your email address for receipts.</li>
       <li><b>chess.com</b> and <b>Lichess</b>: we ask each site’s public API for the games of the username you give us for it. A site you give no username for is never contacted about you.</li>
       <li>The company that hosts our server.</li>

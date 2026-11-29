@@ -14,8 +14,8 @@ export default {
   scope: 'email:read',
   needs: ['CLIENT_ID'],
   async profile(accessToken, fetchImpl) {
-    const { id } = await get(fetchImpl, 'account', accessToken)
+    const { id, username } = await get(fetchImpl, 'account', accessToken)
     const { email } = await get(fetchImpl, 'account/email', accessToken)
-    return { subject: String(id), email: email ?? null, emailVerified: !!email }
+    return { subject: String(id), email: email ?? null, emailVerified: !!email, username: username ?? null }
   },
 }

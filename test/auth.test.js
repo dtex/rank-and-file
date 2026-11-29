@@ -309,7 +309,10 @@ test('Chess.com signs in from the ID token, with or without a secret', async () 
   assert.equal(r.token.body.has('client_secret'), false)
   assert.ok(r.token.body.get('code_verifier'))
   assert.equal(r.email, email)
-  assert.deepEqual((await r.c.get('/api/me')).json().methods, ['chesscom'])
+  assert.equal(r.to.searchParams.get('scope'), 'openid profile email')
+  const me = (await r.c.get('/api/me')).json()
+  assert.deepEqual(me.methods, ['chesscom'])
+  assert.deepEqual(me.usernames, { chesscom: '', lichess: '' }, 'no username in the token, so it is still asked for')
 
   const withSecret = await signInWith('chesscom', fakeProvider(tokens), { ...ALL_PROVIDERS, CHESSCOM_CLIENT_SECRET: 'cc-secret' })
   assert.equal(withSecret.token.body.get('client_secret'), 'cc-secret')
@@ -324,6 +327,25 @@ test('Lichess signs in with PKCE alone', async () => {
   assert.equal(r.token.body.has('client_secret'), false)
   assert.ok(r.token.body.get('code_verifier'))
   assert.equal(r.email, email)
+})
+
+test('signing in with chess.com or Lichess gives the username to follow there, and never replaces one', async () => {
+  const email = uniqueEmail('player')
+  const signedIn = async (provider, fake) => {
+    const { c } = await signInWith(provider, fake)
+    return (await c.get('/api/me')).json()
+  }
+  let me = await signedIn('lichess', fakeProvider({}, { account: { id: `l-${email}`, username: 'DBuck' }, email: { email } }))
+  assert.deepEqual(me.usernames, { chesscom: '', lichess: 'DBuck' })
+  assert.equal(me.username, 'DBuck on Lichess', 'so the app does not ask where they play')
+
+  // The same person, later, with chess.com: that username joins the first.
+  me = await signedIn('chesscom', fakeProvider({ id_token: idToken({ aud: 'cc-id', sub: `cc-${email}`, email, email_verified: true, preferred_username: 'donovan' }) }))
+  assert.deepEqual(me.usernames, { chesscom: 'donovan', lichess: 'DBuck' })
+
+  // A username already there stays, whichever account they sign in with next.
+  me = await signedIn('lichess', fakeProvider({}, { account: { id: `l2-${email}`, username: 'SomeoneElse' }, email: { email } }))
+  assert.deepEqual(me.usernames, { chesscom: 'donovan', lichess: 'DBuck' })
 })
 
 test('LinkedIn is sent no PKCE values', async () => {

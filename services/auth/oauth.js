@@ -1,5 +1,7 @@
 // The OAuth 2 authorization-code flow with PKCE, shared by every provider.
-// A provider file gives the addresses, the scope and a `profile` function, and may add:
+// A provider file gives the addresses, the scope and a `profile` function, which answers
+// { subject, email, emailVerified } and, for a site games are read from, the `username` there.
+// It may add:
 //   needs / optional   the <ID>_… settings it reads from the environment (default: CLIENT_ID and CLIENT_SECRET)
 //   pkce: false        for a provider that does not take PKCE
 //   tokenAuth: 'basic' to send the client id and secret in an Authorization header, not the body
