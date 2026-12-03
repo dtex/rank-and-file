@@ -93,7 +93,7 @@ button.link:hover { background: none; color: var(--accent); }
 .board i.d { background: var(--sq-d); }
 .board i.w { color: var(--pw); text-shadow: 0 0 1px #000, 0 0 1px #000, 0 0 2px #000; }
 
-/* the Openings screen: the map or the outline, beside the missions sidebar */
+/* the Openings screen: the map or the outline, beside the sidebar */
 cb-openings { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 320px; padding: 0 40px; }
 .omain { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 .viewbar { flex: none; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; padding: 14px 26px 10px 0; }
@@ -202,6 +202,13 @@ p.as .who { font-style: normal; margin-bottom: 4px; }
 .mcard.ask { border-top-color: var(--accent); }
 .mcard > .chip { font: 700 11px/1.3 var(--caps); letter-spacing: .14em; text-transform: uppercase; color: var(--ink); }
 .mcard > .chip.bad { color: var(--bad); }
+
+/* the Missions screen: each mission as a diagram beside its count */
+.page .rule { margin-top: 34px; }
+.mlist { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(440px, 100%), 1fr)); gap: 0 40px; }
+.mis { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 24px; align-items: start; padding-top: 6px; }
+.mis .board { --sq: 22px; margin: 3px; }
+.mis h4 { font-size: 30px; }
 
 /* pages */
 .page { flex: 1; min-height: 0; overflow-y: auto; padding: 28px 40px 60px; }
@@ -324,10 +331,14 @@ figcaption b { font: 700 11px var(--caps); letter-spacing: .14em; text-transform
   .oscroll { flex: none; overflow: visible; }
   .sidebar { border-left: 0; border-top: 1px solid var(--ink); overflow: visible; padding: 20px 0 30px; }
   .page { padding: 20px 16px 40px; } .page h2 { font-size: 38px; }
+  .mis { gap: 16px; } .mis .board { --sq: 15px; } .mis h4 { font-size: 24px; }
   .detail { grid-template-columns: 1fr; gap: 26px; }
   .detail .board { --sq: min(38px, 10.5vw); }
   .rcard { grid-template-columns: 1fr; padding: 20px; }
 }
+
+/* Four tabs still fit one line on a narrow phone. */
+@media (max-width: 420px) { .tabs { gap: 14px; } .tab { letter-spacing: .08em; } }
 
 /* privacy and terms */
 .legal { max-width: 720px; font-size: 17px; line-height: 1.6; }
