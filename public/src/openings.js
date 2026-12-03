@@ -1,5 +1,5 @@
-// The Openings screen: every uncovered opening, as a map or as an outline, beside the
-// missions sidebar. Which layout shows is saved on the account for each kind of device,
+// The Openings screen: every uncovered opening, as a map or as an outline, beside a
+// sidebar of the latest results. Which layout shows is saved on the account for each kind of device,
 // so a phone can keep the outline while a laptop keeps the map.
 import { html, nothing } from 'lit'
 import './map.js'
@@ -161,7 +161,6 @@ class CbOpenings extends View {
     device: { state: true },
     chosen: { state: true },
     error: { state: true },
-    busy: { state: true },
   }
 
   constructor() {
@@ -198,63 +197,10 @@ class CbOpenings extends View {
     }
   }
 
-  async switchTo(body) {
-    this.busy = true
-    this.error = ''
-    try {
-      const before = new Set(this.state.nodes.map((n) => n.id))
-      const state = await api('/api/missions/switch', { method: 'POST', body })
-      const fresh = state.nodes.filter((n) => !before.has(n.id)).map((n) => n.id)
-      this.dispatchEvent(new CustomEvent('cb-state', { detail: { state, fresh }, bubbles: true }))
-    } catch (err) {
-      this.error = err.message
-    } finally {
-      this.busy = false
-    }
-  }
-
-  renderMission(side) {
-    const { active, parked } = this.state.missions[side]
-    return html`
-      ${active
-        ? html`<a class="as" href="#opening-${active.id}">
-            <span class="caps who">As ${sideName(side)}</span>
-            <h4>${active.name}</h4><span class="mv">${active.moves}</span>
-            <span class="ct"><b>${active.count}<small>/${active.target}</small></b>${pips(active.count, active.target)}</span>
-            ${active.reach.of ? html`<span class="note">Reached in ${active.reach.reached} of your last ${active.reach.of} ${sideName(side)} games.</span>` : nothing}
-          </a>`
-        : html`<p class="as"><span class="caps who">As ${sideName(side)}</span>${this.state.plan.atLimit
-            ? `Your next ${sideName(side)} opening needs a membership.`
-            : `No ${sideName(side)} openings left to uncover from here.`}</p>`}
-      ${parked.map((p) => html`<div class="row" style="margin:-6px 0 14px">
-        <span class="fine">Parked: ${p.name}, ${p.count} of ${p.target}</span>
-        <button class="link" ?disabled=${this.busy} @click=${() => this.switchTo({ id: p.id })}>Resume</button></div>`)}`
-  }
-
-  /** "Follow the advice" missions, started when recent games in an opening fall below the target. */
-  renderAdvice() {
-    const list = this.state.missions.advice
-    if (!list.length) return nothing
-    return html`<div>
-      <h3>Advice missions</h3>
-      ${list.map((m) => html`<a class="as" href="#opening-${m.id}">
-        <span class="caps who">Follow the advice · as ${sideName(m.side)}</span>
-        <h4>${m.name}</h4>
-        <span class="ct"><b>${m.current}<small>%</small></b></span>
-        <span class="note">The average of your last ${m.of} games here. Bring it back up to ${m.threshold}%.</span>
-      </a>`)}
-    </div>`
-  }
-
   renderSidebar() {
     const s = this.state
     return html`<aside class="sidebar">
       ${s.plan.subscribed ? nothing : html`<cb-plan .plan=${s.plan}></cb-plan>`}
-      <div>
-        <h3>Active missions</h3>
-        ${this.renderMission('w')}${this.renderMission('b')}
-      </div>
-      ${this.renderAdvice()}
       <div>
         <h3>Latest results</h3>
         ${s.latest.length
