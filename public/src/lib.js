@@ -61,6 +61,14 @@ export async function api(path, { method = 'GET', body } = {}) {
   return data
 }
 
+/** Resume a parked mission, then hand the new state to the app, marking any opening that uncovered. */
+export async function switchMission(host, state, body) {
+  const before = new Set(state.nodes.map((n) => n.id))
+  const next = await api('/api/missions/switch', { method: 'POST', body })
+  const fresh = next.nodes.filter((n) => !before.has(n.id)).map((n) => n.id)
+  host.dispatchEvent(new CustomEvent('cb-state', { detail: { state: next, fresh }, bubbles: true }))
+}
+
 // Solid glyphs for both colours; CSS colours them. ︎ stops the pawn rendering as an emoji.
 const GLYPH = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' }
 
