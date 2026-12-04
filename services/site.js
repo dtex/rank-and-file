@@ -11,7 +11,7 @@ export const TAGLINE = 'Chess training for the rest of us'
 /** What the share card shows, for people who cannot see it. The picture is drawn by scripts/brand-assets.js. */
 const CARD_ALT = 'Four chess openings from the Rank and File map: one mission finished, two in progress and one still hidden.'
 
-/** The icons, the manifest and the colour of the browser's own bars. The same on every page, the app included. */
+/** The icons, the manifest and the color of the browser's own bars. The same on every page, the app included. */
 export const ICON_TAGS = `<link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -129,7 +129,7 @@ export function sitePage({ config, path, title, description, body, data = [], in
     <div class="dl caps"><span>Opening missions for chess.com and Lichess players</span><span class="sp"></span><a class="btn pri" href="${APP_PATH}">Log in</a></div>
     <a class="brand" href="/" aria-label="${SITE_NAME}">Rank <em>&amp;</em> File</a>
     <div class="tagline">${TAGLINE}</div>
-    <nav class="tabs caps" aria-label="Site">${NAV.map(([href, name]) => `<a class="tab${href === path ? ' on' : ''}" href="${href}"${href === path ? ' aria-current="page"' : ''}>${name}</a>`).join('')}</nav>
+    <nav class="tabs caps" aria-label="Site">${NAV.map(([href, name]) => `<a class="tab${href === path ? ' on' : ''}" href="${href}"${href === path ? ' aria-current="page"' : ''}>${name}</a>`).join('')}</nav>`}
   </header>
   <main class="site-main">
 ${body}

@@ -60,7 +60,7 @@ class CbGames extends View {
       <div>
         <h2>Games</h2>
         <p class="stand">${total > games.length ? `The latest ${games.length} of ${total} synced games.` : `${total} synced games.`}
-          Each one is judged once against the mission for the colour you played. Advice is how closely you followed
+          Each one is judged once against the mission for the color you played. Advice is how closely you followed
           the ideas of the openings you have uncovered; select a score to see why.</p>
         <div class="filters">${FILTERS.map(([id, label, test]) => {
           const n = games.filter((g) => test(g.verdict, g, target)).length

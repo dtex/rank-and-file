@@ -1,5 +1,5 @@
 /* The look is a newspaper chess column: diagrams with captions, hairline rules and serif headlines,
-   with no boxes or cards. Nearly black and white, so the slate board is the main colour on the page. */
+   with no boxes or cards. Nearly black and white, so the slate board is the main color on the page. */
 
 /* Fonts are served from here, not from a font service, so no visitor's address goes to a third party. */
 @font-face { font-family: "Playfair Display"; font-weight: 800; font-style: normal; font-display: swap; src: url("/fonts/playfair-display-latin-800-normal.woff2") format("woff2"); }
@@ -74,7 +74,7 @@ button.link { border: 0; background: none; padding: 0; color: var(--ink); text-d
 button.link:hover { background: none; color: var(--accent); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-/* A verdict or status set as a few italic words, coloured only when it matters. */
+/* A verdict or status set as a few italic words, colored only when it matters. */
 .chip { font-style: italic; color: var(--muted); }
 .chip.ok { color: var(--ink); }
 .chip.bad, .chip.gold { color: var(--accent); }
@@ -127,12 +127,12 @@ button.chev:hover { background: none; color: var(--accent); }
 .cst { flex: none; display: flex; gap: 8px; align-items: center; color: var(--muted); white-space: nowrap; }
 .cst .flag { font: 800 13px/15px var(--head); color: var(--bg); background: var(--accent); border-radius: 50%; width: 15px; height: 15px; text-align: center; }
 .cst .vs { color: var(--bad); }
-/* A finished opening is a row of grey dots; only missions and parked openings are named. */
+/* A finished opening is a row of gray dots; only missions and parked openings are named. */
 .cr.done .pips i, .chh.done .pips i { border-color: var(--muted); } .cr.done .pips i.on, .chh.done .pips i.on { background: var(--muted); }
 .cr.active .cst, .cr.active .cn .mv, .chh.active .cst { color: var(--accent); }
 .cr.active .pips i, .chh.active .pips i { border-color: var(--accent); } .cr.active .pips i.on, .chh.active .pips i.on { background: var(--accent); }
 .cr.parked .cn, .cr.locked .cn { opacity: .62; }
-/* Unexplored lines: a small square with a question mark for each colour, and a count. */
+/* Unexplored lines: a small square with a question mark for each color, and a count. */
 .q { display: inline-grid; place-items: center; width: 15px; height: 15px; border: 1px solid var(--muted); font: 800 10px var(--head); font-style: normal; vertical-align: -2px; margin: 0 3px 0 6px; }
 .q.b { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 .fogs { color: var(--muted); font: 400 14px var(--text); white-space: nowrap; font-variant-numeric: tabular-nums; }

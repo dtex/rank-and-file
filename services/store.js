@@ -163,7 +163,7 @@ export function monthKey(unixSeconds) {
   return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`
 }
 
-/** Serialise work per key, so two requests from one user cannot interleave their read-change-write. */
+/** Serialize work per key, so two requests from one user cannot interleave their read-change-write. */
 const chains = new Map()
 export function withLock(key, fn) {
   const prev = chains.get(key) ?? Promise.resolve()

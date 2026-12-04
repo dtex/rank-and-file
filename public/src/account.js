@@ -12,7 +12,7 @@ const LOGIN_ERRORS = {
 const legal = html`<a href="/terms" target="_blank" rel="noopener">Terms of Use</a> and
   <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>`
 
-/** A centred card for the screens shown before the app itself. */
+/** A centered card for the screens shown before the app itself. */
 const gate = (body) => html`<div class="page gate"><div class="form">
   <div class="head">${wordmark('/')}<div class="tagline">${TAGLINE}</div></div>${body}</div></div>`
 

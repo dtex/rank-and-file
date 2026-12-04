@@ -135,7 +135,7 @@ test('the first 100 subscribers pay $2 a month, with no yearly plan, and keep th
   assert.deepEqual(ctx.stripe.calls.checkout.at(-1).line_items, [{ price: 'price_y', quantity: 1 }])
   assert.equal('expires_at' in ctx.stripe.calls.checkout.at(-1), false)
 
-  // Cancelling does not give the price up: subscribing again costs the same.
+  // Canceling does not give the price up: subscribing again costs the same.
   Object.assign(sub, { status: 'canceled' })
   await webhook(ctx.app, 'customer.subscription.deleted', sub)
   await c.post('/api/billing/checkout', { plan: 'monthly' })
@@ -156,7 +156,7 @@ test('the first 100 subscribers pay $2 a month, with no yearly plan, and keep th
   assert.equal((await price(await signIn(ctx))).early, false)
 })
 
-test('subscription changes follow Stripe: failed payment keeps access, cancelling ends it', async () => {
+test('subscription changes follow Stripe: failed payment keeps access, canceling ends it', async () => {
   const ctx = await setup()
   const c = await signIn(ctx)
   const sub = subscription(c.userId)

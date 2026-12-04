@@ -75,7 +75,7 @@ export function trimGame(raw) {
   const customStart = raw.variant === 'fromPosition'
   // Results use chess.com's words, which the rest of the app reads: "win", a drawn result, or anything else for a loss.
   const drawn = raw.status === 'stalemate' ? 'stalemate' : 'agreed'
-  const result = (colour) => (!raw.winner ? drawn : raw.winner === colour ? 'win' : raw.status === 'mate' ? 'checkmated' : raw.status === 'resign' ? 'resigned' : 'timeout')
+  const result = (color) => (!raw.winner ? drawn : raw.winner === color ? 'win' : raw.status === 'mate' ? 'checkmated' : raw.status === 'resign' ? 'resigned' : 'timeout')
   const game = {
     uuid: `lichess:${raw.id}`,
     site: 'lichess',

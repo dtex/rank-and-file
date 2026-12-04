@@ -69,7 +69,7 @@ export async function switchMission(host, state, body) {
   host.dispatchEvent(new CustomEvent('cb-state', { detail: { state: next, fresh }, bubbles: true }))
 }
 
-// Solid glyphs for both colours; CSS colours them. ︎ stops the pawn rendering as an emoji.
+// Solid glyphs for both colors; CSS colors them. ︎ stops the pawn rendering as an emoji.
 const GLYPH = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' }
 
 /** A board drawn from the piece-placement part of a FEN. `flip` shows it from Black's side. */
@@ -128,7 +128,7 @@ export const resultWord = { win: 'Win', loss: 'Loss', draw: 'Draw' }
 /** The same results as a sentence would put them: "Won as White". */
 export const resultVerb = { win: 'Won', loss: 'Lost', draw: 'Drew' }
 
-/** Advice accuracy as a figure, coloured when it is below the target. */
+/** Advice accuracy as a figure, colored when it is below the target. */
 export function accuracy(score, threshold) {
   return html`<b class="acc ${score >= threshold ? 'ok' : 'bad'}">${score}%</b>`
 }
@@ -167,7 +167,7 @@ export function verdict(v, { short = false } = {}) {
     case 'before_mission':
       return html`<span class="chip">Too early</span>${short ? '' : ` finished before ${v.nodeName} became your mission`}`
     case 'no_mission':
-      return html`<span class="chip">No mission</span>${short ? '' : ' nothing active for this colour'}`
+      return html`<span class="chip">No mission</span>${short ? '' : ' nothing active for this color'}`
     case 'history':
       return html`<span class="chip">Before you started</span>`
     default:

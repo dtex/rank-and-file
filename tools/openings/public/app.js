@@ -152,7 +152,7 @@ function select(id, force = false) {
   renderEditor()
 }
 
-/** A blank opening following from `parentId`: its moves started, and the colour that plays next. */
+/** A blank opening following from `parentId`: its moves started, and the color that plays next. */
 function startNew(parentId) {
   if (!leaveOk()) return
   const parent = byId(parentId) ?? state.openings.find((o) => o.parent === null)
@@ -266,7 +266,7 @@ function renderEditor() {
       field('Canonical name', h('input', { value: d.name, oninput: set('name') }), 'The name the app shows. It can change at any time without touching anyone’s progress.'),
       field('Also known as', h('textarea', { rows: 2, value: d.aliases, oninput: set('aliases'), placeholder: 'One name per line' }), 'Other names for the same opening: regional ones, older ones.'),
       field('Follows from', parentSelect),
-      field('Mission for', sideSelect, 'The colour a player has when this is their mission.'),
+      field('Mission for', sideSelect, 'The color a player has when this is their mission.'),
       h('div', { class: 'wide line' },
         h('div', {},
           field('Moves', h('input', { class: 'mv', value: d.moves, disabled: isRoot, spellcheck: false, placeholder: 'e4 e5 Nf3', oninput: (e) => { set('moves')(e); schedulePreview() } }),

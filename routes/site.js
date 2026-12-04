@@ -64,7 +64,7 @@ const HOME_FAQ = [
   ['How does Rank and File work?',
     `You sign in, enter your username on chess.com, Lichess or both, and play your normal games. Rank and File reads your finished games from those sites' public records, counts the ones that reached your mission opening, and scores how closely you followed that opening's ideas. Each completed mission uncovers a new opening on your map.`],
   ['What is an opening mission?',
-    `An opening mission is a goal to reach one named opening position, with one colour, in a set number of your own games. Missions need between ${TARGET_MIN} and ${TARGET_MAX} games: first moves such as 1.e4 need ${TARGET_MAX}, and deep lines that depend on your opponent need fewer. A game counts whether you win, lose or draw.`],
+    `An opening mission is a goal to reach one named opening position, with one color, in a set number of your own games. Missions need between ${TARGET_MIN} and ${TARGET_MAX} games: first moves such as 1.e4 need ${TARGET_MAX}, and deep lines that depend on your opponent need fewer. A game counts whether you win, lose or draw.`],
   ['Is Rank and File free?',
     `Yes. A free account includes ${FREE_OPENINGS} openings: the two you start with and two more that you uncover. A membership costs ${PRICE.month} a month or ${PRICE.year} a year and uncovers the rest of the ${OPENINGS} openings on the map.`],
   ['Does Rank and File work with chess.com and Lichess?',
@@ -76,7 +76,7 @@ const HOME_FAQ = [
   ['Is Rank and File allowed under chess.com and Lichess fair play rules?',
     `Rank and File is a study aid for after your games. It reads only finished games and gives no help in a game in progress. Looking at opening advice from any source while a game is being played would break the fair play rules of both sites, so use it between games.`],
   ['Who is Rank and File for?',
-    `Rank and File is for beginners and club players who want a sound opening repertoire without memorising long lines of theory. It teaches a few ideas per opening and has you practise them in real games, one opening at a time. You must be 16 or older to have an account.`],
+    `Rank and File is for beginners and club players who want a sound opening repertoire without memorizing long lines of theory. It teaches a few ideas per opening and has you practice them in real games, one opening at a time. You must be 16 or older to have an account.`],
   ['How is Rank and File different from an opening trainer or a course?',
     `Most opening trainers drill moves against a computer. Rank and File has no drills: your own rated games are the practice, and the app measures whether you reached the opening and followed its ideas. You do not choose the next opening either; it is the one played most often on chess.com.`],
   ['Is Rank and File affiliated with chess.com or Lichess?',
@@ -133,7 +133,7 @@ function home(config) {
       <div>
         <div class="caps kicker">Opening training from your own games</div>
         <h1>Learn chess openings in the games you already play</h1>
-        <p class="stand">Rank and File gives you one opening to aim for with each colour, watches your chess.com and Lichess games, and counts the ones that get there. Finish the mission and the next opening comes out of the fog.</p>
+        <p class="stand">Rank and File gives you one opening to aim for with each color, watches your chess.com and Lichess games, and counts the ones that get there. Finish the mission and the next opening comes out of the fog.</p>
         <p class="actions">${cta()} <a class="btn" href="/features">See how it works</a></p>
         <p class="fine">Free for your first ${FREE_OPENINGS} openings. No password and no card needed.</p>
       </div>
@@ -155,7 +155,7 @@ function home(config) {
     <section class="section">
       <div class="caps kicker">The map</div>
       <h2>A repertoire that grows one opening at a time</h2>
-      <p class="stand">${OPENINGS} openings sit on one map, most of them under fog. You start with the first move for each colour and work outward.</p>
+      <p class="stand">${OPENINGS} openings sit on one map, most of them under fog. You start with the first move for each color and work outward.</p>
       <div class="cards strip">
         ${tile('kp', 'done', target(node('kp')))}
         ${tile('open', 'active', 5)}
@@ -183,7 +183,7 @@ function home(config) {
   return sitePage({
     config, path: '/',
     title: `${SITE_NAME}: learn chess openings from your own chess.com and Lichess games`,
-    description: `${SITE_NAME} sets you one chess opening mission per colour and tracks it against your own chess.com and Lichess games. Free for your first ${FREE_OPENINGS} openings.`,
+    description: `${SITE_NAME} sets you one chess opening mission per color and tracks it against your own chess.com and Lichess games. Free for your first ${FREE_OPENINGS} openings.`,
     body, share: SHARE,
     data: [
       organization(config),
@@ -215,7 +215,7 @@ function features(config) {
       </div>
     </section>
     ${feature('Missions', 'One opening for White, one for Black',
-      `<p>An opening mission asks you to reach one named position, with one colour, in a set number of your own games. You hold two at a time, one per colour, so there is always something to aim for whichever side you are given.</p>
+      `<p>An opening mission asks you to reach one named position, with one color, in a set number of your own games. You hold two at a time, one per color, so there is always something to aim for whichever side you are given.</p>
        <p>First moves need ${TARGET_MAX} games. Deeper lines need as few as ${TARGET_MIN}, because whether you reach them depends more on your opponent. A game counts whether you win, lose or draw.</p>`)}
     ${feature('The map', `${OPENINGS} openings, uncovered as you go`,
       `<p>Every opening is a captioned diagram on one map, joined to the opening it grows from. The ones you have not reached yet stay under fog. Completing a mission uncovers the next.</p>
@@ -224,10 +224,10 @@ function features(config) {
       `<p>Nobody picks their next opening by hand. Of the hidden openings next to what you have uncovered, Rank and File takes the one reached most often in recent games on chess.com.</p>
        <p>More players there answer 1.e4 e5 2.Nf3 with 2...Nc6 than with anything else, so that is what you study before the sidelines.</p>`)}
     ${feature('Ideas', 'A few ideas for each opening',
-      `<p>Each opening has a study page with its position, the moves that reach it, and a short list of ideas written for players who do not want to memorise theory. These are the ideas for the ${esc(open.name)}, played as Black:</p>`,
+      `<p>Each opening has a study page with its position, the moves that reach it, and a short list of ideas written for players who do not want to memorize theory. These are the ideas for the ${esc(open.name)}, played as Black:</p>`,
       `<ol class="ideas">${open.ideas.map((t, i) => `<li><b>${i + 1}</b><div>${esc(t)}</div></li>`).join('')}</ol>`)}
     ${feature('Advice accuracy', 'A score for every game',
-      `<p>Once you have uncovered an opening, every game that reaches it with your colour is scored on how well you followed its ideas, as a percentage. Select the score in the game log to see, idea by idea, what you followed and what you did not.</p>
+      `<p>Once you have uncovered an opening, every game that reaches it with your color is scored on how well you followed its ideas, as a percentage. Select the score in the game log to see, idea by idea, what you followed and what you did not.</p>
        <p>Ideas that did not come up, or that the game ended too soon to judge, are left out of the score.</p>`)}
     ${feature('Advice missions', 'Extra practice where you need it',
       `<p>If your last ${ADVICE_WINDOW} scored games in an opening average below your target (${THRESHOLD}% to start with), you get an advice mission for it: bring the average of your last ${ADVICE_WINDOW} games back up to the target. It runs beside your two opening missions.</p>

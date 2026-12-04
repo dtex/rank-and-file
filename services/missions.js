@@ -126,7 +126,7 @@ export function processGames(tree, progress, games, limit = Infinity) {
 }
 
 /**
- * Resume a parked mission. The colour's current mission is parked in its place
+ * Resume a parked mission. The color's current mission is parked in its place
  * and keeps its count. Hidden openings cannot be chosen this way: they are
  * uncovered only by fillSlots.
  */
@@ -151,7 +151,7 @@ export function switchMission(tree, progress, toId, now) {
  *
  * Without a membership only the first FREE_OPENINGS openings ever uncovered stay
  * open. The rest are locked: kept with their counts, but back under the fog and
- * out of play. A colour whose mission was locked falls back to a parked one.
+ * out of play. A color whose mission was locked falls back to a parked one.
  *
  * With a membership every locked mission comes back as it was. One that was
  * active takes its slot again, counting games from `now` on, so games played

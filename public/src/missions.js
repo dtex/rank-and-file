@@ -1,4 +1,4 @@
-// The Missions screen, where the app opens: the opening being worked on for each colour,
+// The Missions screen, where the app opens: the opening being worked on for each color,
 // any advice missions running beside them, and the parked missions that can be resumed.
 import { html, nothing } from 'lit'
 import { View, board, pips, sideName, switchMission } from './lib.js'
@@ -22,7 +22,7 @@ class CbMissions extends View {
     }
   }
 
-  /** The opening mission for one colour, or why there is none. */
+  /** The opening mission for one color, or why there is none. */
   renderOpening(side) {
     const { active } = this.state.missions[side]
     if (!active) {

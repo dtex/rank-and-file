@@ -13,7 +13,7 @@ The app itself is one page at `/app`. Sign-in, emailed links and Stripe all retu
 
 ## Opening missions
 
-You get a mission for one opening per colour, play your normal games on chess.com or Lichess, and the app
+You get a mission for one opening per color, play your normal games on chess.com or Lichess, and the app
 counts the ones that actually reached that opening. Finish a mission and the next opening
 comes out of the fog: of the hidden ones next to what you have uncovered, the one most popular
 on chess.com. Where the figures tie it follows the map's main lines. Nobody picks the next
@@ -50,7 +50,7 @@ Adding a site keeps progress. Changing or removing a username starts that user o
 ## Advice accuracy
 
 Each opening page lists a few ideas. Once you have uncovered an opening, every game that reaches
-it with your colour is scored on how well you followed them, as a percentage shown in the game
+it with your color is scored on how well you followed them, as a percentage shown in the game
 log (select the score to see idea by idea why). If your last 4 scored games in an opening average
 below the target in Settings (70% to start with), you get an advice mission for it: bring the
 average of your last 4 back up to the target. It runs beside your opening missions.
@@ -183,7 +183,7 @@ file with `data/tree.json`.
 `npm run marketing-list` prints the addresses that opted in, each with its own unsubscribe link.
 The app does not send marketing email itself. Every such email must include that person's link
 and your postal address, and should go through a bulk-mail service, not the Google relay, which
-is meant for an organisation's own mail and has sending limits.
+is meant for an organization's own mail and has sending limits.
 
 ## Going live
 
