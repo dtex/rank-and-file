@@ -11,7 +11,7 @@ export const STRUGGLE_SCORE = 35
 
 /**
  * The games "Your record here" counts: eligible under the player's settings, played with the
- * opening's colour, and reaching it. Oldest first, as `games` is.
+ * opening's color, and reaching it. Oldest first, as `games` is.
  */
 function gamesHere(node, games, settings) {
   return games.filter((g) => userSide(g, settings) === node.side && !ineligibleReason(g, settings) && reached(node, g))

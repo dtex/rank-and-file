@@ -21,7 +21,7 @@ const NOT_BOOK = html`<svg viewBox="0 0 28 28" width="28" height="28" fill="none
   <path d="M5 25.5 23 2.5" stroke="var(--bg)" stroke-width="4.5" /><path d="M5 25.5 23 2.5" />
 </svg>`
 
-/** Left-to-right tree: each parent is centred on its children. */
+/** Left-to-right tree: each parent is centered on its children. */
 function layout(state) {
   const items = new Map()
   for (const n of state.nodes) items.set(n.id, { id: n.id, node: n, h: H, kids: [] })
@@ -97,7 +97,7 @@ class CbMap extends View {
     this.resize?.disconnect()
   }
 
-  /** Show the whole map when it fits at a readable size; otherwise centre on the active missions. */
+  /** Show the whole map when it fits at a readable size; otherwise center on the active missions. */
   fit() {
     const vp = this.querySelector('.viewport')
     if (!vp || !this.state || !vp.clientWidth) return
@@ -111,10 +111,10 @@ class CbMap extends View {
     const box = focus.length ? focus : all
     const cx = (Math.min(...box.map((i) => i.x)) + Math.max(...box.map((i) => i.x + W))) / 2
     const cy = (Math.min(...box.map((i) => i.y)) + Math.max(...box.map((i) => i.y + i.h))) / 2
-    const place = (size, view, centre, lead, trail) =>
+    const place = (size, view, center, lead, trail) =>
       size * k <= view - lead - trail
         ? lead + (view - lead - trail - size * k) / 2
-        : Math.min(lead, Math.max(view - trail - size * k, view / 2 - centre * k))
+        : Math.min(lead, Math.max(view - trail - size * k, view / 2 - center * k))
     this.view = { k, x: place(width, vw, cx, pad, pad), y: place(height, vh, cy, top, pad) }
   }
 

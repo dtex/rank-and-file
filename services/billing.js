@@ -110,7 +110,7 @@ export function createBilling({ pool, config, stripe }) {
       return refresh(subscriptionId, user.id)
     },
 
-    /** Stripe's own page for cancelling, switching plan and changing the card. */
+    /** Stripe's own page for canceling, switching plan and changing the card. */
     async portal(user) {
       need()
       if (!user.stripe_customer_id) throw fail(409, 'There is no membership to manage yet.')
@@ -141,11 +141,11 @@ export function createBilling({ pool, config, stripe }) {
     /** Before an account is deleted: remove the customer at Stripe, which also ends any subscription. */
     async forget(user) {
       if (!user.stripe_customer_id) return
-      if (!stripe) throw fail(503, 'Billing is not available, so the membership could not be cancelled. Try again later.')
+      if (!stripe) throw fail(503, 'Billing is not available, so the membership could not be canceled. Try again later.')
       try {
         await stripe.customers.del(user.stripe_customer_id)
       } catch (err) {
-        if (err.code !== 'resource_missing') throw fail(502, 'Your membership could not be cancelled just now, so nothing was deleted. Try again in a moment.')
+        if (err.code !== 'resource_missing') throw fail(502, 'Your membership could not be canceled just now, so nothing was deleted. Try again in a moment.')
       }
     },
 

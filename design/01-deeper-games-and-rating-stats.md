@@ -146,7 +146,7 @@ tiles are already busy, so they don't get the marker.
 - **Score:** (wins + half the draws) / games, as a whole percentage. Results come from `userResult` in
   [services/matcher.js](../services/matcher.js).
 - **Which games count:** games eligible under the player's settings (`ineligibleReason`), played with the
-  opening's colour, that reached the opening. That's the set "Your record here" already uses (`sideGames`
+  opening's color, that reached the opening. That's the set "Your record here" already uses (`sideGames`
   and `reached` in [services/views.js](../services/views.js)). Games without a rating for either side, such as
   Lichess games against the computer, are left out of the bands but still count in the record.
 - **Trend:** shown when at least `TREND_WINDOW = 20` games come after the earlier window, comparing the
@@ -176,7 +176,7 @@ New `test/stats.test.js`, building games the way [test/advice.test.js](../test/a
 - band edges at exactly -100, +100 and 101;
 - draws count as half;
 - games without ratings are skipped;
-- ineligible games and games with the other colour are left out;
+- ineligible games and games with the other color are left out;
 - no trend line below 40 games;
 - the struggling threshold.
 

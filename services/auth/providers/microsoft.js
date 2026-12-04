@@ -1,6 +1,6 @@
 // Microsoft sign-in, for personal and work or school accounts.
-// A work account's email is whatever its organisation's admin typed, so it only counts as
-// verified when Microsoft says the organisation owns the domain (the xms_edov claim).
+// A work account's email is whatever its organization's admin typed, so it only counts as
+// verified when Microsoft says the organization owns the domain (the xms_edov claim).
 // In the app registration, add `email` and `xms_edov` as optional claims on the ID token.
 import { isTrue, requireClaims } from '../oauth.js'
 

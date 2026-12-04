@@ -43,7 +43,7 @@ export default async function legalRoutes(app) {
     <table>
       <tr><th>What</th><th>Why</th><th>Legal basis (GDPR)</th></tr>
       <tr><td>Your email address</td><td>To sign you in, to match your sign-in methods to one account, and to send sign-in links</td><td>Needed to provide the service</td></tr>
-      ${signIn.length ? `<tr><td>Your account id at ${signInOr}, if you sign in with ${signIn.length > 1 ? 'one of them' : 'it'}</td><td>To recognise you when you sign in again</td><td>Needed to provide the service</td></tr>` : ''}
+      ${signIn.length ? `<tr><td>Your account id at ${signInOr}, if you sign in with ${signIn.length > 1 ? 'one of them' : 'it'}</td><td>To recognize you when you sign in again</td><td>Needed to provide the service</td></tr>` : ''}
       <tr><td>Your username on chess.com, on Lichess, or both, and the finished games those sites publish for it (moves of the opening, result, date, time control, and both players’ usernames and ratings)</td><td>To track your opening missions and score your games</td><td>Needed to provide the service</td></tr>
       <tr><td>The same games, counted together with every other player’s</td><td>To decide which openings, replies and plans to write lessons for next. We use only totals, such as how often a reply is played and how players score against it. No username, rating or single game appears in them, and a move met by fewer than 3 players is left out</td><td>Legitimate interest</td></tr>
       <tr><td>Your settings, missions and progress</td><td>To run the app for you</td><td>Needed to provide the service</td></tr>
@@ -94,7 +94,7 @@ export default async function legalRoutes(app) {
       <li><b>Withdraw consent</b> to marketing email.</li>
     </ul>
     <p>You can also ask us to restrict or stop a use of your data, and you will never be treated worse for using any of these rights. Write to ${contact}; we answer within 30 days.
-      If you are in the EU or UK you may complain to your data protection authority. If you are in California, the rights above are your rights to know, correct and delete under the CCPA, and an agent you authorise may make a request for you.</p>
+      If you are in the EU or UK you may complain to your data protection authority. If you are in California, the rights above are your rights to know, correct and delete under the CCPA, and an agent you authorize may make a request for you.</p>
 
     <h2>Children</h2>
     <p>Rank and File is for people aged 16 and over, and we ask you to confirm that when you first sign in. If you believe a younger person has an account, tell us and we will delete it.</p>
@@ -119,7 +119,7 @@ export default async function legalRoutes(app) {
       <li>You can uncover ${FREE_OPENINGS} openings for free: the two you start with and two more.</li>
       <li>Membership uncovers the rest. It costs $${FULL_PRICE.month} a month or $${FULL_PRICE.year} a year, charged in advance through Stripe, and renews automatically until you cancel.</li>
       <li>The first ${EARLY_PLACES} accounts to subscribe pay an early-adopter price instead: $${EARLY_PRICE.month} a month, with no yearly plan.
-        An account that subscribed at the early-adopter price keeps it for as long as the account exists, including after cancelling and subscribing again. The price belongs to the account and cannot be passed to another; it ends if the account is deleted.</li>
+        An account that subscribed at the early-adopter price keeps it for as long as the account exists, including after canceling and subscribing again. The price belongs to the account and cannot be passed to another; it ends if the account is deleted.</li>
       <li>You can cancel at any time under Settings, Manage billing. You keep membership until the end of the period you paid for.</li>
       <li>When a membership ends, openings beyond your first ${FREE_OPENINGS} are locked. Their progress is kept and returns if you subscribe again. Games played while an opening is locked do not count toward it.</li>
       <li>If you are a consumer in the EU or UK, you may cancel within 14 days of your first payment for a full refund by writing to us. Otherwise payments are not refunded, except where the law requires.</li>

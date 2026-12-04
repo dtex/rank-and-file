@@ -1,5 +1,5 @@
 /* The look is a newspaper chess column: diagrams with captions, hairline rules and serif headlines,
-   with no boxes or cards. Nearly black and white, so the slate board is the main colour on the page. */
+   with no boxes or cards. Nearly black and white, so the slate board is the main color on the page. */
 
 /* Fonts are served from here, not from a font service, so no visitor's address goes to a third party. */
 @font-face { font-family: "Playfair Display"; font-weight: 800; font-style: normal; font-display: swap; src: url("/fonts/playfair-display-latin-800-normal.woff2") format("woff2"); }
@@ -55,7 +55,7 @@ p { margin: 0 0 10px; }
 .mast { padding: 12px 40px 0; text-align: center; flex: none; }
 .mast .dl { display: flex; gap: 18px; align-items: baseline; color: var(--muted); border-bottom: 1px solid var(--ink); padding-bottom: 6px; flex-wrap: wrap; }
 .brand { display: inline-block; font: 900 46px/1 var(--head); letter-spacing: -.01em; color: var(--ink); text-decoration: none; margin-top: 10px; }
-.brand em { font-weight: 500; }
+.brand em { font-weight: 500; color: var(--accent); }
 .brand:hover { color: var(--ink); }
 .tagline { font-style: italic; color: var(--muted); font-size: 15px; }
 .tabs { margin-top: 10px; border-top: 3px solid var(--ink); border-bottom: 1px solid var(--ink); padding: 8px 0; display: flex; justify-content: center; gap: 40px; }
@@ -74,7 +74,7 @@ button.link { border: 0; background: none; padding: 0; color: var(--ink); text-d
 button.link:hover { background: none; color: var(--accent); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-/* A verdict or status set as a few italic words, coloured only when it matters. */
+/* A verdict or status set as a few italic words, colored only when it matters. */
 .chip { font-style: italic; color: var(--muted); }
 .chip.ok { color: var(--ink); }
 .chip.bad, .chip.gold { color: var(--accent); }
@@ -127,12 +127,12 @@ button.chev:hover { background: none; color: var(--accent); }
 .cst { flex: none; display: flex; gap: 8px; align-items: center; color: var(--muted); white-space: nowrap; }
 .cst .flag { font: 800 13px/15px var(--head); color: var(--bg); background: var(--accent); border-radius: 50%; width: 15px; height: 15px; text-align: center; }
 .cst .vs { color: var(--bad); }
-/* A finished opening is a row of grey dots; only missions and parked openings are named. */
+/* A finished opening is a row of gray dots; only missions and parked openings are named. */
 .cr.done .pips i, .chh.done .pips i { border-color: var(--muted); } .cr.done .pips i.on, .chh.done .pips i.on { background: var(--muted); }
 .cr.active .cst, .cr.active .cn .mv, .chh.active .cst { color: var(--accent); }
 .cr.active .pips i, .chh.active .pips i { border-color: var(--accent); } .cr.active .pips i.on, .chh.active .pips i.on { background: var(--accent); }
 .cr.parked .cn, .cr.locked .cn { opacity: .62; }
-/* Unexplored lines: a small square with a question mark for each colour, and a count. */
+/* Unexplored lines: a small square with a question mark for each color, and a count. */
 .q { display: inline-grid; place-items: center; width: 15px; height: 15px; border: 1px solid var(--muted); font: 800 10px var(--head); font-style: normal; vertical-align: -2px; margin: 0 3px 0 6px; }
 .q.b { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 .fogs { color: var(--muted); font: 400 14px var(--text); white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -406,7 +406,67 @@ button.link .acc { font: 600 15px var(--text); letter-spacing: 0; }
 .foot nav { display: flex; justify-content: center; gap: 12px 30px; flex-wrap: wrap; margin-bottom: 12px; }
 .foot a { text-decoration: none; }
 .foot p { font-style: italic; font-size: 15px; margin: 0; }
+
+/* The landing page: the name alone above, one form, and sections that all lead back to it. */
+.landing .mast { border-bottom: 3px solid var(--ink); margin: 0 40px; padding: 14px 0 12px; }
+.landing .site-main { padding-bottom: 0; }
+.landing .foot { border-top: 0; }
+html:has(.landing) { scroll-behavior: smooth; }
+.lead.beta { grid-template-columns: minmax(0, 1fr) minmax(320px, 420px); align-items: start; }
+.lead.beta h1 { font-size: clamp(40px, 5.2vw, 70px); }
+.inset { display: flex; gap: 18px; align-items: flex-end; margin-top: 30px; }
+.lead .inset .board { --sq: 26px; }
+.inset figcaption { margin: 0; max-width: 250px; }
+.signup { background: var(--surface2); padding: 8px 26px 26px; scroll-margin-top: 20px; }
+.site-main .signup h2 { font-size: 30px; line-height: 1.1; margin: 16px 0 8px; }
+.site-main .signup .stand { font-size: 19px; margin: 0; }
+.signup .form { border-top: 1px solid var(--ink); margin-top: 16px; max-width: none; font-size: 16px; }
+.signup .where { display: flex; gap: 22px; margin-top: -8px; }
+.signup .where .check { margin: 0; }
+.signup .err { color: var(--bad); margin: 0; }
+.signup .after { border-top: 1px solid var(--ink); margin-top: 16px; padding-top: 16px; outline: 0; }
+.signup [hidden] { display: none; }
+.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; align-items: center; }
+.split > div > p { max-width: 34em; }
+.split > figure { justify-self: center; }
+.split.flip > figure { order: -1; }
+.split .board { --sq: 40px; }
+.split .cards.strip { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 400px; margin: 0; }
+.split .cards.strip .board { --sq: 17px; }
+.score { width: min(420px, 100%); }
+.score .pull small { font: italic 500 40px var(--head); }
+.score .marks { font-size: 16px; line-height: 1.4; gap: 0; margin-top: 16px; }
+.score .marks li { padding: 9px 0; border-top: 1px solid var(--line); grid-template-columns: 18px 1fr; gap: 10px; }
+.score figcaption { max-width: none; border-top: 1px solid var(--line); padding-top: 10px; margin-top: 0; }
+/* A band is the page turned inside out, edge to edge: the ink is the paper. */
+.band { margin-top: 56px; padding: 52px 0 46px; text-align: center; background: var(--ink); color: var(--bg); border-image: conic-gradient(var(--ink) 0 0) fill 0 / 0 / 0 100vw; }
+.band.tall { padding: 76px 0 70px; }
+.band.last { margin-bottom: 0; }
+.band h2 em { font-weight: 500; }
+.band.tall h2 { font-size: clamp(34px, 5vw, 64px); }
+.site-main .band .stand { margin-inline: auto; margin-bottom: 0; }
+.band .actions { justify-content: center; margin: 24px 0 0; }
+.band .btn.pri { background: var(--bg); border-color: var(--bg); color: var(--ink); }
+.band .btn.pri:hover { background: none; color: var(--bg); }
+.band :focus-visible { outline-color: var(--bg); }
+.site-main .band + .section { border-top: 0; margin-top: 0; padding-top: 48px; }
+.figures { display: grid; grid-template-columns: repeat(5, 1fr); margin: 26px 0 0; }
+.figures > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; padding: 0 22px; border-left: 1px solid var(--line); }
+.figures > div:first-child { padding-left: 0; border-left: 0; }
+.figures dd { margin: 0; font: 900 clamp(46px, 5.4vw, 76px)/.95 var(--head); white-space: nowrap; }
+.figures dd small { font: italic 500 22px var(--head); }
+.figures dt { font: italic 400 16px/1.3 var(--text); color: var(--muted); margin-top: 10px; }
 @media (max-width: 860px) {
+  .landing .mast { margin: 0 16px; }
+  .lead.beta, .split { grid-template-columns: 1fr; gap: 30px; }
+  .lead.beta .inset { display: none; }
+  .split.flip > figure { order: 0; }
+  .split > figure { justify-self: start; }
+  .split .board { --sq: min(40px, 11vw); }
+  .signup { padding: 4px 18px 20px; }
+  .band { padding: 40px 0 36px; } .band.tall { padding: 52px 0 48px; }
+  .figures { grid-template-columns: repeat(2, 1fr); gap: 26px 0; }
+  .figures > div:nth-child(odd) { padding-left: 0; border-left: 0; }
   .site-main { padding: 0 16px 50px; font-size: 17px; }
   .site-main .stand { font-size: 20px; }
   .lead { grid-template-columns: 1fr; gap: 30px; padding: 30px 0 40px; }

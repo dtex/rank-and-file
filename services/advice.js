@@ -16,7 +16,7 @@ const mean = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length
 const pct = (xs) => Math.round(mean(xs) * 100)
 
 /**
- * Score a game against every uncovered opening it reached with the user's colour.
+ * Score a game against every uncovered opening it reached with the user's color.
  * Returns null when nothing applied, else { score, openings: [{ id, score, checks }] }.
  * Each check is { idea, status, score, note }; `idea` indexes the opening's ideas.
  * An opening's score is null when none of its advice came up in the game.

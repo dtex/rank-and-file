@@ -45,7 +45,7 @@ test('games without a rating for either side are left out of the bands and count
   assert.equal(b.unrated, 2)
 })
 
-test('ineligible games, games with the other colour and games that miss the opening are left out', () => {
+test('ineligible games, games with the other color and games that miss the opening are left out', () => {
   const asBlack = game(1000, 'win')
   ;[asBlack.white, asBlack.black] = [{ ...asBlack.black, name: 'opp' }, { ...asBlack.white }]
   const b = bands([

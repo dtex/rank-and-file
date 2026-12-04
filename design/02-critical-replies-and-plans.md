@@ -47,13 +47,13 @@ short, finish when four new games meet the target) for two new kinds of subject:
   new `progress.replies` and `progress.plans`.
 - The function takes a list of subjects, each with an `id`, a `score(game)` that returns a percentage or
   null, and a `shouldStart(history)` rule.
-- The existing `firstRun` behaviour (judge where each subject stands today rather than replaying history)
+- The existing `firstRun` behavior (judge where each subject stands today rather than replaying history)
   carries over for each kind.
 
 **Do the refactor first, as its own change.** The advice tests in
 [test/advice.test.js](../test/advice.test.js) must pass unchanged.
 
-**At most one active mission per colour for each new kind.** Advice missions have no cap. A new kind
+**At most one active mission per color for each new kind.** Advice missions have no cap. A new kind
 switched on for an existing player could start several missions at once. When more than one subject
 qualifies, start the one with the lowest score. The others can start once it finishes.
 
@@ -66,7 +66,7 @@ qualifies, start the one with the lowest score. The others can start once it fin
 
 **One game, three scores.** `gameAdvice` keeps returning `score` for an opening's ideas exactly as today, so
 advice averages don't move. It adds `reply: { key, score, checks }` and `plans: { score, checks }` to each
-opening it scores. The game log shows all three, labelled.
+opening it scores. The game log shows all three, labeled.
 
 ---
 
@@ -213,7 +213,7 @@ Validation comes free, because the editor already calls `buildTree`.
   - no start below 6 games;
   - no start when the gap is under 15;
   - no start without written ideas;
-  - only one active mission per colour, the lowest score first;
+  - only one active mission per color, the lowest score first;
   - finishing on ideas, not results.
 - The refactored advice missions: the existing tests pass unchanged.
 
@@ -227,7 +227,7 @@ A short statement of what to aim for after the opening, with a check where one i
 
 - "Prepare d4 with c3, and play it before move 12."
 - "Keep the light-squared bishop; do not trade it for a knight."
-- "Put a rook on the e-file once the centre opens."
+- "Put a rook on the e-file once the center opens."
 
 Each opening gets about three. They're shown on the opening page under "After the opening", below the
 ideas, with "followed N of M" like the ideas.
@@ -274,7 +274,7 @@ already caches begin with the board's piece placement. Pass `keys` into `evaluat
 - Each opening gets a plan score per game: the average of its plan checks that were judged, or null. It's
   kept apart from the ideas score.
 - A plan mission (`italian#plans`) starts and finishes like an advice mission, with the same threshold and
-  the same 4-game window, and at most one active per colour.
+  the same 4-game window, and at most one active per color.
 - Plans are **not** folded into the advice average. That would lower every player's averages the day plans
   arrive and start a wave of advice missions.
 
@@ -298,7 +298,7 @@ already caches begin with the board's piece placement. Pass `keys` into `evaluat
   - `na` on a short game;
   - `at` before the opening rejected.
 - Plan scores never change the ideas score of the same game.
-- Plan missions: start, finish, and the per-colour cap.
+- Plan missions: start, finish, and the per-color cap.
 
 ---
 

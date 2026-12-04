@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { POLICY_VERSION } from '../services/accounts.js'
 import { client, signIn, testApp, tokenFrom, uniqueEmail } from './helpers/app.js'
+import { setEarlyPlaces } from './helpers/db.js'
 
 const consents = async (ctx, userId) =>
   (await ctx.pool.query('select kind, granted, version, source from consents where user_id = $1 order by id', [userId])).rows
@@ -141,6 +142,31 @@ test('every page has the icons, and the share card with words to go beside it', 
   for (const file of ['favicon.ico', 'favicon.svg', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'og.png', 'site.webmanifest']) {
     assert.equal((await app.inject({ url: `/${file}` })).statusCode, 200, file)
   }
+})
+
+test('the early beta landing page has one form and no way out but the legal pages', async () => {
+  const { app, pool } = await testApp({ env: { BASE_URL: 'https://chess.example' } })
+  // Once the early places are gone the offer is no longer true, so the page gives way to pricing.
+  const gone = await app.inject({ url: '/lp/early-beta' })
+  assert.equal(gone.statusCode, 302)
+  assert.equal(gone.headers.location, '/pricing')
+
+  await setEarlyPlaces(pool, 0)
+  const res = await app.inject({ url: '/lp/early-beta' }).finally(() => setEarlyPlaces(pool, 100))
+  assert.equal(res.statusCode, 200)
+  const { body } = res
+  assert.match(body, /<title>Rank and File Early Beta — Chess Openings for \$2\/mo<\/title>/)
+  assert.match(body, /<link rel="canonical" href="https:\/\/chess\.example\/lp\/early-beta">/)
+  assert.match(body, /Join the early beta for \$2 a month instead of \$5, with your first 4 openings free\./)
+  assert.match(body, /<form class="form" id="beta-form">/)
+  assert.match(body, /<script src="\/lp\.js" defer><\/script>/)
+  assert.equal((await app.inject({ url: '/lp.js' })).statusCode, 200)
+  // Every button leads to the form, and the only links are the two legal pages.
+  const links = [...body.matchAll(/<a [^>]*href="([^"]*)"/g)].map((m) => m[1])
+  assert.deepEqual([...new Set(links)].sort(), ['#form', '/privacy', '/terms'])
+  const data = [...body.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].map((m) => JSON.parse(m[1]))
+  assert.equal(data.find((d) => d['@type'] === 'FAQPage').mainEntity.length, 5)
+  assert.doesNotMatch((await app.inject({ url: '/sitemap.xml' })).body, /early-beta/, 'a campaign page is not in the sitemap')
 })
 
 test('the marketing site has the root, with a log in link to the app on every page', async () => {

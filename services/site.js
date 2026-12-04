@@ -11,7 +11,7 @@ export const TAGLINE = 'Chess training for the rest of us'
 /** What the share card shows, for people who cannot see it. The picture is drawn by scripts/brand-assets.js. */
 const CARD_ALT = 'Four chess openings from the Rank and File map: one mission finished, two in progress and one still hidden.'
 
-/** The icons, the manifest and the colour of the browser's own bars. The same on every page, the app included. */
+/** The icons, the manifest and the color of the browser's own bars. The same on every page, the app included. */
 export const ICON_TAGS = `<link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -95,11 +95,13 @@ export function faq(title, items) {
  * is the title and description printed when the page is shared, where they differ from the page's own.
  * `about` is the schema.org address of the thing the page is about; a page that names one is also
  * described as a WebPage about it. The legal pages name nothing and are not described.
+ * `landing` is a campaign page, which has one thing to do: its header is the name alone, with no
+ * navigation and no log in, its footer has only the legal pages, and its title is used as given.
  */
-export function sitePage({ config, path, title, description, body, data = [], index = true, share = {}, about }) {
+export function sitePage({ config, path, title, description, body, data = [], index = true, share = {}, about, landing = false }) {
   const url = `${config.baseUrl}${path === '/' ? '/' : path}`
-  const fullTitle = path === '/' ? title : `${title} · ${SITE_NAME}`
-  const crumbs = path === '/' ? [] : [{
+  const fullTitle = path === '/' || landing ? title : `${title} · ${SITE_NAME}`
+  const crumbs = path === '/' || landing ? [] : [{
     '@context': 'https://schema.org', '@type': 'BreadcrumbList',
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Home', item: `${config.baseUrl}/` },
@@ -124,18 +126,20 @@ export function sitePage({ config, path, title, description, body, data = [], in
   <link rel="stylesheet" href="/app.css">
   ${[...page, ...crumbs, ...data].map(jsonLd).join('\n  ')}
 </head>
-<body class="site">
-  <header class="mast">
+<body class="site${landing ? ' landing' : ''}">
+  <header class="mast">${landing ? `
+    <span class="brand" role="img" aria-label="${SITE_NAME}">Rank <em>&amp;</em> File</span>
+    <div class="tagline">${TAGLINE}</div>` : `
     <div class="dl caps"><span>Opening missions for chess.com and Lichess players</span><span class="sp"></span><a class="btn pri" href="${APP_PATH}">Log in</a></div>
     <a class="brand" href="/" aria-label="${SITE_NAME}">Rank <em>&amp;</em> File</a>
     <div class="tagline">${TAGLINE}</div>
-    <nav class="tabs caps" aria-label="Site">${NAV.map(([href, name]) => `<a class="tab${href === path ? ' on' : ''}" href="${href}"${href === path ? ' aria-current="page"' : ''}>${name}</a>`).join('')}</nav>
+    <nav class="tabs caps" aria-label="Site">${NAV.map(([href, name]) => `<a class="tab${href === path ? ' on' : ''}" href="${href}"${href === path ? ' aria-current="page"' : ''}>${name}</a>`).join('')}</nav>`}
   </header>
   <main class="site-main">
 ${body}
   </main>
   <footer class="foot">
-    <nav class="caps" aria-label="Footer">${NAV.map(([href, name]) => `<a href="${href}">${name}</a>`).join('')}<a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="${APP_PATH}">Log in</a></nav>
+    <nav class="caps" aria-label="Footer">${landing ? '' : NAV.map(([href, name]) => `<a href="${href}">${name}</a>`).join('')}<a href="/privacy">Privacy</a><a href="/terms">Terms</a>${landing ? '' : `<a href="${APP_PATH}">Log in</a>`}</nav>
     <p>${SITE_NAME} is a study aid for after your games. It is not affiliated with or endorsed by chess.com or Lichess.</p>
   </footer>
 </body>

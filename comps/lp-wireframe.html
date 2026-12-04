@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"></meta><meta name="viewport" content="width=device-width, initial-scale=1"></meta><title>Landing Page Wireframe</title><style>:root{--wf-box:     #e3e6ea;--wf-line:    #c9cdd3;--wf-ink:     #2b2f36}
+/* ──────────────────────────────────────────────────────────────────────────────────────────
+   Wireframes — the stylesheet lib/wireframe/render.js draws against.
+
+   THE HOUSE STYLE IS THE DESIGNER'S. In October 2026 BrandExtract's UX designer drew the HB Rentals
+   pages by hand from the page briefs; this file carries that look so every wireframe — drawn by a run,
+   by a person in the editor, or imported from a designer's file — is drawn the way the designer draws:
+   greys only (white, a light tint, a charcoal for the cover hero and the closing band), the system
+   typeface, square-cornered buttons with a second action as underlined words, crossed image boxes
+   captioned with what they should show, links in cards as underlined words with an arrow, kickers and
+   roles in small capitals, spec rows, numbered steps on a line, questions as rows with a plus, an
+   "at a glance" panel beside the prose, a sidebar column beside a form. The three greys app.css names
+   (--wf-box, --wf-line, --wf-ink) are the designer's; the rest are set on the root below.
+
+   Everything is scoped under .wf-root, which carries its own reset so app.css cannot leak into a
+   wireframe and a wireframe cannot leak out.
+
+   WIDTH comes from the renderer, not from the window: the root is as wide as --wf-width says and
+   stamps data-bp with the breakpoint it resolved (sm / lg / xl). Everything that changes with width
+   reads that attribute, so the editor's canvas, the artifact view and the preview all draw a
+   phone-width page in a desktop-width pane.
+   ────────────────────────────────────────────────────────────────────────────────────────── */
+
+.wf-root {
+  --wf-fill2: #d3d7dd;
+  --wf-tint: #f2f3f5;
+  --wf-dark: #3a3f47;
+  --wf-dark2: #2f343b;
+  --wf-dark-fill: #4b515a;
+  --wf-dark-line: #5d636c;
+  --wf-dark-ink: #f1f2f4;
+  --wf-muted: #6b7280;
+  --wf-pad-x: 64px;
+  --wf-pad-y: 56px;
+  --wf-gap: 20px;
+  --wf-radius: 4px;
+  --wf-measure: 75ch;
+  box-sizing: border-box;
+  width: var(--wf-width, 1440px);
+  max-width: 100%;
+  margin: 0;
+  background: #fff;
+  color: var(--wf-ink);
+  font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  container-type: inline-size;
+  container-name: wf;
+  overflow: hidden;
+}
+.wf-root *, .wf-root *::before, .wf-root *::after { box-sizing: border-box; }
+.wf-root p, .wf-root h1, .wf-root h2, .wf-root h3, .wf-root h4, .wf-root ul, .wf-root dl, .wf-root dd { margin: 0; }
+.wf-root ul { padding: 0; list-style: none; }
+.wf-root img { display: block; max-width: 100%; height: auto; }
+.wf-root[data-bp="lg"] { --wf-pad-x: 40px; --wf-pad-y: 44px; }
+.wf-root[data-bp="sm"] { --wf-pad-x: 20px; --wf-pad-y: 34px; }
+
+/* ── a module ─────────────────────────────────────────────────────────────── */
+
+.wf-module {
+  position: relative;
+  padding: var(--wf-pad-y) var(--wf-pad-x);
+  border-top: 1px dashed var(--wf-line);
+}
+.wf-module:first-child { border-top: 0; }
+.wf-density-compact { padding-top: calc(var(--wf-pad-y) / 2); padding-bottom: calc(var(--wf-pad-y) / 2); }
+.wf-tone-tint { background: var(--wf-tint); }
+.wf-tone-dark { background: var(--wf-dark); color: var(--wf-dark-ink); }
+.wf-tone-dark .wf-bars .wf-bar { background: rgba(255, 255, 255, .18); }
+.wf-tone-dark .wf-card { background: transparent; border-color: var(--wf-dark-line); }
+.wf-tone-dark .wf-image { background: var(--wf-dark-fill); border-color: var(--wf-dark-line); color: #9aa1ab; }
+.wf-tone-dark .wf-image-caption { background: rgba(0, 0, 0, .35); color: #e5e7eb; }
+.wf-tone-dark .wf-image-caption b { color: #cbd2da; }
+.wf-tone-dark .wf-logo, .wf-tone-dark .wf-input-box { background: rgba(255, 255, 255, .1); border-color: var(--wf-dark-line); color: var(--wf-dark-ink); }
+.wf-tone-dark .wf-text.wf-eyebrow, .wf-tone-dark .wf-text.wf-kicker, .wf-tone-dark .wf-breadcrumb, .wf-tone-dark .wf-breadcrumb b { color: #c7ccd3; }
+
+/* The small label naming the section — its block's name — then what it is drawn as, lighter. */
+.wf-tag {
+  position: absolute;
+  top: 6px;
+  left: 8px;
+  z-index: 2;
+  font-size: 10px;
+  letter-spacing: .5px;
+  text-transform: uppercase;
+  color: #8a919b;
+  user-select: none;
+}
+.wf-tag-kind { opacity: .6; }
+.wf-tone-dark .wf-tag { color: #b8bec7; }
+/* The editor's "filling in" tag on a module whose block is being written up; never in the export. */
+.wf-filling { position: absolute; top: 6px; right: 6px; z-index: 3; font: 600 11px/1 system-ui, sans-serif; letter-spacing: .02em; padding: 4px 7px; border-radius: 3px; background: var(--wf-ink, #222); color: #fff; opacity: .85; pointer-events: none; }
+.wf-filling.is-error { background: #b3261e; }
+
+/* The editor's selection ring, and the hover that invites it. */
+.wf-root.is-editable .wf-module { cursor: pointer; }
+.wf-root.is-editable .wf-module:hover { outline: 2px dashed var(--wf-line); outline-offset: -2px; }
+.wf-module.is-selected, .wf-root.is-editable .wf-module.is-selected:hover {
+  outline: 3px solid var(--accent, var(--wf-ink));
+  outline-offset: -3px;
+}
+
+.wf-inner { max-width: 1312px; margin: 0 auto; }
+.wf-align-center .wf-inner { text-align: center; }
+.wf-align-center .wf-stack { align-items: center; }
+.wf-align-center .wf-bars, .wf-align-center .wf-text { margin-inline: auto; }
+.wf-align-center .wf-head { align-items: center; }
+.wf-align-center .wf-btns { justify-content: center; }
+
+/* ── primitives ───────────────────────────────────────────────────────────── */
+
+.wf-heading { font-weight: 700; line-height: 1.2; }
+.wf-h1 { font-size: 46px; letter-spacing: -.6px; }
+.wf-h2 { font-size: 30px; letter-spacing: -.3px; }
+.wf-h3 { font-size: 19px; }
+.wf-h4 { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .5px; color: var(--wf-muted); }
+.wf-root[data-bp="sm"] .wf-h1 { font-size: 32px; }
+.wf-root[data-bp="sm"] .wf-h2 { font-size: 24px; }
+.wf-heading.wf-placeholder { color: color-mix(in srgb, currentColor 70%, transparent); }
+
+.wf-text { width: 100%; max-width: var(--wf-measure); font-size: 16px; line-height: 1.65; }
+.wf-text p + p, .wf-text p + ul, .wf-text ul + p { margin-top: 14px; }
+.wf-text ul { padding-left: 1.2em; list-style: disc; }
+.wf-text a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.wf-card .wf-text { font-size: 14px; line-height: 1.5; }
+.wf-text.wf-lead { font-size: 19px; line-height: 1.55; }
+.wf-text.wf-eyebrow, .wf-text.wf-kicker { font-size: 12px; line-height: 1.4; text-transform: uppercase; letter-spacing: 1.2px; font-weight: 600; color: var(--wf-muted); }
+.wf-text.wf-eyebrow { margin-bottom: -6px; }
+.wf-text.wf-kicker { font-size: 11px; letter-spacing: .6px; }
+.wf-text.wf-quote { font-size: 28px; font-weight: 600; line-height: 1.38; max-width: 900px; }
+.wf-root[data-bp="sm"] .wf-text.wf-quote { font-size: 21px; }
+
+/* Spec rows: label in small capitals, value beside it, a rule between. */
+.wf-specs { display: grid; grid-template-columns: 110px 1fr; width: 100%; margin: 4px 0; }
+.wf-specs dt, .wf-specs dd { padding: 8px 0; border-top: 1px solid var(--wf-line); font-size: 14px; line-height: 1.45; }
+.wf-specs dt { font-size: 11px; text-transform: uppercase; letter-spacing: .6px; color: var(--wf-muted); font-weight: 600; padding-top: 10px; }
+
+/* Grey bars standing for text nobody has written. --w sets each bar's width. */
+.wf-bars { display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: var(--wf-measure); }
+.wf-bars .wf-bar { display: block; height: 10px; width: var(--w, 100%); border-radius: 2px; background: var(--wf-box); }
+
+.wf-image {
+  position: relative;
+  width: 100%;
+  min-height: 280px;
+  border: 1px solid var(--wf-line);
+  background: var(--wf-box);
+  color: var(--wf-muted);
+  overflow: hidden;
+}
+.wf-image-real { min-height: 0; background: none; }
+.wf-cross { position: absolute; inset: 0; width: 100%; height: 100%; }
+.wf-cross line { stroke: currentColor; stroke-opacity: .3; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.wf-image-caption {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  max-width: 80%;
+  padding: 6px 10px;
+  border-radius: 3px;
+  background: var(--wf-box);
+  font-size: 12px;
+  line-height: 1.35;
+  text-align: center;
+  color: #4b5563;
+}
+.wf-image-caption b { display: block; margin-bottom: 2px; font-size: 10px; text-transform: uppercase; letter-spacing: .6px; color: #8a919b; }
+
+/* Buttons: square-cornered and filled; a second action as underlined words beside it; a link as
+   underlined words with an arrow, on its own line. */
+.wf-btns { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-top: 6px; }
+.wf-button {
+  display: inline-block;
+  padding: 11px 22px;
+  border: 2px solid var(--wf-ink);
+  border-radius: 3px;
+  background: var(--wf-ink);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.wf-button.wf-placeholder { background: transparent; border-color: var(--wf-line); color: var(--wf-muted); }
+.wf-tone-dark .wf-button { background: var(--wf-dark-ink); border-color: var(--wf-dark-ink); color: var(--wf-dark); }
+.wf-tone-dark .wf-button.wf-placeholder { background: transparent; color: var(--wf-dark-ink); }
+.wf-root .wf-button-secondary { padding-left: 4px; padding-right: 4px; border-color: transparent; background: transparent; color: inherit; font-weight: 500; text-decoration: underline; text-underline-offset: 2px; }
+.wf-root .wf-button-arrow {
+  display: inline-block;
+  padding: 10px 0 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  white-space: normal;
+}
+.wf-root .wf-button-arrow::after { content: ' →'; }
+.wf-root .wf-button-arrow.wf-placeholder { color: var(--wf-muted); }
+
+/* ── cards ── a body inside a border, the item's image across the top of it. */
+.wf-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border: 1px solid var(--wf-line);
+  border-radius: var(--wf-radius);
+  background: #fff;
+  text-align: left;
+  overflow: hidden;
+}
+.wf-card > .wf-image { min-height: 150px; border-width: 0 0 1px; }
+.wf-card-body { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; flex: 1; padding: 22px; }
+.wf-card-body > .wf-button-arrow { margin-top: auto; }
+.wf-card > .wf-icon { margin: 22px 22px 0; }
+.wf-card .wf-text.wf-kicker + .wf-heading, .wf-card .wf-heading + .wf-text.wf-kicker { margin-top: -4px; }
+/* A case card's attribution is its title. */
+.wf-image-cards[data-module-type="proof"] .wf-card-body .wf-h4 { font-size: 19px; font-weight: 700; text-transform: none; letter-spacing: 0; color: var(--wf-ink); }
+
+/* Card styles (the `card` prop). Heavy: a heavier border and the link as a full button. Overlay: the
+   image behind the words, dark. Plain: no box. */
+.wf-cards-heavy .wf-card { border: 2px solid var(--wf-ink); border-radius: 6px; }
+.wf-cards-heavy .wf-card-body > .wf-button-arrow { width: 100%; padding: 11px 22px; border: 2px solid var(--wf-ink); background: var(--wf-ink); color: #fff; text-decoration: none; text-align: center; }
+.wf-cards-overlay .wf-card { justify-content: flex-end; min-height: 380px; border: 0; border-radius: 0; background: var(--wf-dark-fill); color: var(--wf-dark-ink); }
+.wf-cards-overlay .wf-card > .wf-image { position: absolute; inset: 0; min-height: 0; border: 0; background: var(--wf-dark-fill); color: #9aa1ab; }
+.wf-cards-overlay .wf-card > .wf-image .wf-image-caption { top: 16px; left: 16px; transform: none; text-align: left; max-width: 260px; background: rgba(0, 0, 0, .35); color: #e5e7eb; }
+.wf-cards-overlay .wf-card-body { position: relative; flex: none; padding: 40px 48px; max-width: 560px; }
+.wf-cards-overlay .wf-card-body .wf-heading { font-size: 30px; background: rgba(47, 52, 59, .85); padding: 2px 8px; }
+.wf-cards-overlay .wf-card-body .wf-text:not(.wf-kicker) { background: rgba(47, 52, 59, .85); padding: 6px 8px; }
+.wf-cards-overlay .wf-card-body .wf-text.wf-kicker { color: #c7ccd3; }
+.wf-cards-overlay .wf-card-body > .wf-button-arrow { padding: 11px 22px; border: 2px solid var(--wf-ink); background: var(--wf-ink); color: #fff; text-decoration: none; }
+.wf-cards-overlay .wf-card-body > .wf-button-arrow::after { content: ''; }
+.wf-cards-overlay .wf-grid-items { gap: 2px; }
+.wf-root[data-bp="sm"] .wf-cards-overlay .wf-card { min-height: 300px; }
+.wf-root[data-bp="sm"] .wf-cards-overlay .wf-card-body { padding: 28px 20px; }
+.wf-cards-plain .wf-card { border: 0; background: none; }
+.wf-cards-plain .wf-card-body { padding: 0; }
+
+.wf-number {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 2px solid var(--wf-ink);
+  background: #fff;
+  color: var(--wf-ink);
+  font-weight: 700;
+}
+.wf-icon { display: inline-block; width: 40px; height: 40px; border-radius: 6px; background: var(--wf-fill2); border: 1px solid var(--wf-line); flex: none; }
+.wf-icon-tick { width: 24px; height: 24px; border-radius: 4px; }
+.wf-list li { padding: 6px 0; border-bottom: 1px solid var(--wf-line); }
+.wf-list li:last-child { border-bottom: 0; }
+.wf-list.wf-placeholder li .wf-bars { max-width: 220px; }
+.wf-input { display: flex; flex-direction: column; width: 100%; position: relative; }
+.wf-input-label { position: absolute; left: 12px; top: 13px; font-size: 13px; color: #8a919b; }
+.wf-input-box { display: block; height: 46px; border: 1px solid var(--wf-line); border-radius: 3px; background: #fff; }
+.wf-input-area .wf-input-box { height: 120px; }
+.wf-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 110px;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--wf-line);
+  background: var(--wf-fill2);
+  font-size: 10px;
+  letter-spacing: .5px;
+  text-transform: uppercase;
+  color: var(--wf-muted);
+  white-space: nowrap;
+}
+.wf-logo-strip { flex-direction: column; gap: 2px; width: 150px; min-width: 0; height: 66px; background: #fff; border-radius: var(--wf-radius); text-transform: none; letter-spacing: 0; }
+.wf-logo-strip span { font-size: 13px; font-weight: 700; color: var(--wf-ink); text-align: center; line-height: 1.2; white-space: normal; }
+.wf-logo-strip b { font-size: 9px; text-transform: uppercase; letter-spacing: .6px; color: #9aa1ab; font-weight: 600; }
+.wf-divider { border: 0; border-top: 1px solid var(--wf-line); margin: var(--wf-gap) 0; }
+.wf-nav { display: flex; gap: 22px; flex-wrap: wrap; font-size: 13px; font-weight: 600; }
+.wf-nav-item { white-space: nowrap; }
+.wf-bar .wf-nav-item::after { content: ' ▾'; font-size: 9px; color: #8a919b; }
+.wf-nav-head { display: block; margin-bottom: 8px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; }
+.wf-nav-col .wf-list li { padding: 2px 0; border: 0; font-size: 12px; color: #5b616b; }
+.wf-breadcrumb { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 2px; font-size: 12px; color: var(--wf-muted); }
+.wf-breadcrumb b { color: var(--wf-ink); font-weight: 600; }
+.wf-search-box { display: inline-block; min-width: 180px; padding: 8px 12px; border: 1px solid var(--wf-line); border-radius: 3px; font-size: 13px; color: var(--wf-muted); }
+.wf-note { margin-top: 12px; font-size: 12px; font-style: italic; color: var(--wf-muted); }
+
+/* ── layouts ──────────────────────────────────────────────────────────────── */
+
+.wf-stack { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
+.wf-stack > .wf-heading, .wf-stack > .wf-text { max-width: 720px; }
+.wf-stack .wf-image { max-width: 960px; }
+
+.wf-split { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
+.wf-split .wf-col { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; min-width: 0; }
+.wf-split-one { grid-template-columns: 1fr; }
+.wf-side-start .wf-col-b { order: -1; }
+.wf-wide-a.wf-side-end, .wf-wide-b.wf-side-start { grid-template-columns: 1.5fr 1fr; }
+.wf-wide-b.wf-side-end, .wf-wide-a.wf-side-start { grid-template-columns: 1fr 1.4fr; }
+.wf-wide-a, .wf-wide-b { align-items: start; }
+.wf-split-narrow { grid-template-columns: 2fr 1fr; align-items: start; }
+.wf-root[data-bp="sm"] .wf-split { grid-template-columns: 1fr; gap: 24px; }
+.wf-root[data-bp="sm"] .wf-side-start .wf-col-b { order: 0; }
+
+/* Facts beside the prose: a tinted panel of term and detail rows ("at a glance"), or a card per term. */
+.wf-split .wf-slot-facts { display: grid; gap: 16px; width: 100%; }
+.wf-split .wf-slot-facts .wf-card-body { padding: 18px 20px; gap: 4px; }
+.wf-panel .wf-split { align-items: start; }
+.wf-panel .wf-slot-facts { gap: 0; padding: 22px; border: 1px solid var(--wf-line); border-radius: var(--wf-radius); background: var(--wf-tint); }
+.wf-panel .wf-slot-facts::before { content: 'At a glance'; display: block; margin-bottom: 10px; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--wf-muted); font-weight: 600; }
+.wf-panel .wf-slot-facts .wf-card { border: 0; border-top: 1px solid var(--wf-line); border-radius: 0; background: none; }
+.wf-panel .wf-slot-facts .wf-item:first-child .wf-card { border-top: 0; }
+.wf-panel .wf-slot-facts .wf-card-body { padding: 10px 0; }
+.wf-panel .wf-slot-facts .wf-h4 { font-size: 14px; text-transform: none; letter-spacing: 0; color: var(--wf-ink); }
+.wf-slot-facts .wf-h4 { color: var(--wf-ink); }
+
+/* The cover: the image fills the module, charcoal, the words over it at the start. */
+.wf-layout-cover { padding: 0; border-top: 0; }
+.wf-cover { position: relative; min-height: 600px; max-width: none; }
+.wf-density-compact .wf-cover { min-height: 480px; }
+.wf-cover-image { position: absolute; inset: 0; }
+.wf-cover-image .wf-image { height: 100%; min-height: 0; border: 0; background: var(--wf-dark-fill); }
+.wf-cover-image .wf-image-caption { top: auto; left: auto; right: 16px; bottom: 16px; transform: none; max-width: 320px; text-align: right; background: rgba(0, 0, 0, .35); color: #e5e7eb; }
+.wf-cover-image .wf-image-caption b { color: #cbd2da; }
+.wf-cover-over {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  max-width: 840px;
+  padding: 130px var(--wf-pad-x) 120px;
+}
+.wf-root[data-bp="lg"] .wf-cover-over { padding: 100px var(--wf-pad-x); }
+.wf-root[data-bp="sm"] .wf-cover-over { padding: 80px var(--wf-pad-x) 110px; }
+.wf-align-center .wf-cover-over { margin: 0 auto; align-items: center; }
+
+.wf-head { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; margin-bottom: 26px; }
+.wf-head > .wf-text { max-width: 720px; }
+.wf-tail { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; margin-top: 18px; }
+.wf-grid-items { display: grid; grid-template-columns: repeat(var(--wf-columns, 3), minmax(0, 1fr)); gap: var(--wf-gap); width: 100%; }
+.wf-tail .wf-grid-items { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+.wf-grid-items .wf-featured { grid-column: 1 / -1; }
+.wf-grid-items .wf-featured .wf-card { flex-direction: row; align-items: stretch; }
+.wf-grid-items .wf-featured .wf-image { max-width: 50%; border-width: 0 1px 0 0; }
+.wf-root[data-bp="sm"] .wf-grid-items .wf-featured .wf-card { flex-direction: column; }
+.wf-root[data-bp="sm"] .wf-grid-items .wf-featured .wf-image { max-width: 100%; }
+
+/* Numbered steps across: plain items on a line, a circle at the start of each. */
+.wf-numbered .wf-grid-items { gap: 28px; }
+.wf-numbered .wf-grid-items .wf-item { position: relative; }
+.wf-numbered .wf-grid-items .wf-item::before { content: ''; position: absolute; top: 17px; left: 0; right: -28px; height: 2px; background: var(--wf-line); }
+.wf-numbered .wf-grid-items .wf-item:last-child::before { right: 0; }
+.wf-numbered .wf-card { border: 0; background: none; overflow: visible; }
+.wf-numbered .wf-grid-items .wf-card-body { padding: 8px 0 0; }
+.wf-numbered .wf-grid-items .wf-number { position: relative; z-index: 1; }
+.wf-tone-tint.wf-numbered .wf-number { background: var(--wf-tint); }
+.wf-root[data-bp="sm"] .wf-numbered .wf-grid-items .wf-item::before { display: none; }
+
+.wf-rows-items { display: flex; flex-direction: column; gap: 12px; width: 100%; }
+.wf-rows-items > .wf-item { width: 100%; }
+.wf-rows-items .wf-card { flex-direction: row; }
+.wf-rows-items .wf-card > .wf-image { flex: 0 0 160px; width: 160px; min-height: 100px; border-width: 0 1px 0 0; }
+.wf-rows-items .wf-card-body { flex-direction: row; align-items: flex-start; gap: 16px; }
+.wf-rows-items .wf-card-body > .wf-heading { flex: 0 0 30%; }
+.wf-rows-items .wf-card-body > .wf-text { flex: 1; }
+.wf-root[data-bp="sm"] .wf-rows-items .wf-card, .wf-root[data-bp="sm"] .wf-rows-items .wf-card-body { flex-direction: column; }
+.wf-root[data-bp="sm"] .wf-rows-items .wf-card > .wf-image { width: 100%; flex-basis: auto; }
+
+/* Numbered rows: a vertical line with the circles on it. */
+.wf-numbered .wf-rows-items .wf-item { position: relative; }
+.wf-numbered .wf-rows-items { gap: 0; margin-left: 17px; border-left: 2px solid var(--wf-line); }
+.wf-numbered .wf-rows-items .wf-card-body { flex-direction: column; gap: 6px; padding: 0 0 26px 34px; }
+.wf-numbered .wf-rows-items .wf-number { position: absolute; left: -19px; top: -4px; }
+
+/* Collapsed rows, the accordion: a rule between questions, a plus on each, the first open. */
+.wf-collapsed .wf-rows-items { gap: 0; max-width: 720px; border-top: 1px solid var(--wf-line); }
+.wf-collapsed .wf-rows-items .wf-card { border: 0; border-bottom: 1px solid var(--wf-line); border-radius: 0; background: none; }
+.wf-collapsed .wf-rows-items .wf-card-body { flex-direction: column; align-items: stretch; gap: 10px; padding: 16px 4px; }
+.wf-collapsed .wf-rows-items .wf-card-body > .wf-heading { flex: none; display: flex; justify-content: space-between; gap: 16px; font-size: 16px; font-weight: 600; }
+.wf-collapsed .wf-rows-items .wf-card-body > .wf-heading::after { content: '–'; font-size: 22px; line-height: 1; color: #7a818b; }
+.wf-collapsed .wf-rows-items .wf-closed .wf-card-body > .wf-heading::after { content: '+'; }
+.wf-collapsed .wf-rows-items .wf-closed .wf-card-body > :not(.wf-heading) { display: none; }
+.wf-collapsed.wf-numbered .wf-rows-items { margin-left: 0; border-left: 0; }
+.wf-collapsed.wf-numbered .wf-rows-items .wf-card-body { padding-left: 4px; }
+.wf-collapsed.wf-numbered .wf-rows-items .wf-number { position: static; }
+
+/* Link rows: title, a sentence, the link at the end, one line each. */
+.wf-link-rows .wf-rows-items { gap: 0; border-top: 1px solid var(--wf-line); }
+.wf-link-rows .wf-rows-items .wf-card { border: 0; border-bottom: 1px solid var(--wf-line); border-radius: 0; background: none; }
+.wf-link-rows .wf-rows-items .wf-card-body { display: grid; grid-template-columns: 1.1fr 2fr auto; gap: 24px; align-items: center; padding: 20px 4px; }
+.wf-link-rows .wf-rows-items .wf-card-body > .wf-heading { font-size: 17px; }
+.wf-link-rows .wf-rows-items .wf-card-body > .wf-button-arrow { margin: 0; padding: 0; white-space: nowrap; }
+.wf-root[data-bp="sm"] .wf-link-rows .wf-rows-items .wf-card-body { grid-template-columns: 1fr; gap: 6px; }
+
+.wf-inline-items { display: flex; flex-wrap: wrap; gap: 14px; align-items: stretch; justify-content: center; }
+.wf-inline-items .wf-item { flex: 1 1 0; min-width: 140px; }
+.wf-inline-items .wf-item:has(.wf-logo-strip) { flex: 0 0 auto; min-width: 0; }
+.wf-inline-items .wf-item .wf-card { border: 0; background: none; text-align: center; }
+.wf-inline-items .wf-card-body { padding: 0; align-items: center; }
+.wf-inline-items .wf-card .wf-h2 { font-size: 22px; }
+.wf-layout-inline .wf-head { align-items: center; text-align: center; }
+.wf-layout-inline .wf-head .wf-h2 { font-size: 19px; }
+.wf-layout-inline .wf-tail { align-items: center; }
+.wf-root[data-bp="sm"] .wf-inline-items .wf-item { flex-basis: 45%; }
+
+/* A quotation: large, centred, who said it under it. */
+.wf-quote .wf-card { border: 0; background: none; }
+.wf-quote .wf-card-body { align-items: center; padding: 8px 0 0; }
+.wf-quote .wf-card-body > .wf-text:first-child { font-size: 28px; font-weight: 600; line-height: 1.38; max-width: 900px; }
+.wf-root[data-bp="sm"] .wf-quote .wf-card-body > .wf-text:first-child { font-size: 21px; }
+
+/* A boxed statement or form: a border round the whole. */
+.wf-boxed .wf-stack { padding: 32px; border: 2px solid var(--wf-ink); border-radius: var(--wf-radius); background: #fff; }
+.wf-boxed.wf-tone-dark .wf-stack { border-color: var(--wf-dark); background: var(--wf-dark); }
+.wf-boxed[data-module-type="form"] .wf-stack { padding: 28px; border-width: 1px; border-color: var(--wf-line); }
+.wf-root[data-bp="sm"] .wf-boxed .wf-stack { padding: 22px; }
+.wf-panel[data-module-type="aside"] .wf-stack { padding: 22px; border: 1px solid var(--wf-line); border-radius: var(--wf-radius); background: var(--wf-tint); gap: 10px; }
+.wf-panel[data-module-type="aside"] { background: none; }
+
+/* A form's fields two across, the message full width and tall. */
+.wf-field-grid .wf-slot-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.wf-field-grid .wf-slot-fields .wf-item:has(.wf-input-area) { grid-column: 1 / -1; }
+.wf-root[data-bp="sm"] .wf-field-grid .wf-slot-fields { grid-template-columns: 1fr; }
+
+/* Beside: a narrow column next to the module before it — a sidebar next to a form. */
+.wf-beside { display: grid; grid-template-columns: 1.6fr 1fr; gap: 48px; align-items: start; padding: var(--wf-pad-y) var(--wf-pad-x); border-top: 1px dashed var(--wf-line); max-width: calc(1312px + 2 * var(--wf-pad-x)); margin: 0 auto; }
+.wf-beside .wf-module { padding: 0; border-top: 0; }
+.wf-beside .wf-module > .wf-tag { position: static; display: block; margin-bottom: 8px; }
+.wf-beside-main { display: flex; flex-direction: column; gap: 32px; }
+.wf-beside .wf-module.wf-tone-tint, .wf-beside .wf-module.wf-tone-dark { padding: 22px; border-radius: var(--wf-radius); }
+.wf-beside-side { display: flex; flex-direction: column; gap: 20px; }
+.wf-beside-side .wf-h2 { font-size: 19px; }
+.wf-beside-side .wf-text { font-size: 14px; }
+.wf-beside-side .wf-link-rows .wf-rows-items .wf-card-body { grid-template-columns: 1fr; gap: 2px; padding: 12px 0; }
+.wf-root[data-bp="sm"] .wf-beside { grid-template-columns: 1fr; gap: 28px; }
+
+/* The header's bar and its optional utility row. */
+.wf-chrome[data-module-type="header"] { padding: 18px var(--wf-pad-x); border-top: 0; border-bottom: 1px solid var(--wf-line); }
+.wf-chrome[data-module-type="header"] .wf-tag { display: none; }
+.wf-bar { display: flex; align-items: center; gap: 28px; }
+.wf-bar-middle { flex: 1; display: flex; gap: 22px; }
+.wf-bar-end { display: flex; gap: 12px; align-items: center; }
+.wf-bar-end .wf-button { padding: 8px 16px; font-size: 13px; }
+.wf-bar-end .wf-search { display: inline-grid; place-items: center; width: 36px; height: 36px; border: 1px solid var(--wf-line); border-radius: 3px; }
+.wf-bar-end .wf-search-box { min-width: 0; width: 14px; height: 14px; padding: 0; border: 2px solid var(--wf-ink); border-radius: 50%; font-size: 0; }
+.wf-utility { display: flex; justify-content: flex-end; align-items: center; gap: 20px; padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid var(--wf-line); font-size: 12px; }
+.wf-menu { display: none; width: 28px; flex-direction: column; gap: 5px; margin-left: auto; }
+.wf-menu span { display: block; height: 3px; background: var(--wf-ink); }
+.wf-root[data-bp="lg"] .wf-bar { gap: 18px; }
+.wf-root[data-bp="lg"] .wf-bar-middle .wf-nav { gap: 14px; font-size: 12px; }
+.wf-root[data-bp="sm"] .wf-bar-middle, .wf-root[data-bp="sm"] .wf-bar-end .wf-button, .wf-root[data-bp="sm"] .wf-utility { display: none; }
+.wf-root[data-bp="sm"] .wf-menu { display: flex; margin-left: 12px; }
+.wf-root[data-bp="sm"] .wf-bar-end { margin-left: auto; }
+
+/* The footer: tinted, the mark and the contact lines, then a column per top-level section. */
+.wf-chrome[data-module-type="footer"] { padding: 48px var(--wf-pad-x) 28px; background: var(--wf-tint); border-top: 1px solid var(--wf-line); }
+.wf-root[data-bp="sm"] .wf-chrome[data-module-type="footer"] { padding: 32px var(--wf-pad-x); }
+.wf-chrome .wf-grid-items { align-items: start; gap: 28px; }
+.wf-chrome .wf-head { margin-bottom: 22px; }
+.wf-chrome[data-module-type="footer"] .wf-grid { display: grid; grid-template-columns: 240px 1fr; column-gap: 48px; }
+.wf-chrome[data-module-type="footer"] .wf-grid-items { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+.wf-chrome[data-module-type="footer"] .wf-head .wf-text { font-size: 13px; line-height: 1.55; color: #3b4049; white-space: pre-line; }
+.wf-chrome[data-module-type="footer"] .wf-tail { grid-column: 1 / -1; margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--wf-line); }
+.wf-chrome .wf-tail .wf-text, .wf-chrome .wf-tail .wf-bars { font-size: 11px; color: #7a818b; max-width: none; }
+.wf-root:not([data-bp="xl"]) .wf-chrome[data-module-type="footer"] .wf-grid { grid-template-columns: 1fr; }
+
+.wf-module-unknown { background: repeating-linear-gradient(45deg, #fff, #fff 10px, var(--wf-box) 10px, var(--wf-box) 20px); }
+
+/* ── a landing page's own drawings ────────────────────────────────────────── */
+
+/* The header with nothing to click: the mark alone, at every width. */
+.wf-bar-bare { justify-content: flex-start; }
+.wf-bar-bare .wf-bar-middle, .wf-bar-bare .wf-bar-end { display: none; }
+
+/* The hero with its form: words on one side, the form's panel on the other, over the one image. */
+.wf-cover-row { position: relative; display: grid; grid-template-columns: 1.15fr 1fr; gap: 56px; align-items: center; padding-right: var(--wf-pad-x); max-width: calc(1312px + 2 * var(--wf-pad-x)); margin: 0 auto; }
+.wf-cover-row .wf-cover-over { max-width: none; }
+.wf-cover-panel { position: relative; margin: 64px 0; background: #fff; color: var(--wf-ink); border: 2px solid var(--wf-ink); border-radius: var(--wf-radius); }
+.wf-cover-panel > .wf-module { padding: 28px 28px 30px; border-top: 0; background: #fff; color: var(--wf-ink); }
+.wf-cover-panel .wf-stack { gap: 12px; }
+.wf-cover-panel .wf-heading { font-size: 20px; }
+.wf-cover-panel .wf-input, .wf-cover-panel .wf-button { width: 100%; }
+.wf-cover-panel .wf-button { text-align: center; justify-content: center; background: var(--wf-ink); border-color: var(--wf-ink); color: #fff; }
+.wf-cover-panel .wf-button.wf-placeholder { background: transparent; color: var(--wf-ink); }
+.wf-cover-panel .wf-tag { color: var(--wf-muted); }
+.wf-root[data-bp="lg"] .wf-cover-row { gap: 32px; }
+.wf-root[data-bp="sm"] .wf-cover-row { grid-template-columns: 1fr; gap: 0; padding-right: 0; }
+.wf-root[data-bp="sm"] .wf-cover-row .wf-cover-over { padding-bottom: 28px; }
+.wf-root[data-bp="sm"] .wf-cover-panel { margin: 0 var(--wf-pad-x) 40px; }
+
+/* An image that runs past the column to the edge of the page. */
+.wf-bleed.wf-layout-split { padding-top: 0; padding-bottom: 0; overflow: hidden; }
+.wf-bleed .wf-split { align-items: stretch; }
+.wf-bleed .wf-split .wf-col { justify-content: center; padding: var(--wf-pad-y) 0; }
+.wf-bleed .wf-split .wf-col:has(> .wf-image) { padding: 0; }
+.wf-bleed .wf-split .wf-col > .wf-image { height: 100%; min-height: 360px; width: calc(100% + var(--wf-pad-x)); max-width: none; border-radius: 0; border-top: 0; border-bottom: 0; }
+.wf-bleed.wf-layout-split .wf-side-end .wf-col-b > .wf-image { margin-right: calc(-1 * var(--wf-pad-x)); border-right: 0; }
+.wf-bleed.wf-layout-split .wf-side-start .wf-col-b > .wf-image { margin-left: calc(-1 * var(--wf-pad-x)); border-left: 0; }
+.wf-root[data-bp="sm"] .wf-bleed .wf-split .wf-col > .wf-image { width: calc(100% + 2 * var(--wf-pad-x)); margin-left: calc(-1 * var(--wf-pad-x)); margin-right: calc(-1 * var(--wf-pad-x)); min-height: 220px; }
+
+/* The icon grid: an icon, a small headline and a line, three across, no boxes. */
+.wf-icon-grid .wf-card-body { padding: 4px 0 0; gap: 6px; }
+.wf-icon-grid .wf-card .wf-heading { font-size: 16px; }
+.wf-icon-grid .wf-card .wf-text { font-size: 13px; color: var(--wf-muted); }
+.wf-icon-grid .wf-icon { width: 44px; height: 44px; }
+
+/* A button that jumps within the page says where. */
+.wf-button-jump { display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.wf-jump { font-size: 11px; font-style: italic; color: var(--wf-muted); white-space: nowrap; }
+.wf-tone-dark .wf-jump { color: #b8bec7; }
+.wf-icon-grid .wf-card > .wf-icon { margin: 0 0 12px; }
+.wf-icon-grid .wf-card-body > .wf-button-arrow { display: none; }
+/* The panel is a white card on a dark hero: what the dark tone recoloured goes back. */
+.wf-cover-panel .wf-bars .wf-bar { background: var(--wf-box); }
+.wf-cover-panel .wf-input-box, .wf-cover-panel .wf-logo { background: #fff; border-color: var(--wf-line); color: var(--wf-ink); }
+
+
+body.wf-export{margin:0;padding:32px;font-family:system-ui,sans-serif;background:#f4f4f4;color:#222}
+.wf-export-head{max-width:1440px;margin:0 auto 32px}
+.wf-export-page{max-width:1440px;margin:0 auto 64px}
+.wf-export-width{margin:24px 0;overflow:auto}
+.wf-export-width-title{font-size:14px;font-weight:600;color:#666;margin:0 0 8px}
+.wf-export-frame{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.15);overflow:hidden}
+</style></head><body class="wf-export"><header class="wf-export-head"><h1>Landing Page Wireframe</h1><p>Mid-fidelity wireframes: structure and hierarchy, not design. Greys and placeholders only; nothing here is a brand colour, a typeface or a photograph.</p></header><article class="wf-export-page"><h1 class="wf-export-title">Early Beta</h1><div class="wf-export-width"><h2 class="wf-export-width-title">1440 px</h2><div class="wf-export-frame" style="width:1440px"><div class="wf-root" data-bp="xl" style="--wf-width:1440px"><section class="wf-module wf-layout-bar wf-tone-plain wf-align-start wf-density-comfortable wf-chrome" data-module-id="header" data-module-type="header" data-variant="logo-only" data-layout="bar"><span class="wf-tag">Header · Logo only</span><div class="wf-inner wf-bar-wrap"><div class="wf-bar wf-bar-bare"><div class="wf-bar-start"><span class="wf-logo">Logo</span></div><div class="wf-bar-middle"></div><div class="wf-bar-end"></div></div></div></section><section class="wf-module wf-layout-cover wf-tone-dark wf-align-start wf-density-comfortable" data-module-id="b-5f6cf956-6c13-47e4-99f5-2839161e47ce" data-module-type="hero" data-variant="with-form" data-layout="cover" data-block-type="hero"><span class="wf-tag">Openings without the memorising<span class="wf-tag-kind"> · Hero · With form</span></span><div class="wf-inner wf-cover wf-cover-with-panel"><div class="wf-cover-image"><div class="wf-image wf-placeholder"><svg class="wf-cross" viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="0" x2="100" y2="60"></line><line x1="100" y1="0" x2="0" y2="60"></line></svg><span class="wf-image-caption"><b>Image</b></span></div></div><div class="wf-cover-row"><div class="wf-cover-over"><h1 class="wf-heading wf-h1 wf-placeholder">Openings without the memorising</h1><div class="wf-text wf-lead wf-placeholder"><div class="wf-bars" aria-hidden="true"><span class="wf-bar" style="--w:92%"></span><span class="wf-bar" style="--w:100%"></span><span class="wf-bar" style="--w:78%"></span></div></div></div><div class="wf-cover-panel" id="form"><section class="wf-module wf-layout-stack wf-tone-plain wf-align-start wf-density-comfortable wf-in-panel" data-module-id="b-842dbb13-7095-4c2d-8acb-1b9c984b2b80" data-module-type="form" data-variant="stacked" data-layout="stack" data-block-type="form"><span class="wf-tag">Early beta sign-up<span class="wf-tag-kind"> · Form · Stacked</span></span><div class="wf-inner wf-stack"><h2 class="wf-heading wf-h2 wf-placeholder">Early beta sign-up</h2><div class="wf-text wf-placeholder"><div class="wf-bars" aria-hidden="true"><span class="wf-bar" style="--w:92%"></span><span class="wf-bar" style="--w:100%"></span><span class="wf-bar" style="--w:78%"></span></div></div><div class="wf-rows-items wf-slot-fields"><div class="wf-item" data-index="0"><div class="wf-input"><span class="wf-input-label">Field</span><span class="wf-input-box"></span></div></div><div class="wf-item" data-index="1"><div class="wf-input"><span class="wf-input-label">Field</span><span class="wf-input-box"></span></div></div><div class="wf-item" data-index="2"><div class="wf-input"><span class="wf-input-label">Field</span><span class="wf-input-box"></span></div></div><div class="wf-item" data-index="3"><div class="wf-input"><span class="wf-input-label">Field</span><span class="wf-input-box"></span></div></div></div><div class="wf-btns"><span class="wf-button wf-placeholder">Submit</span></div><div class="wf-text wf-placeholder"><div class="wf-bars" aria-hidden="true"><span class="wf-bar" style="--w:92%"></span><span class="wf-bar" style="--w:100%"></span><span class="wf-bar" style="--w:78%"></span></div></div></div></section></div></div></div></section><section class="wf-module wf-layout-split wf-tone-plain wf-align-start wf-density-comfortable wf-bleed" data-module-id="b-350c8c29-9709-4eed-b94f-99c5f3d77b4f" data-module-type="body" data-variant="image-end" data-layout="split" data-block-type="body"><span class="wf-tag">One mission per colour<span class="wf-tag-kind"> · Body · Image right</span></span><div class="wf-inner wf-split wf-side-end"><div class="wf-col wf-col-a"><h2 class="wf-heading wf-h2 wf-placeholder">One mission per colour</h2><div class="wf-text wf-placeholder"><div class="wf-bars" aria-hidden="true"><span class="wf-bar" style="--w:92%"></span><span class="wf-bar" style="--w:100%"></span><span class="wf-bar" style="--w:78%"></span></div></div></div><div class="wf-col wf-col-b"><div class="wf-image wf-placeholder"><svg class="wf-cross" viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="0" x2="100" y2="60"></line><line x1="100" y1="0" x2="0" y2="60"></line></svg><span class="wf-image-caption"><b>Image</b></span></div></div></div></section><section class="wf-module wf-layout-split wf-tone-plain wf-align-start wf-density-comfortable wf-bleed" data-module-id="b-f4155f80-4e4e-4ce6-b4bb-a7718cda5553" data-module-type="body" data-variant="image-start" data-layout="split" data-block-type="body"><span class="wf-tag">A map under fog<span class="wf-tag-kind"> · Body · Image left</span></span><div class="wf-inner wf-split wf-side-start"><div class="wf-col wf-col-a"><h2 class="wf-heading wf-h2 wf-placeholder">A map under fog</h2><div class="wf-text wf-placeholder"><div class="wf-bars" aria-hidden="true"><span class="wf-bar" style="--w:92%"></span><span class="wf-bar" style="--w:100%"></span><span class="wf-bar" style="--w:78%"></span></div></div></div><div class="wf-col wf-col-b"><div class="wf-image wf-placeholder"><svg class="wf-cross" viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="0" x2="100" y2="60"></line><line x1="100" y1="0" x2="0" y2="60"></line></svg><span class="wf-image-caption"><b>Image</b></span></div></div></div></section><section class="wf-module wf-layout-split wf-tone-plain wf-align-start wf-density-comfortable wf-bleed" data-module-id="b-6c261387-c1de-4349-957d-4dac542e2b74" data-module-type="body" data-variant="image-end" data-layout="split" data-block-type="body"><span class="wf-tag">Ideas, scores and help<span class="wf-tag-kind"> · Body · Image right</span></span><div class="wf-inner wf-split wf-side-end"><div class="wf-col wf-col-a"><h2 class="wf-heading wf-h2 wf-placeholder">Ideas, scores and help</h2><div class="wf-text wf-placeholder"><div class="wf-bars" aria-hidden="true"><span class="wf-bar" style="--w:92%"></span><span class="wf-bar" style="--w:100%"></span><span class="wf-bar" style="--w:78%"></span></div></div></div><div class="wf-col wf-col-b"><div class="wf-image wf-placeholder"><svg class="wf-cross" viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="0" x2="100" y2="60"></line><line x1="100" y1="0" x2="0" y2="60"></line></svg><span class="wf-image-caption"><b>Image</b></span></div></div></div></section><section class="wf-module wf-layout-cover wf-tone-dark wf-align-start wf-density-compact" data-module-id="b-8a3840e7-cdd4-4c5a-b11d-4343f779fad5" data-module-type="body" data-variant="image-cover" data-layout="cover" data-block-type="body"><span class="wf-tag">Chess training for the rest of us<span class="wf-tag-kind"> · Body · Full-width image behind</span></span><div class="wf-inner wf-cover"><div class="wf-cover-image"><div class="wf-image wf-placeholder"><svg class="wf-cross" viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="0" x2="100" y2="60"></line><line x1="100" y1="0" x2="0" y2="60"></line></svg><span class="wf-image-caption"><b>Image</b></span></div></div><div class="wf-cover-over"><h2 class="wf-heading wf-h2 wf-placeholder">Chess training for the rest of us</h2><div class="wf-text wf-placeholder"><div class="wf-bars" aria-hidden="true"><span class="wf-bar" style="--w:92%"></span><span class="wf-bar" style="--w:100%"></span><span class="wf-bar" style="--w:78%"></span></div></div></div></div></section><section class="wf-module wf-layout-inline wf-tone-plain wf-align-start wf-density-comfortable" data-module-id="b-1189d421-2a4d-4080-a3a5-a17b9b2641b1" data-module-type="proof" data-variant="stat-row" data-layout="inline" data-block-type="proof"><span class="wf-tag">The beta in numbers<span class="wf-tag-kind"> · Proof · Figures</span></span><div class="wf-inner wf-inline"><div class="wf-head"><h2 class="wf-heading wf-h2 wf-placeholder">The beta in numbers</h2></div><div class="wf-inline-items wf-slot-items"><div class="wf-item" data-index="0"><div class="wf-card"><div class="wf-card-body"><h2 class="wf-heading wf-h2 wf-placeholder">Figure</h2><div class="wf-text wf-placeholder"><div class="wf-bars" aria-hidden="true"><span class="wf-bar" style="--w:92%"></span><span class="wf-bar" style="--w:100%"></span></div></div><h4 class="wf-heading wf-h4 wf-placeholder">Attribution</h4></div></div></div><div class="wf-item" data-index="1"><div class="wf-card"><div class="wf-card-body"><h2 class="wf-heading wf-h2 wf-placeholder">Figure</h2><div class="wf-text wf-placeholder"><div class="wf-bars" aria-hidden="true"><span class="wf-bar" style="--w:92%"></span><span class="wf-bar" style="--w:100%"></span></div></div><h4 class="wf-heading wf-h4 wf-placeholder">Attribution</h4></div></div></div><div class="wf-item" data-index="2"><div class="wf-card"><div class="wf-card-body"><h2 class="wf-heading wf-h2 wf-placeholder">Figure</h2><div class="wf-text wf-placeholder"><div class="wf-bars" aria-hidden="true"><span class="wf-bar" style="--w:92%"></span><span class="wf-bar" style="--w:100%"></span></div></div><h4 class="wf-heading wf-h4 wf-placeholder">Attribution</h4></div></div></div></div></div></section><section class="wf-module wf-layout-stack wf-tone-dark wf-align-center wf-density-comfortable" data-module-id="b-678c643b-c9e8-4e36-95d3-51e320e19e29" data-module-type="cta" data-variant="band" data-layout="stack" data-block-type="cta"><span class="wf-tag">Start with your next game<span class="wf-tag-kind"> · Call to action · Band</span></span><div class="wf-inner wf-stack"><h2 class="wf-heading wf-h2 wf-placeholder">Start with your next game</h2><div class="wf-text wf-placeholder"><div class="wf-bars" aria-hidden="true"><span class="wf-bar" style="--w:92%"></span><span class="wf-bar" style="--w:100%"></span><span class="wf-bar" style="--w:78%"></span></div></div><div class="wf-btns"><span class="wf-button-jump"><span class="wf-button wf-placeholder">Call to action</span><span class="wf-jump">↑ jumps to #form</span></span></div></div></section><section class="wf-module wf-layout-rows wf-tone-plain wf-align-start wf-density-comfortable wf-collapsed" data-module-id="b-550a2783-407f-40dd-ae60-3351d67140d4" data-module-type="faq" data-variant="accordion" data-layout="rows" data-block-type="faq"><span class="wf-tag">Before you sign up<span class="wf-tag-kind"> · FAQ · Accordion</span></span><div class="wf-inner wf-rows"><div class="wf-head"><h2 class="wf-heading wf-h2 wf-placeholder">Before you sign up</h2></div><div class="wf-rows-items wf-slot-questions"><div class="wf-item" data-index="0"><div class="wf-card"><div class="wf-card-body"><h3 class="wf-heading wf-h3 wf-placeholder">Question</h3><div class="wf-text wf-placeholder"><div class="wf-bars" aria-hidden="true"><span class="wf-bar" style="--w:92%"></span><span class="wf-bar" style="--w:100%"></span></div></div></div></div></div><div class="wf-item wf-closed" data-index="1"><div class="wf-card"><div class="wf-card-body"><h3 class="wf-heading wf-h3 wf-placeholder">Question</h3><div class="wf-text wf-placeholder"><div class="wf-bars" aria-hidden="true"><span class="wf-bar" style="--w:92%"></span><span class="wf-bar" style="--w:100%"></span></div></div></div></div></div><div class="wf-item wf-closed" data-index="2"><div class="wf-card"><div class="wf-card-body"><h3 class="wf-heading wf-h3 wf-placeholder">Question</h3><div class="wf-text wf-placeholder"><div class="wf-bars" aria-hidden="true"><span class="wf-bar" style="--w:92%"></span><span class="wf-bar" style="--w:100%"></span></div></div></div></div></div><div class="wf-item wf-closed" data-index="3"><div class="wf-card"><div class="wf-card-body"><h3 class="wf-heading wf-h3 wf-placeholder">Question</h3><div class="wf-text wf-placeholder"><div class="wf-bars" aria-hidden="true"><span class="wf-bar" style="--w:92%"></span><span class="wf-bar" style="--w:100%"></span></div></div></div></div></div><div class="wf-item wf-closed" data-index="4"><div class="wf-card"><div class="wf-card-body"><h3 class="wf-heading wf-h3 wf-placeholder">Question</h3><div class="wf-text wf-placeholder"><div class="wf-bars" aria-hidden="true"><span class="wf-bar" style="--w:92%"></span><span class="wf-bar" style="--w:100%"></span></div></div></div></div></div></div></div></section><section class="wf-module wf-layout-stack wf-tone-dark wf-align-center wf-density-comfortable" data-module-id="b-68653adc-576e-4b49-b186-1a7e5e854ce0" data-module-type="cta" data-variant="band" data-layout="stack" data-block-type="cta"><span class="wf-tag">Lock in the beta price<span class="wf-tag-kind"> · Call to action · Band</span></span><div class="wf-inner wf-stack"><h2 class="wf-heading wf-h2 wf-placeholder">Lock in the beta price</h2><div class="wf-text wf-placeholder"><div class="wf-bars" aria-hidden="true"><span class="wf-bar" style="--w:92%"></span><span class="wf-bar" style="--w:100%"></span><span class="wf-bar" style="--w:78%"></span></div></div><div class="wf-btns"><span class="wf-button-jump"><span class="wf-button wf-placeholder">Call to action</span><span class="wf-jump">↑ jumps to #form</span></span></div></div></section><section class="wf-module wf-layout-bar wf-tone-plain wf-align-start wf-density-comfortable wf-chrome" data-module-id="footer" data-module-type="footer" data-variant="minimal" data-layout="bar"><span class="wf-tag">Footer · Minimal</span><div class="wf-inner wf-bar-wrap"><div class="wf-bar"><div class="wf-bar-start"><span class="wf-logo">Logo</span></div><div class="wf-bar-middle"><div class="wf-inline-items wf-slot-nav"><div class="wf-item" data-index="0"><div class="wf-nav-col"><span class="wf-nav-head">Early Beta</span><ul class="wf-list"></ul></div></div></div><div class="wf-text wf-placeholder"><div class="wf-bars" aria-hidden="true"><span class="wf-bar" style="--w:92%"></span><span class="wf-bar" style="--w:100%"></span><span class="wf-bar" style="--w:78%"></span></div></div></div><div class="wf-bar-end"></div><span class="wf-menu" aria-hidden="true"><span></span><span></span><span></span></span></div></div></section></div></div></div><div class="wf-export-width"><h2 class="wf-export-width-title">992 px</h2><div class="wf-export-frame" style="width:992px"><div class="wf-root" data-bp="lg" style="--wf-width:992px"><section class="wf-module wf-layout-bar wf-tone-plain wf-align-start wf-density-comfortable wf-chrome" data-module-id="header" data-module-type="header" data-variant="logo-only" data-layout="bar"><span class="wf-tag">Header · Logo only</span><div class="wf-inner wf-bar-wrap"><div class="wf-bar wf-bar-bare"><div class="wf-bar-start"><span class="wf-logo">Logo</span></div><div class="wf-bar-middle"></div><div class="wf-bar-end"></div></div></div></section><section class="wf-module wf-layout-cover wf-tone-dark wf-align-start wf-density-comfortable" data-module-id="b-5f6cf956-6c13-47e4-99f5-2839161e47ce" data-module-type="hero" data-variant="with-form" data-layout="cover" data-block-type="hero"><span class="wf-tag">Openings without the memorising<span class="wf-tag-kind"> · Hero · With form</span></span><div class="wf-inner wf-cover wf-cover-with-panel"><div class="wf-cover-image"><div class="wf-image wf-placeholder"><svg class="wf-cross" viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="0" x2="100" y2="60"></line><line x1="100" y1="0" x2="0" y2="60"></line></svg><span class="wf-image-caption"><b>Image</b></span></div></div><div class="wf-cover-row"><div class="wf-cover-over"><h1 class="wf-heading wf-h1 wf-placeholder">Openings without the memorising</h1><div class="wf-text wf-lead wf-placeholder"><div class="wf-bars" aria-hidden="true"><span class="wf-bar" style="--w:92%"></span><span class="wf-bar" style="--w:100%"></span><span class="wf-bar" style="--w:78%"></span></div></div></div><div class="wf-cover-panel" id="form"><section class="wf-module wf-layout-stack wf-tone-plain wf-align-start wf-density-comfortable wf-in-panel" data-module-id="b-842dbb13-7095-4c2d-8acb-1b9c984b2b80" data-module-type="form" data-variant="stacked" data-layout="stack" data-block-type="form"><span class="wf-tag">Early beta sign-up<span class="wf-tag-kind"> · Form · Stacked</span></span><div class="wf-inner wf-stack"><h2 class="wf-heading wf-h2 wf-placeholder">Early beta sign-up</h2><div class="wf-text wf-placeholder"><div class="wf-bars" aria-hidden="true"><span class="wf-bar" style="--w:92%"></span><span class="wf-bar" style="--w:100%"></span><span class="wf-bar" style="--w:78%"></span></div></div><div class="wf-rows-items wf-slot-fields"><div class="wf-item" data-index="0"><div class="wf-input"><span class="wf-input-label">Field</span><span class="wf-input-box"></span></div></div><div class="wf-item" data-index="1"><div class="wf-input"><span class="wf-input-label">Field</span><span class="wf-input-box"></span></div></div><div class="wf-item" data-index="2"><div class="wf-input"><span class="wf-input-label">Field</span><span class="wf-input-box"></span></div></div><div class="wf-item" data-index="3"><div class="wf-input"><span class="wf-input-label">Field</span><span class="wf-input-box"></span></div></div></div><div class="wf-btns"><span class="wf-button wf-placeholder">Submit</span></div><div class="wf-text wf-placeholder"><div class="wf-bars" aria-hidden="true"><span class="wf-bar" style="--w:92%"></span><span class="wf-bar" style="--w:100%"></span><span class="wf-bar" style="--w:78%"></span></div></div></div></section></div></div></div></section><section class="wf-module wf-layout-split wf-tone-plain wf-align-start wf-density-comfortable wf-bleed" data-module-id="b-350c8c29-9709-4eed-b94f-99c5f3d77b4f" data-module-type="body" data-variant="image-end" data-layout="split" data-block-type="body"><span class="wf-tag">One mission per colour<span class="wf-tag-kind"> · Body · Image right</span></span><div class="wf-inner wf-split wf-side-end"><div class="wf-col wf-col-a"><h2 class="wf-heading wf-h2 wf-placeholder">One mission per colour</h2><div class="wf-text wf-placeholder"><div class="wf-bars" aria-hidden="true"><span class="wf-bar" style="--w:92%"></span><span class="wf-bar" style="--w:100%"></span><span class="wf-bar" style="--w:78%"></span></div></div></div><div class="wf-col wf-col-b"><div class="wf-image wf-placeholder"><svg class="wf-cross" viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="0" x2="100" y2="60"></line><line x1="100" y1="0" x2="0" y2="60"></line></svg><span class="wf-image-caption"><b>Image</b></span></div></div></div></section><section class="wf-module wf-layout-split wf-tone-plain wf-align-start wf-density-comfortable wf-bleed" data-module-id="b-f4155f80-4e4e-4ce6-b4bb-a7718cda5553" data-module-type="body" data-variant="image-start" data-layout="split" data-block-type="body"><span class="wf-tag">A map under fog<span class="wf-tag-kind"> · Body · Image left</span></span><div class="wf-inner wf-split wf-side-start"><div class="wf-col wf-col-a"><h2 class="wf-heading wf-h2 wf-placeholder">A map under fog</h2><div class="wf-text wf-placeholder"><div class="wf-bars" aria-hidden="true"><span class="wf-bar" style="--w:92%"></span><span class="wf-bar" style="--w:100%"></span><span class="wf-bar" style="--w:78%"></span></div></div></div><div class="wf-col wf-col-b"><div class="wf-image wf-placeholder"><svg class="wf-cross" viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="0" x2="100" y2="60"></line><line x1="100" y1="0" x2="0" y2="60"></line></svg><span class="wf-image-caption"><b>Image</b></span></div></div></div></section><section class="wf-module wf-layout-split wf-tone-plain wf-align-start wf-density-comfortable wf-bleed" data-module-id="b-6c261387-c1de-4349-957d-4dac542e2b74" data-module-type="body" data-variant="image-end" data-layout="split" data-block-type="body"><span class="wf-tag">Ideas, scores and help<span class="wf-tag-kind"> · Body · Image right</span></span><div class="wf-inner wf-split wf-side-end"><div class="wf-col wf-col-a"><h2 class="wf-heading wf-h2 wf-placeholder">Ideas, scores and help</h2><div class="wf-text wf-placeholder"><div class="wf-bars" aria-hidden="true"><span class="wf-bar" style="--w:92%"></span><span class="wf-bar" style="--w:100%"></span><span class="wf-bar" style="--w:78%"></span></div></div></div><div class="wf-col wf-col-b"><div class="wf-image wf-placeholder"><svg class="wf-cross" viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="0" x2="100" y2="60"></line><line x1="100" y1="0" x2="0" y2="60"></line></svg><span class="wf-image-caption"><b>Image</b></span></div></div></div></section><section class="wf-module wf-layout-cover wf-tone-dark wf-align-start wf-density-compact" data-module-id="b-8a3840e7-cdd4-4c5a-b11d-4343f779fad5" data-module-type="body" data-variant="image-cover" data-layout="cover" data-block-type="body"><span class="wf-tag">Chess training for the rest of us<span class="wf-tag-kind"> · Body · Full-width image behind</span></span><div class="wf-inner wf-cover"><div class="wf-cover-image"><div class="wf-image wf-placeholder"><svg class="wf-cross" viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="0" x2="100" y2="60"></line><line x1="100" y1="0" x2="0" y2="60"></line></svg><span class="wf-image-caption"><b>Image</b></span></div></div><div class="wf-cover-over"><h2 class="wf-heading wf-h2 wf-placeholder">Chess training for the rest of us</h2><div class="wf-text wf-placeholder"><div class="wf-bars" aria-hidden="true"><span class="wf-bar" style="--w:92%"></span><span class="wf-bar" style="--w:100%"></span><span class="wf-bar" style="--w:78%"></span></div></div></div></div></section><section class="wf-module wf-layout-inline wf-tone-plain wf-align-start wf-density-comfortable" data-module-id="b-1189d421-2a4d-4080-a3a5-a17b9b2641b1" data-module-type="proof" data-variant="stat-row" data-layout="inline" data-block-type="proof"><span class="wf-tag">The beta in numbers<span class="wf-tag-kind"> · Proof · Figures</span></span><div class="wf-inner wf-inline"><div class="wf-head"><h2 class="wf-heading wf-h2 wf-placeholder">The beta in numbers</h2></div><div class="wf-inline-items wf-slot-items"><div class="wf-item" data-index="0"><div class="wf-card"><div class="wf-card-body"><h2 class="wf-heading wf-h2 wf-placeholder">Figure</h2><div class="wf-text wf-placeholder"><div class="wf-bars" aria-hidden="true"><span class="wf-bar" style="--w:92%"></span><span class="wf-bar" style="--w:100%"></span></div></div><h4 class="wf-heading wf-h4 wf-placeholder">Attribution</h4></div></div></div><div class="wf-item" data-index="1"><div class="wf-card"><div class="wf-card-body"><h2 class="wf-heading wf-h2 wf-placeholder">Figure</h2><div class="wf-text wf-placeholder"><div class="wf-bars" aria-hidden="true"><span class="wf-bar" style="--w:92%"></span><span class="wf-bar" style="--w:100%"></span></div></div><h4 class="wf-heading wf-h4 wf-placeholder">Attribution</h4></div></div></div><div class="wf-item" data-index="2"><div class="wf-card"><div class="wf-card-body"><h2 class="wf-heading wf-h2 wf-placeholder">Figure</h2><div class="wf-text wf-placeholder"><div class="wf-bars" aria-hidden="true"><span class="wf-bar" style="--w:92%"></span><span class="wf-bar" style="--w:100%"></span></div></div><h4 class="wf-heading wf-h4 wf-placeholder">Attribution</h4></div></div></div></div></div></section><section class="wf-module wf-layout-stack wf-tone-dark wf-align-center wf-density-comfortable" data-module-id="b-678c643b-c9e8-4e36-95d3-51e320e19e29" data-module-type="cta" data-variant="band" data-layout="stack" data-block-type="cta"><span class="wf-tag">Start with your next game<span class="wf-tag-kind"> · Call to action · Band</span></span><div class="wf-inner wf-stack"><h2 class="wf-heading wf-h2 wf-placeholder">Start with your next game</h2><div class="wf-text wf-placeholder"><div class="wf-bars" aria-hidden="true"><span class="wf-bar" style="--w:92%"></span><span class="wf-bar" style="--w:100%"></span><span class="wf-bar" style="--w:78%"></span></div></div><div class="wf-btns"><span class="wf-button-jump"><span class="wf-button wf-placeholder">Call to action</span><span class="wf-jump">↑ jumps to #form</span></span></div></div></section><section class="wf-module wf-layout-rows wf-tone-plain wf-align-start wf-density-comfortable wf-collapsed" data-module-id="b-550a2783-407f-40dd-ae60-3351d67140d4" data-module-type="faq" data-variant="accordion" data-layout="rows" data-block-type="faq"><span class="wf-tag">Before you sign up<span class="wf-tag-kind"> · FAQ · Accordion</span></span><div class="wf-inner wf-rows"><div class="wf-head"><h2 class="wf-heading wf-h2 wf-placeholder">Before you sign up</h2></div><div class="wf-rows-items wf-slot-questions"><div class="wf-item" data-index="0"><div class="wf-card"><div class="wf-card-body"><h3 class="wf-heading wf-h3 wf-placeholder">Question</h3><div class="wf-text wf-placeholder"><div class="wf-bars" aria-hidden="true"><span class="wf-bar" style="--w:92%"></span><span class="wf-bar" style="--w:100%"></span></div></div></div></div></div><div class="wf-item wf-closed" data-index="1"><div class="wf-card"><div class="wf-card-body"><h3 class="wf-heading wf-h3 wf-placeholder">Question</h3><div class="wf-text wf-placeholder"><div class="wf-bars" aria-hidden="true"><span class="wf-bar" style="--w:92%"></span><span class="wf-bar" style="--w:100%"></span></div></div></div></div></div><div class="wf-item wf-closed" data-index="2"><div class="wf-card"><div class="wf-card-body"><h3 class="wf-heading wf-h3 wf-placeholder">Question</h3><div class="wf-text wf-placeholder"><div class="wf-bars" aria-hidden="true"><span class="wf-bar" style="--w:92%"></span><span class="wf-bar" style="--w:100%"></span></div></div></div></div></div><div class="wf-item wf-closed" data-index="3"><div class="wf-card"><div class="wf-card-body"><h3 class="wf-heading wf-h3 wf-placeholder">Question</h3><div class="wf-text wf-placeholder"><div class="wf-bars" aria-hidden="true"><span class="wf-bar" style="--w:92%"></span><span class="wf-bar" style="--w:100%"></span></div></div></div></div></div><div class="wf-item wf-closed" data-index="4"><div class="wf-card"><div class="wf-card-body"><h3 class="wf-heading wf-h3 wf-placeholder">Question</h3><div class="wf-text wf-placeholder"><div class="wf-bars" aria-hidden="true"><span class="wf-bar" style="--w:92%"></span><span class="wf-bar" style="--w:100%"></span></div></div></div></div></div></div></div></section><section class="wf-module wf-layout-stack wf-tone-dark wf-align-center wf-density-comfortable" data-module-id="b-68653adc-576e-4b49-b186-1a7e5e854ce0" data-module-type="cta" data-variant="band" data-layout="stack" data-block-type="cta"><span class="wf-tag">Lock in the beta price<span class="wf-tag-kind"> · Call to action · Band</span></span><div class="wf-inner wf-stack"><h2 class="wf-heading wf-h2 wf-placeholder">Lock in the beta price</h2><div class="wf-text wf-placeholder"><div class="wf-bars" aria-hidden="true"><span class="wf-bar" style="--w:92%"></span><span class="wf-bar" style="--w:100%"></span><span class="wf-bar" style="--w:78%"></span></div></div><div class="wf-btns"><span class="wf-button-jump"><span class="wf-button wf-placeholder">Call to action</span><span class="wf-jump">↑ jumps to #form</span></span></div></div></section><section class="wf-module wf-layout-bar wf-tone-plain wf-align-start wf-density-comfortable wf-chrome" data-module-id="footer" data-module-type="footer" data-variant="minimal" data-layout="bar"><span class="wf-tag">Footer · Minimal</span><div class="wf-inner wf-bar-wrap"><div class="wf-bar"><div class="wf-bar-start"><span class="wf-logo">Logo</span></div><div class="wf-bar-middle"><div class="wf-inline-items wf-slot-nav"><div class="wf-item" data-index="0"><div class="wf-nav-col"><span class="wf-nav-head">Early Beta</span><ul class="wf-list"></ul></div></div></div><div class="wf-text wf-placeholder"><div class="wf-bars" aria-hidden="true"><span class="wf-bar" style="--w:92%"></span><span class="wf-bar" style="--w:100%"></span><span class="wf-bar" style="--w:78%"></span></div></div></div><div class="wf-bar-end"></div><span class="wf-menu" aria-hidden="true"><span></span><span></span><span></span></span></div></div></section></div></div></div><div class="wf-export-width"><h2 class="wf-export-width-title">480 px</h2><div class="wf-export-frame" style="width:480px"><div class="wf-root" data-bp="sm" style="--wf-width:480px"><section class="wf-module wf-layout-bar wf-tone-plain wf-align-start wf-density-comfortable wf-chrome" data-module-id="header" data-module-type="header" data-variant="logo-only" data-layout="bar"><span class="wf-tag">Header · Logo only</span><div class="wf-inner wf-bar-wrap"><div class="wf-bar wf-bar-bare"><div class="wf-bar-start"><span class="wf-logo">Logo</span></div><div class="wf-bar-middle"></div><div class="wf-bar-end"></div></div></div></section><section class="wf-module wf-layout-cover wf-tone-dark wf-align-start wf-density-comfortable" data-module-id="b-5f6cf956-6c13-47e4-99f5-2839161e47ce" data-module-type="hero" data-variant="with-form" data-layout="cover" data-block-type="hero"><span class="wf-tag">Openings without the memorising<span class="wf-tag-kind"> · Hero · With form</span></span><div class="wf-inner wf-cover wf-cover-with-panel"><div class="wf-cover-image"><div class="wf-image wf-placeholder"><svg class="wf-cross" viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="0" x2="100" y2="60"></line><line x1="100" y1="0" x2="0" y2="60"></line></svg><span class="wf-image-caption"><b>Image</b></span></div></div><div class="wf-cover-row"><div class="wf-cover-over"><h1 class="wf-heading wf-h1 wf-placeholder">Openings without the memorising</h1><div class="wf-text wf-lead wf-placeholder"><div class="wf-bars" aria-hidden="true"><span class="wf-bar" style="--w:92%"></span><span class="wf-bar" style="--w:100%"></span><span class="wf-bar" style="--w:78%"></span></div></div></div><div class="wf-cover-panel" id="form"><section class="wf-module wf-layout-stack wf-tone-plain wf-align-start wf-density-comfortable wf-in-panel" data-module-id="b-842dbb13-7095-4c2d-8acb-1b9c984b2b80" data-module-type="form" data-variant="stacked" data-layout="stack" data-block-type="form"><span class="wf-tag">Early beta sign-up<span class="wf-tag-kind"> · Form · Stacked</span></span><div class="wf-inner wf-stack"><h2 class="wf-heading wf-h2 wf-placeholder">Early beta sign-up</h2><div class="wf-text wf-placeholder"><div class="wf-bars" aria-hidden="true"><span class="wf-bar" style="--w:92%"></span><span class="wf-bar" style="--w:100%"></span><span class="wf-bar" style="--w:78%"></span></div></div><div class="wf-rows-items wf-slot-fields"><div class="wf-item" data-index="0"><div class="wf-input"><span class="wf-input-label">Field</span><span class="wf-input-box"></span></div></div><div class="wf-item" data-index="1"><div class="wf-input"><span class="wf-input-label">Field</span><span class="wf-input-box"></span></div></div><div class="wf-item" data-index="2"><div class="wf-input"><span class="wf-input-label">Field</span><span class="wf-input-box"></span></div></div><div class="wf-item" data-index="3"><div class="wf-input"><span class="wf-input-label">Field</span><span class="wf-input-box"></span></div></div></div><div class="wf-btns"><span class="wf-button wf-placeholder">Submit</span></div><div class="wf-text wf-placeholder"><div class="wf-bars" aria-hidden="true"><span class="wf-bar" style="--w:92%"></span><span class="wf-bar" style="--w:100%"></span><span class="wf-bar" style="--w:78%"></span></div></div></div></section></div></div></div></section><section class="wf-module wf-layout-split wf-tone-plain wf-align-start wf-density-comfortable wf-bleed" data-module-id="b-350c8c29-9709-4eed-b94f-99c5f3d77b4f" data-module-type="body" data-variant="image-end" data-layout="split" data-block-type="body"><span class="wf-tag">One mission per colour<span class="wf-tag-kind"> · Body · Image right</span></span><div class="wf-inner wf-split wf-side-end"><div class="wf-col wf-col-a"><h2 class="wf-heading wf-h2 wf-placeholder">One mission per colour</h2><div class="wf-text wf-placeholder"><div class="wf-bars" aria-hidden="true"><span class="wf-bar" style="--w:92%"></span><span class="wf-bar" style="--w:100%"></span><span class="wf-bar" style="--w:78%"></span></div></div></div><div class="wf-col wf-col-b"><div class="wf-image wf-placeholder"><svg class="wf-cross" viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="0" x2="100" y2="60"></line><line x1="100" y1="0" x2="0" y2="60"></line></svg><span class="wf-image-caption"><b>Image</b></span></div></div></div></section><section class="wf-module wf-layout-split wf-tone-plain wf-align-start wf-density-comfortable wf-bleed" data-module-id="b-f4155f80-4e4e-4ce6-b4bb-a7718cda5553" data-module-type="body" data-variant="image-start" data-layout="split" data-block-type="body"><span class="wf-tag">A map under fog<span class="wf-tag-kind"> · Body · Image left</span></span><div class="wf-inner wf-split wf-side-start"><div class="wf-col wf-col-a"><h2 class="wf-heading wf-h2 wf-placeholder">A map under fog</h2><div class="wf-text wf-placeholder"><div class="wf-bars" aria-hidden="true"><span class="wf-bar" style="--w:92%"></span><span class="wf-bar" style="--w:100%"></span><span class="wf-bar" style="--w:78%"></span></div></div></div><div class="wf-col wf-col-b"><div class="wf-image wf-placeholder"><svg class="wf-cross" viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="0" x2="100" y2="60"></line><line x1="100" y1="0" x2="0" y2="60"></line></svg><span class="wf-image-caption"><b>Image</b></span></div></div></div></section><section class="wf-module wf-layout-split wf-tone-plain wf-align-start wf-density-comfortable wf-bleed" data-module-id="b-6c261387-c1de-4349-957d-4dac542e2b74" data-module-type="body" data-variant="image-end" data-layout="split" data-block-type="body"><span class="wf-tag">Ideas, scores and help<span class="wf-tag-kind"> · Body · Image right</span></span><div class="wf-inner wf-split wf-side-end"><div class="wf-col wf-col-a"><h2 class="wf-heading wf-h2 wf-placeholder">Ideas, scores and help</h2><div class="wf-text wf-placeholder"><div class="wf-bars" aria-hidden="true"><span class="wf-bar" style="--w:92%"></span><span class="wf-bar" style="--w:100%"></span><span class="wf-bar" style="--w:78%"></span></div></div></div><div class="wf-col wf-col-b"><div class="wf-image wf-placeholder"><svg class="wf-cross" viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="0" x2="100" y2="60"></line><line x1="100" y1="0" x2="0" y2="60"></line></svg><span class="wf-image-caption"><b>Image</b></span></div></div></div></section><section class="wf-module wf-layout-cover wf-tone-dark wf-align-start wf-density-compact" data-module-id="b-8a3840e7-cdd4-4c5a-b11d-4343f779fad5" data-module-type="body" data-variant="image-cover" data-layout="cover" data-block-type="body"><span class="wf-tag">Chess training for the rest of us<span class="wf-tag-kind"> · Body · Full-width image behind</span></span><div class="wf-inner wf-cover"><div class="wf-cover-image"><div class="wf-image wf-placeholder"><svg class="wf-cross" viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="0" x2="100" y2="60"></line><line x1="100" y1="0" x2="0" y2="60"></line></svg><span class="wf-image-caption"><b>Image</b></span></div></div><div class="wf-cover-over"><h2 class="wf-heading wf-h2 wf-placeholder">Chess training for the rest of us</h2><div class="wf-text wf-placeholder"><div class="wf-bars" aria-hidden="true"><span class="wf-bar" style="--w:92%"></span><span class="wf-bar" style="--w:100%"></span><span class="wf-bar" style="--w:78%"></span></div></div></div></div></section><section class="wf-module wf-layout-inline wf-tone-plain wf-align-start wf-density-comfortable" data-module-id="b-1189d421-2a4d-4080-a3a5-a17b9b2641b1" data-module-type="proof" data-variant="stat-row" data-layout="inline" data-block-type="proof"><span class="wf-tag">The beta in numbers<span class="wf-tag-kind"> · Proof · Figures</span></span><div class="wf-inner wf-inline"><div class="wf-head"><h2 class="wf-heading wf-h2 wf-placeholder">The beta in numbers</h2></div><div class="wf-inline-items wf-slot-items"><div class="wf-item" data-index="0"><div class="wf-card"><div class="wf-card-body"><h2 class="wf-heading wf-h2 wf-placeholder">Figure</h2><div class="wf-text wf-placeholder"><div class="wf-bars" aria-hidden="true"><span class="wf-bar" style="--w:92%"></span><span class="wf-bar" style="--w:100%"></span></div></div><h4 class="wf-heading wf-h4 wf-placeholder">Attribution</h4></div></div></div><div class="wf-item" data-index="1"><div class="wf-card"><div class="wf-card-body"><h2 class="wf-heading wf-h2 wf-placeholder">Figure</h2><div class="wf-text wf-placeholder"><div class="wf-bars" aria-hidden="true"><span class="wf-bar" style="--w:92%"></span><span class="wf-bar" style="--w:100%"></span></div></div><h4 class="wf-heading wf-h4 wf-placeholder">Attribution</h4></div></div></div><div class="wf-item" data-index="2"><div class="wf-card"><div class="wf-card-body"><h2 class="wf-heading wf-h2 wf-placeholder">Figure</h2><div class="wf-text wf-placeholder"><div class="wf-bars" aria-hidden="true"><span class="wf-bar" style="--w:92%"></span><span class="wf-bar" style="--w:100%"></span></div></div><h4 class="wf-heading wf-h4 wf-placeholder">Attribution</h4></div></div></div></div></div></section><section class="wf-module wf-layout-stack wf-tone-dark wf-align-center wf-density-comfortable" data-module-id="b-678c643b-c9e8-4e36-95d3-51e320e19e29" data-module-type="cta" data-variant="band" data-layout="stack" data-block-type="cta"><span class="wf-tag">Start with your next game<span class="wf-tag-kind"> · Call to action · Band</span></span><div class="wf-inner wf-stack"><h2 class="wf-heading wf-h2 wf-placeholder">Start with your next game</h2><div class="wf-text wf-placeholder"><div class="wf-bars" aria-hidden="true"><span class="wf-bar" style="--w:92%"></span><span class="wf-bar" style="--w:100%"></span><span class="wf-bar" style="--w:78%"></span></div></div><div class="wf-btns"><span class="wf-button-jump"><span class="wf-button wf-placeholder">Call to action</span><span class="wf-jump">↑ jumps to #form</span></span></div></div></section><section class="wf-module wf-layout-rows wf-tone-plain wf-align-start wf-density-comfortable wf-collapsed" data-module-id="b-550a2783-407f-40dd-ae60-3351d67140d4" data-module-type="faq" data-variant="accordion" data-layout="rows" data-block-type="faq"><span class="wf-tag">Before you sign up<span class="wf-tag-kind"> · FAQ · Accordion</span></span><div class="wf-inner wf-rows"><div class="wf-head"><h2 class="wf-heading wf-h2 wf-placeholder">Before you sign up</h2></div><div class="wf-rows-items wf-slot-questions"><div class="wf-item" data-index="0"><div class="wf-card"><div class="wf-card-body"><h3 class="wf-heading wf-h3 wf-placeholder">Question</h3><div class="wf-text wf-placeholder"><div class="wf-bars" aria-hidden="true"><span class="wf-bar" style="--w:92%"></span><span class="wf-bar" style="--w:100%"></span></div></div></div></div></div><div class="wf-item wf-closed" data-index="1"><div class="wf-card"><div class="wf-card-body"><h3 class="wf-heading wf-h3 wf-placeholder">Question</h3><div class="wf-text wf-placeholder"><div class="wf-bars" aria-hidden="true"><span class="wf-bar" style="--w:92%"></span><span class="wf-bar" style="--w:100%"></span></div></div></div></div></div><div class="wf-item wf-closed" data-index="2"><div class="wf-card"><div class="wf-card-body"><h3 class="wf-heading wf-h3 wf-placeholder">Question</h3><div class="wf-text wf-placeholder"><div class="wf-bars" aria-hidden="true"><span class="wf-bar" style="--w:92%"></span><span class="wf-bar" style="--w:100%"></span></div></div></div></div></div><div class="wf-item wf-closed" data-index="3"><div class="wf-card"><div class="wf-card-body"><h3 class="wf-heading wf-h3 wf-placeholder">Question</h3><div class="wf-text wf-placeholder"><div class="wf-bars" aria-hidden="true"><span class="wf-bar" style="--w:92%"></span><span class="wf-bar" style="--w:100%"></span></div></div></div></div></div><div class="wf-item wf-closed" data-index="4"><div class="wf-card"><div class="wf-card-body"><h3 class="wf-heading wf-h3 wf-placeholder">Question</h3><div class="wf-text wf-placeholder"><div class="wf-bars" aria-hidden="true"><span class="wf-bar" style="--w:92%"></span><span class="wf-bar" style="--w:100%"></span></div></div></div></div></div></div></div></section><section class="wf-module wf-layout-stack wf-tone-dark wf-align-center wf-density-comfortable" data-module-id="b-68653adc-576e-4b49-b186-1a7e5e854ce0" data-module-type="cta" data-variant="band" data-layout="stack" data-block-type="cta"><span class="wf-tag">Lock in the beta price<span class="wf-tag-kind"> · Call to action · Band</span></span><div class="wf-inner wf-stack"><h2 class="wf-heading wf-h2 wf-placeholder">Lock in the beta price</h2><div class="wf-text wf-placeholder"><div class="wf-bars" aria-hidden="true"><span class="wf-bar" style="--w:92%"></span><span class="wf-bar" style="--w:100%"></span><span class="wf-bar" style="--w:78%"></span></div></div><div class="wf-btns"><span class="wf-button-jump"><span class="wf-button wf-placeholder">Call to action</span><span class="wf-jump">↑ jumps to #form</span></span></div></div></section><section class="wf-module wf-layout-bar wf-tone-plain wf-align-start wf-density-comfortable wf-chrome" data-module-id="footer" data-module-type="footer" data-variant="minimal" data-layout="bar"><span class="wf-tag">Footer · Minimal</span><div class="wf-inner wf-bar-wrap"><div class="wf-bar"><div class="wf-bar-start"><span class="wf-logo">Logo</span></div><div class="wf-bar-middle"><div class="wf-inline-items wf-slot-nav"><div class="wf-item" data-index="0"><div class="wf-nav-col"><span class="wf-nav-head">Early Beta</span><ul class="wf-list"></ul></div></div></div><div class="wf-text wf-placeholder"><div class="wf-bars" aria-hidden="true"><span class="wf-bar" style="--w:92%"></span><span class="wf-bar" style="--w:100%"></span><span class="wf-bar" style="--w:78%"></span></div></div></div><div class="wf-bar-end"></div><span class="wf-menu" aria-hidden="true"><span></span><span></span><span></span></span></div></div></section></div></div></div></article></body></html>

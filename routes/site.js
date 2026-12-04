@@ -64,7 +64,7 @@ const HOME_FAQ = [
   ['How does Rank and File work?',
     `You sign in, enter your username on chess.com, Lichess or both, and play your normal games. Rank and File reads your finished games from those sites' public records, counts the ones that reached your mission opening, and scores how closely you followed that opening's ideas. Each completed mission uncovers a new opening on your map.`],
   ['What is an opening mission?',
-    `An opening mission is a goal to reach one named opening position, with one colour, in a set number of your own games. Missions need between ${TARGET_MIN} and ${TARGET_MAX} games: first moves such as 1.e4 need ${TARGET_MAX}, and deep lines that depend on your opponent need fewer. A game counts whether you win, lose or draw.`],
+    `An opening mission is a goal to reach one named opening position, with one color, in a set number of your own games. Missions need between ${TARGET_MIN} and ${TARGET_MAX} games: first moves such as 1.e4 need ${TARGET_MAX}, and deep lines that depend on your opponent need fewer. A game counts whether you win, lose or draw.`],
   ['Is Rank and File free?',
     `Yes. A free account includes ${FREE_OPENINGS} openings: the two you start with and two more that you uncover. A membership costs ${PRICE.month} a month or ${PRICE.year} a year and uncovers the rest of the ${OPENINGS} openings on the map.`],
   ['Does Rank and File work with chess.com and Lichess?',
@@ -76,7 +76,7 @@ const HOME_FAQ = [
   ['Is Rank and File allowed under chess.com and Lichess fair play rules?',
     `Rank and File is a study aid for after your games. It reads only finished games and gives no help in a game in progress. Looking at opening advice from any source while a game is being played would break the fair play rules of both sites, so use it between games.`],
   ['Who is Rank and File for?',
-    `Rank and File is for beginners and club players who want a sound opening repertoire without memorising long lines of theory. It teaches a few ideas per opening and has you practise them in real games, one opening at a time. You must be 16 or older to have an account.`],
+    `Rank and File is for beginners and club players who want a sound opening repertoire without memorizing long lines of theory. It teaches a few ideas per opening and has you practice them in real games, one opening at a time. You must be 16 or older to have an account.`],
   ['How is Rank and File different from an opening trainer or a course?',
     `Most opening trainers drill moves against a computer. Rank and File has no drills: your own rated games are the practice, and the app measures whether you reached the opening and followed its ideas. You do not choose the next opening either; it is the one played most often on chess.com.`],
   ['Is Rank and File affiliated with chess.com or Lichess?',
@@ -133,7 +133,7 @@ function home(config) {
       <div>
         <div class="caps kicker">Opening training from your own games</div>
         <h1>Learn chess openings in the games you already play</h1>
-        <p class="stand">Rank and File gives you one opening to aim for with each colour, watches your chess.com and Lichess games, and counts the ones that get there. Finish the mission and the next opening comes out of the fog.</p>
+        <p class="stand">Rank and File gives you one opening to aim for with each color, watches your chess.com and Lichess games, and counts the ones that get there. Finish the mission and the next opening comes out of the fog.</p>
         <p class="actions">${cta()} <a class="btn" href="/features">See how it works</a></p>
         <p class="fine">Free for your first ${FREE_OPENINGS} openings. No password and no card needed.</p>
       </div>
@@ -155,7 +155,7 @@ function home(config) {
     <section class="section">
       <div class="caps kicker">The map</div>
       <h2>A repertoire that grows one opening at a time</h2>
-      <p class="stand">${OPENINGS} openings sit on one map, most of them under fog. You start with the first move for each colour and work outward.</p>
+      <p class="stand">${OPENINGS} openings sit on one map, most of them under fog. You start with the first move for each color and work outward.</p>
       <div class="cards strip">
         ${tile('kp', 'done', target(node('kp')))}
         ${tile('open', 'active', 5)}
@@ -183,7 +183,7 @@ function home(config) {
   return sitePage({
     config, path: '/',
     title: `${SITE_NAME}: learn chess openings from your own chess.com and Lichess games`,
-    description: `${SITE_NAME} sets you one chess opening mission per colour and tracks it against your own chess.com and Lichess games. Free for your first ${FREE_OPENINGS} openings.`,
+    description: `${SITE_NAME} sets you one chess opening mission per color and tracks it against your own chess.com and Lichess games. Free for your first ${FREE_OPENINGS} openings.`,
     body, share: SHARE,
     data: [
       organization(config),
@@ -195,6 +195,146 @@ function home(config) {
       software(config),
       questions.data,
     ],
+  })
+}
+
+// The early beta landing page, where the campaign's ads arrive. The words are the "Early Beta" landing
+// page in Brand-o-Matic, laid out as its wireframe draws it (comps/lp-wireframe.html), with the
+// figures taken from the code like every other page here. It has one action, its form, which sends
+// the same sign-in link the app does (public/lp.js).
+const BETA_PATH = '/lp/early-beta'
+
+const BETA_FAQ = [
+  ['Does Rank and File need my chess.com or Lichess password?',
+    `No. It reads only the finished games both sites publish for your username. You never hand over a password to either site.`],
+  ['Is it allowed under fair play rules?',
+    `Yes. Rank and File is a study aid for after your games. It reads only finished games and gives no help while a game is in progress.`],
+  ['Can I use both chess.com and Lichess at once?',
+    `Yes. Enter both usernames and your games from the two sites combine: they count toward the same missions and the same advice scores.`],
+  ['What do I get free?',
+    `Your first ${FREE_OPENINGS} openings: the two you start with and two more you uncover. The early beta membership, at $${EARLY_PRICE.month} a month, uncovers the rest of the ${OPENINGS}.`],
+  ['Who is it for?',
+    `Beginners and club players who want a sound opening repertoire without memorizing long lines of theory. You must be 16 or older to have an account.`],
+]
+
+function earlyBeta(config) {
+  const italian = node('italian')
+  const early = `$${EARLY_PRICE.month}`
+  const questions = faq('Before you sign up', BETA_FAQ)
+  const toForm = '<p class="actions"><a class="btn pri" href="#form">Get early access</a></p>'
+  // One scored game, as the game log shows it: a line for each idea, followed or not.
+  const followed = [true, false, true]
+  const scored = italian.ideas.slice(0, followed.length)
+  const body = `
+    <section class="lead beta">
+      <div>
+        <div class="caps kicker">Early beta</div>
+        <h1>Learn chess openings without memorizing lines</h1>
+        <p class="stand">Rank and File teaches openings through the games you already play on chess.com and Lichess, one mission per color at a time. Join the early beta for ${early} a month instead of ${PRICE.month}, with your first ${FREE_OPENINGS} openings free.</p>
+        <figure class="inset">
+          ${boardHtml(italian.moves, { label: `${italian.name}, after ${italian.moves}` })}
+          <figcaption><b>Opening</b>${esc(italian.name)}, after 3.Bc4.</figcaption>
+        </figure>
+      </div>
+      <section class="box signup" id="form" aria-labelledby="form-title">
+        <h2 id="form-title">Get early access for ${early} a month</h2>
+        <p class="stand">Your first ${FREE_OPENINGS} openings are free.</p>
+        <form class="form" id="beta-form">
+          <label>Email address
+            <input id="beta-email" name="email" type="email" autocomplete="email" required>
+          </label>
+          <label>chess.com or Lichess username
+            <input id="beta-username" name="username" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" required minlength="2" maxlength="30" pattern="[A-Za-z0-9_\\-]+">
+          </label>
+          <div class="where" role="radiogroup" aria-label="Where that username is">
+            <label class="check"><input type="radio" name="site" value="chesscom" checked> chess.com</label>
+            <label class="check"><input type="radio" name="site" value="lichess"> Lichess</label>
+          </div>
+          <p class="err" id="beta-error" role="alert" hidden></p>
+          <div><button class="pri wide">Get early access</button></div>
+        </form>
+        <p class="stand after" id="beta-after" role="status" tabindex="-1" hidden>Check your inbox — your access instructions are on their way.</p>
+      </section>
+    </section>
+
+    <section class="section split">
+      <div>
+        <h2>Your normal games are the training</h2>
+        <p>Sign in, enter your chess.com or Lichess username, and play as you always do. Rank and File reads your finished games — it never asks for a password.</p>
+        <p>You have one opening mission for White and one for Black. Every game that reaches your mission opening counts, win or lose, and is scored on how well you followed that opening's ideas.</p>
+      </div>
+      <figure>
+        ${boardHtml(italian.moves, { label: `${italian.name}, after ${italian.moves}` })}
+        <figcaption><b>Mission</b>${esc(italian.name)}, after 3.Bc4. Reach this position as White in ${target(italian)} of your own games. ${pipsHtml(3, target(italian))}</figcaption>
+      </figure>
+    </section>
+
+    <section class="section split flip">
+      <div>
+        <h2>A map that uncovers one opening at a time</h2>
+        <p>${OPENINGS} openings sit on one map, most of them hidden under fog. You start with the first move for each color and work outward, one opening at a time.</p>
+        <p>Complete a mission and the next opening comes out of the fog — always the one played most often on chess.com, so you always study the openings you are most likely to face in your own games.</p>
+      </div>
+      <figure>
+        <div class="cards strip">
+          ${tile('kp', 'done', target(node('kp')))}
+          ${tile('open', 'active', 5)}
+          ${tile('knight', 'active', 2)}
+          ${tile('italian', 'hidden', 0)}
+        </div>
+        <figcaption>A completed mission, the two missions in progress, and an opening still under fog.</figcaption>
+      </figure>
+    </section>
+
+    <section class="section split">
+      <div>
+        <h2>A few plain ideas, scored</h2>
+        <p>Each opening comes with a handful of plain ideas: which piece to develop, which pawn to defend, what not to do. That is all you are asked to remember — no long lines of theory.</p>
+        <p>Every game that reaches an opening gets an advice accuracy percentage, with a line for each idea saying whether you followed it. If your accuracy in an opening drops below your target, you get a short advice mission to bring it back up.</p>
+      </div>
+      <figure class="box score">
+        <h3 class="eyebrow">Advice accuracy · ${esc(italian.name)}</h3>
+        <p class="pull">${Math.round(100 * followed.filter(Boolean).length / followed.length)}<small>%</small></p>
+        <ul class="marks">${scored.map((t, i) => `<li class="${followed[i] ? 'pass' : 'fail'}"><span class="mark" role="img" aria-label="${followed[i] ? 'Followed' : 'Not followed'}">${followed[i] ? '✓' : '✗'}</span><span>${esc(t)}</span></li>`).join('')}</ul>
+        <figcaption>One game's score: a line for each idea, and whether you followed it.</figcaption>
+      </figure>
+    </section>
+
+    <section class="band tall">
+      <h2>Playing chess is fun. <em>Memorizing lines is not.</em></h2>
+      <p class="stand">Rank and File has no drills and no pages of theory to learn. Your own rated games are the practice — the app watches your finished games, counts the ones that reach your mission, and scores how you played the opening.</p>
+    </section>
+
+    <section class="section figures-section">
+      <h2>The beta in numbers</h2>
+      <dl class="figures">
+        <div><dt>openings on the map</dt><dd>${OPENINGS}</dd></div>
+        <div><dt>mission per color</dt><dd>1</dd></div>
+        <div><dt>games to complete a mission</dt><dd>${TARGET_MIN}–${TARGET_MAX}</dd></div>
+        <div><dt>openings free to start</dt><dd>${FREE_OPENINGS}</dd></div>
+        <div><dt>in the early beta, down from ${PRICE.month}</dt><dd>${early}<small>/month</small></dd></div>
+      </dl>
+    </section>
+
+    <section class="band">
+      <h2>Your next game can count</h2>
+      <p class="stand">Join the early beta at ${early} a month and your next chess.com or Lichess game can reach a mission.</p>
+      ${toForm}
+    </section>
+
+    ${questions.html}
+
+    <section class="band last">
+      <h2>Lock in ${early} a month</h2>
+      <p class="stand">Get early access at ${early} a month instead of ${PRICE.month}, with your first ${FREE_OPENINGS} openings free.</p>
+      ${toForm}
+    </section>
+    <script src="/lp.js" defer></script>`
+  return sitePage({
+    config, path: BETA_PATH, landing: true,
+    title: `${SITE_NAME} Early Beta — Chess Openings for ${early}/mo`,
+    description: `Join the ${SITE_NAME} early beta for ${early}/month, down from ${PRICE.month}. Learn chess openings through your own chess.com and Lichess games, one mission at a time.`,
+    body, data: [questions.data], about: schemaIds(config).app,
   })
 }
 
@@ -215,7 +355,7 @@ function features(config) {
       </div>
     </section>
     ${feature('Missions', 'One opening for White, one for Black',
-      `<p>An opening mission asks you to reach one named position, with one colour, in a set number of your own games. You hold two at a time, one per colour, so there is always something to aim for whichever side you are given.</p>
+      `<p>An opening mission asks you to reach one named position, with one color, in a set number of your own games. You hold two at a time, one per color, so there is always something to aim for whichever side you are given.</p>
        <p>First moves need ${TARGET_MAX} games. Deeper lines need as few as ${TARGET_MIN}, because whether you reach them depends more on your opponent. A game counts whether you win, lose or draw.</p>`)}
     ${feature('The map', `${OPENINGS} openings, uncovered as you go`,
       `<p>Every opening is a captioned diagram on one map, joined to the opening it grows from. The ones you have not reached yet stay under fog. Completing a mission uncovers the next.</p>
@@ -224,10 +364,10 @@ function features(config) {
       `<p>Nobody picks their next opening by hand. Of the hidden openings next to what you have uncovered, Rank and File takes the one reached most often in recent games on chess.com.</p>
        <p>More players there answer 1.e4 e5 2.Nf3 with 2...Nc6 than with anything else, so that is what you study before the sidelines.</p>`)}
     ${feature('Ideas', 'A few ideas for each opening',
-      `<p>Each opening has a study page with its position, the moves that reach it, and a short list of ideas written for players who do not want to memorise theory. These are the ideas for the ${esc(open.name)}, played as Black:</p>`,
+      `<p>Each opening has a study page with its position, the moves that reach it, and a short list of ideas written for players who do not want to memorize theory. These are the ideas for the ${esc(open.name)}, played as Black:</p>`,
       `<ol class="ideas">${open.ideas.map((t, i) => `<li><b>${i + 1}</b><div>${esc(t)}</div></li>`).join('')}</ol>`)}
     ${feature('Advice accuracy', 'A score for every game',
-      `<p>Once you have uncovered an opening, every game that reaches it with your colour is scored on how well you followed its ideas, as a percentage. Select the score in the game log to see, idea by idea, what you followed and what you did not.</p>
+      `<p>Once you have uncovered an opening, every game that reaches it with your color is scored on how well you followed its ideas, as a percentage. Select the score in the game log to see, idea by idea, what you followed and what you did not.</p>
        <p>Ideas that did not come up, or that the game ended too soon to judge, are left out of the score.</p>`)}
     ${feature('Advice missions', 'Extra practice where you need it',
       `<p>If your last ${ADVICE_WINDOW} scored games in an opening average below your target (${THRESHOLD}% to start with), you get an advice mission for it: bring the average of your last ${ADVICE_WINDOW} games back up to the target. It runs beside your two opening missions.</p>
@@ -317,6 +457,11 @@ export default async function siteRoutes(app) {
     const offer = priceFor(await earlyPlaces(pool))
     return html(reply, pricingPages[offer.month] ??= pricing(config, billing.enabled, offer))
   })
+
+  // The landing page offers the early price, so it is shown only while a new subscriber would get it.
+  const betaPage = earlyBeta(config)
+  app.get(BETA_PATH, async (req, reply) => (
+    priceFor(await earlyPlaces(pool)).early ? html(reply, betaPage) : reply.redirect('/pricing', 302)))
 
   // The app is one static page. Its icons and share tags are written in here, because they need the site's address.
   const appPage = readFileSync(new URL('../public/app.html', import.meta.url), 'utf8')

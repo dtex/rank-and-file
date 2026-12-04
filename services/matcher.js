@@ -84,7 +84,7 @@ export function ineligibleReason(game, settings) {
 }
 
 /**
- * Judge one game against the mission for the colour the user played.
+ * Judge one game against the mission for the color the user played.
  * `node` is that mission's opening, or null when the slot is empty.
  */
 export function judge(game, { node, side, settings }) {

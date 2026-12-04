@@ -1,5 +1,5 @@
 // Shapes data for the browser. Nothing about a hidden opening leaves the server
-// except that it exists, which colour owns it, and what it hangs off. Admins are
+// except that it exists, which color owns it, and what it hangs off. Admins are
 // the exception: with `admin` set, the views show hidden openings in full.
 import { createHash } from 'node:crypto'
 import { FREE_OPENINGS, candidates, isUncovered, uncoveredCount } from './missions.js'
@@ -40,12 +40,12 @@ function nodeView(node, progress) {
   }
 }
 
-/** Games where the user had this opening's colour and the game was eligible, oldest first. */
+/** Games where the user had this opening's color and the game was eligible, oldest first. */
 function sideGames(node, games, settings) {
   return games.filter((g) => userSide(g, settings) === node.side && !ineligibleReason(g, settings))
 }
 
-/** How often recent games of the right colour got to this opening. */
+/** How often recent games of the right color got to this opening. */
 export function reachRate(node, games, settings, lastN = 50) {
   const pool = sideGames(node, games, settings).slice(-lastN)
   return { reached: pool.filter((g) => reached(node, g)).length, of: pool.length }

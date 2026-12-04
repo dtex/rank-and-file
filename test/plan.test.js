@@ -38,7 +38,7 @@ function uncover(p, count, limit = Infinity) {
   }
   return p
 }
-/** Finish a colour's mission without playing it, leaving the slot empty. */
+/** Finish a color's mission without playing it, leaving the slot empty. */
 function finish(p, side) {
   p.missions[p.slots[side]].status = 'done'
   p.slots[side] = null
@@ -121,7 +121,7 @@ test('when a membership ends, only the first four openings stay open; the rest r
   assert.equal(after.verdict.type, 'counted')
 })
 
-test('a colour whose mission was locked falls back to a parked free one', () => {
+test('a color whose mission was locked falls back to a parked free one', () => {
   const p = fresh()
   // kp parked, qp active: both among the first four.
   p.missions.kp.status = 'parked'

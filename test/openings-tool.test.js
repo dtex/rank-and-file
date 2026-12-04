@@ -45,12 +45,12 @@ test('the file is written exactly as it is kept by hand', () => {
 test('a new opening goes after the last one beneath its parent, with history and the rest in a fixed order', () => {
   const raw = readTree()
   const next = addOpening(raw, {
-    parent: 'kp', name: ' Test Defence ', aliases: ['Baker’s Defence', ' ', 'test defence', 'Baker’s Defence'], side: 'b', moves: 'e4  a6', eco: '', target: '',
+    parent: 'kp', name: ' Test Defense ', aliases: ['Baker’s Defense', ' ', 'test defense', 'Baker’s Defense'], side: 'b', moves: 'e4  a6', eco: '', target: '',
     history: 'Named after a test.\n\nSecond paragraph.  ', ideas: ['Develop.', ' '], checks: [{ play: 'N*', within: 3 }, null], extra: { source: 'me', weight: 2 },
   }, 'kp-test')
   const added = next.find((x) => x.id === 'kp-test')
   assert.deepEqual(added, {
-    id: 'kp-test', parent: 'kp', name: 'Test Defence', side: 'b', moves: 'e4 a6', aliases: ['Baker’s Defence'],
+    id: 'kp-test', parent: 'kp', name: 'Test Defense', side: 'b', moves: 'e4 a6', aliases: ['Baker’s Defense'],
     history: 'Named after a test.\n\nSecond paragraph.', ideas: ['Develop.'], checks: [{ play: 'N*', within: 3 }], source: 'me', weight: 2,
   })
   // Everything beneath 1.e4 comes before it; the first opening outside comes after.
@@ -58,7 +58,7 @@ test('a new opening goes after the last one beneath its parent, with history and
   for (const x of raw) if (beneath.has(x.parent)) beneath.add(x.id)
   const at = next.indexOf(added)
   assert.ok(next.slice(0, at).filter((x) => beneath.has(x.id)).length === beneath.size)
-  assert.match(formatTree(next), /\{ "id": "kp-test", "parent": "kp", "name": "Test Defence", "side": "b", "moves": "e4 a6",\n {4}"aliases": \["Baker’s Defence"\],\n {4}"history": "Named after a test\.\\n\\nSecond paragraph\.",\n {4}"ideas": \["Develop\."\],\n {4}"checks": \[\{ "play": "N\*", "within": 3 \}\],\n {4}"source": "me",\n {4}"weight": 2 \}/)
+  assert.match(formatTree(next), /\{ "id": "kp-test", "parent": "kp", "name": "Test Defense", "side": "b", "moves": "e4 a6",\n {4}"aliases": \["Baker’s Defense"\],\n {4}"history": "Named after a test\.\\n\\nSecond paragraph\.",\n {4}"ideas": \["Develop\."\],\n {4}"checks": \[\{ "play": "N\*", "within": 3 \}\],\n {4}"source": "me",\n {4}"weight": 2 \}/)
   assert.equal(raw.length + 1, next.length, 'the tree passed in is left alone')
 })
 
@@ -124,11 +124,11 @@ test('the editor saves through its API and the app can load the result', async (
   assert.equal(lines(file).length, lines(TREE_FILE).length)
   assert.deepEqual(changed, ['    "history": "Why it is called the King’s Pawn.",'])
 
-  const added = await call(app, 'POST', '/api/openings', { id: 'mine', parent: 'kp', name: 'St. George Defence', aliases: ['Baker’s Defence'], side: 'b', moves: 'e4 a6' })
+  const added = await call(app, 'POST', '/api/openings', { id: 'mine', parent: 'kp', name: 'St. George Defense', aliases: ['Baker’s Defense'], side: 'b', moves: 'e4 a6' })
   assert.equal(added.status, 200)
   const id = added.body.id
   assert.match(id, /^[a-z][a-z2-9]{7}$/, 'the editor chooses the id')
-  assert.deepEqual([added.body.openings.find((o) => o.id === id).depth, loadTree(file).byId.get(id).aliases], [2, ['Baker’s Defence']])
+  assert.deepEqual([added.body.openings.find((o) => o.id === id).depth, loadTree(file).byId.get(id).aliases], [2, ['Baker’s Defense']])
 
   const refused = await call(app, 'POST', '/api/openings', { parent: 'kp', name: 'Again', side: 'b', moves: 'e4 a6' })
   assert.equal(refused.status, 400)
@@ -147,7 +147,7 @@ test('the chess.com figures are written beside the map for the app, on every sav
   const app = buildServer({ file, sample })
   assert.equal(loadTree(file).byId.get('kp').popularity, 0, 'no figures until the editor writes them')
 
-  const added = await call(app, 'POST', '/api/openings', { parent: 'kp', name: 'St. George Defence', side: 'b', moves: 'e4 a6' })
+  const added = await call(app, 'POST', '/api/openings', { parent: 'kp', name: 'St. George Defense', side: 'b', moves: 'e4 a6' })
   const written = JSON.parse(fs.readFileSync(figures, 'utf8'))
   assert.deepEqual([written.site, written.games, written.sampledAt], ['chess.com', 4, new Date(NOW).toISOString()])
   assert.deepEqual(Object.keys(written.reached), readTree(file).slice(1).map((x) => x.id), 'every opening, in map order')

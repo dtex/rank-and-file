@@ -15,7 +15,7 @@ const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..')
 const PUBLIC = path.join(ROOT, 'public')
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 
-// The site's colours, from public/app.css. Keep in step with it.
+// The site's colors, from public/app.css. Keep in step with it.
 const C = {
   paper: '#FBFAF6', ink: '#121212', muted: '#6B6B66', ox: '#8A1C2B',
   night: '#141413', bone: '#EDEBE4', rose: '#E58C99',
@@ -65,9 +65,9 @@ function board(moves, x, y, sq, { flip = false, opacity = 1 } = {}) {
   return out + '</g>'
 }
 
-function pips(n, of, x, y, r, colour) {
+function pips(n, of, x, y, r, color) {
   let out = ''
-  for (let i = 0; i < of; i++) out += `<circle cx="${x + r + i * r * 2.9}" cy="${y}" r="${r - 1}" fill="${i < n ? colour : 'none'}" stroke="${colour}" stroke-width="2"/>`
+  for (let i = 0; i < of; i++) out += `<circle cx="${x + r + i * r * 2.9}" cy="${y}" r="${r - 1}" fill="${i < n ? color : 'none'}" stroke="${color}" stroke-width="2"/>`
   return out
 }
 
@@ -83,15 +83,15 @@ function cardSvg() {
     const of = node.target ?? targetFor(plies.length)
     const move = `${Math.ceil(plies.length / 2)}${plies.length % 2 ? '.' : '...'}${plies.at(-1)}`
     const x = 70 + i * 284
-    const colour = { active: C.ox, done: C.muted, hidden: C.ink }[state]
+    const color = { active: C.ox, done: C.muted, hidden: C.ink }[state]
     return board(node.moves, x, 186, sq, { flip: node.side === 'b', opacity: state === 'hidden' ? .45 : 1 }) +
       (state === 'active' ? `<rect x="${x - 7}" y="179" width="${sq * 8 + 14}" height="${sq * 8 + 14}" fill="none" stroke="${C.ox}" stroke-width="4"/>` : '') +
       `<text x="${x}" y="446" font-family="${TEXT}" font-style="italic" font-size="22" fill="${C.ox}">${move}</text>` +
       `<text x="${x}" y="478" font-family="${HEAD}" font-weight="800" font-size="27" fill="${C.ink}">${name}</text>` +
-      pips(n ?? of, of, x, 500, 7, colour)
+      pips(n ?? of, of, x, 500, 7, color)
   }).join('')
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630"><rect width="1200" height="630" fill="${C.paper}"/>` +
-    `<text x="70" y="112" font-family="${HEAD}" font-weight="900" font-size="62" letter-spacing="-.62" fill="${C.ink}">Rank <tspan font-style="italic" font-weight="500">&amp;</tspan> File</text>` +
+    `<text x="70" y="112" font-family="${HEAD}" font-weight="900" font-size="62" letter-spacing="-.62" fill="${C.ink}">Rank <tspan font-style="italic" font-weight="500" fill="${C.ox}">&amp;</tspan> File</text>` +
     `<text x="1130" y="106" text-anchor="end" font-family="${CAPS}" font-weight="700" font-size="17" letter-spacing="2.38" fill="${C.muted}">${TAGLINE.toUpperCase()}</text>` +
     `<rect x="70" y="138" width="1060" height="5" fill="${C.ink}"/>${row}` +
     `<rect x="70" y="536" width="1060" height="1.5" fill="${C.ink}"/>` +
