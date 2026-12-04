@@ -55,7 +55,7 @@ p { margin: 0 0 10px; }
 .mast { padding: 12px 40px 0; text-align: center; flex: none; }
 .mast .dl { display: flex; gap: 18px; align-items: baseline; color: var(--muted); border-bottom: 1px solid var(--ink); padding-bottom: 6px; flex-wrap: wrap; }
 .brand { display: inline-block; font: 900 46px/1 var(--head); letter-spacing: -.01em; color: var(--ink); text-decoration: none; margin-top: 10px; }
-.brand em { font-weight: 500; }
+.brand em { font-weight: 500; color: var(--accent); }
 .brand:hover { color: var(--ink); }
 .tagline { font-style: italic; color: var(--muted); font-size: 15px; }
 .tabs { margin-top: 10px; border-top: 3px solid var(--ink); border-bottom: 1px solid var(--ink); padding: 8px 0; display: flex; justify-content: center; gap: 40px; }

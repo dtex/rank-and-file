@@ -38,7 +38,7 @@ const HEAD = `'Playfair Display',Didot,Georgia,serif`
 const TEXT = `'Source Serif 4',Georgia,serif`
 const CAPS = `'Libre Franklin','Helvetica Neue',Arial,sans-serif`
 
-const wordmark = (size) => `<span style="font:900 ${size}px/1 ${HEAD};letter-spacing:-.01em;color:${INK}">Rank <em style="font-weight:500;font-style:italic">&amp;</em> File</span>`
+const wordmark = (size) => `<span style="font:900 ${size}px/1 ${HEAD};letter-spacing:-.01em;color:${INK}">Rank <em style="font-weight:500;font-style:italic;color:${ACCENT}">&amp;</em> File</span>`
 const caps = (s, color = MUTED, size = 10.5) => `<span style="font:700 ${size}px/1.4 ${CAPS};letter-spacing:.14em;text-transform:uppercase;color:${color}">${s}</span>`
 // Hidden text the inbox shows after the subject, so the preview is not the wordmark.
 const preview = (s) => `<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent">${esc(s)}</div>`
@@ -66,7 +66,7 @@ export function linkEmail({ baseUrl, token, purpose, minutes }) {
 <p style="margin:0 0 14px;font:17px/1.5 ${TEXT};color:${INK}">${esc(lead)}</p>
 <p style="margin:0 0 22px;font:600 19px/1.4 ${TEXT}"><a href="${esc(url)}" style="color:${ACCENT};text-decoration:underline">${label}</a></p>
 <p style="margin:0 0 26px;font:16px/1.5 ${TEXT};color:${MUTED}">${esc(tail)}</p>
-<div style="font:italic 500 18px/1.3 ${HEAD};color:${INK}">Rank &amp; File</div>
+<div style="font:italic 500 18px/1.3 ${HEAD};color:${INK}">Rank <span style="color:${ACCENT}">&amp;</span> File</div>
 <div style="font:italic 14.5px/1.4 ${TEXT};color:${MUTED}">${esc(TAGLINE)}</div>
 </div>`, 460),
   }

@@ -91,7 +91,7 @@ function cardSvg() {
       pips(n ?? of, of, x, 500, 7, color)
   }).join('')
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630"><rect width="1200" height="630" fill="${C.paper}"/>` +
-    `<text x="70" y="112" font-family="${HEAD}" font-weight="900" font-size="62" letter-spacing="-.62" fill="${C.ink}">Rank <tspan font-style="italic" font-weight="500">&amp;</tspan> File</text>` +
+    `<text x="70" y="112" font-family="${HEAD}" font-weight="900" font-size="62" letter-spacing="-.62" fill="${C.ink}">Rank <tspan font-style="italic" font-weight="500" fill="${C.ox}">&amp;</tspan> File</text>` +
     `<text x="1130" y="106" text-anchor="end" font-family="${CAPS}" font-weight="700" font-size="17" letter-spacing="2.38" fill="${C.muted}">${TAGLINE.toUpperCase()}</text>` +
     `<rect x="70" y="138" width="1060" height="5" fill="${C.ink}"/>${row}` +
     `<rect x="70" y="536" width="1060" height="1.5" fill="${C.ink}"/>` +
