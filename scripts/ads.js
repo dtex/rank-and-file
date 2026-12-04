@@ -35,6 +35,10 @@ const SIZES = [
   { name: 'vertical', w: 1440, h: 1800, for: 'Facebook and Instagram (required), LinkedIn on phones' },
   { name: 'portrait', w: 900, h: 1600, for: 'Google display' },
 ]
+/** One picture again at another size, where a placement wants the same shape with fewer pixels. */
+const EXTRAS = [
+  { concept: 'no-memorizing', name: 'vertical', w: 1080, h: 1350 },
+]
 
 const italian = node('italian')
 const mission = (sq) => `<figure class="mission">
@@ -163,21 +167,21 @@ function png({ w, h, cls, body, vars = '' }, file) {
 }
 
 mkdirSync(OUT, { recursive: true })
-for (const concept of CONCEPTS) {
-  for (const size of SIZES) {
-    const wide = size.w / size.h > 1.3
-    const u = Math.min(size.w, size.h) / 100
-    // Beside the words in a wide picture, under them in a tall one: the artwork gets the room that is left.
-    const tall = size.h / size.w
-    const side = wide ? size.h - 34 * u : Math.min(size.w - 11 * u, size.h - (tall > 1.5 ? 78 : tall > 1.1 ? 63 : 61) * u)
-    const h1 = wide ? 7.2 : tall > 1.5 ? 10.5 : tall > 1.1 ? 8.6 : 7.4
-    png({
-      ...size, cls: wide ? 'wide' : 'tall', vars: `--h1:${h1}`,
-      body: `<header class="mast"><span class="brand">Rank <em>&amp;</em> File</span><span class="tagline">${esc(TAGLINE)}</span></header>
-        <div class="main"><div class="words">${concept.words}</div><div class="art">${concept.art(side, wide ? side : size.w - 11 * u, u)}</div></div>`,
-    }, path.join(OUT, `${concept.key}-${size.name}-${size.w}x${size.h}.png`))
-  }
+function draw(concept, size) {
+  const wide = size.w / size.h > 1.3
+  const u = Math.min(size.w, size.h) / 100
+  // Beside the words in a wide picture, under them in a tall one: the artwork gets the room that is left.
+  const tall = size.h / size.w
+  const side = wide ? size.h - 34 * u : Math.min(size.w - 11 * u, size.h - (tall > 1.5 ? 78 : tall > 1.1 ? 63 : 61) * u)
+  const h1 = wide ? 7.2 : tall > 1.5 ? 10.5 : tall > 1.1 ? 8.6 : 7.4
+  png({
+    ...size, cls: wide ? 'wide' : 'tall', vars: `--h1:${h1}`,
+    body: `<header class="mast"><span class="brand">Rank <em>&amp;</em> File</span><span class="tagline">${esc(TAGLINE)}</span></header>
+      <div class="main"><div class="words">${concept.words}</div><div class="art">${concept.art(side, wide ? side : size.w - 11 * u, u)}</div></div>`,
+  }, path.join(OUT, `${concept.key}-${size.name}-${size.w}x${size.h}.png`))
 }
+for (const concept of CONCEPTS) for (const size of SIZES) draw(concept, size)
+for (const extra of EXTRAS) draw(CONCEPTS.find((c) => c.key === extra.concept), extra)
 // The logos Google's display ads take beside the picture. The square one is the site's icon (scripts/brand-assets.js).
 png({ w: 1200, h: 300, cls: 'logo', body: '<span class="brand">Rank <em>&amp;</em> File</span>' }, path.join(OUT, 'logo-landscape-1200x300.png'))
 png({
@@ -289,6 +293,8 @@ Three pictures, one for each angle, each in four shapes.
 | --- | --- | --- |
 ${SIZES.map((s) => `| ${s.name} | ${s.w} × ${s.h} | ${s.for} |`).join('\n')}
 
+${EXTRAS.map((e) => `\`${e.concept}-${e.name}-${e.w}x${e.h}.png\` is the ${e.name} picture of that angle again at ${e.w} × ${e.h}.`).join('\n')}
+
 Google's display ads also take a logo: \`logo-landscape-1200x300.png\` and \`logo-square-1200x1200.png\`.
 
 ## Google search
@@ -353,4 +359,4 @@ if (over.length) {
   console.error(`These lines are too long:\n${over.join('\n')}`)
   process.exit(1)
 }
-console.log(`Wrote ${CONCEPTS.length * SIZES.length + 2} pictures and README.md to ads/early-beta/`)
+console.log(`Wrote ${CONCEPTS.length * SIZES.length + EXTRAS.length + 2} pictures and README.md to ads/early-beta/`)
