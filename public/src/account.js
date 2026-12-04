@@ -157,6 +157,13 @@ class CbWelcome extends View {
   constructor() {
     super()
     this.usernames = {}
+    // The landing page asks for a username before there is an account to keep it on (public/lp.js).
+    try {
+      const { site, username } = JSON.parse(localStorage.getItem('rf-beta-username')) ?? {}
+      if (SITES.some(([id]) => id === site) && typeof username === 'string') this.usernames[site] = username
+    } catch {
+      // Nothing was left, or storage is blocked: the fields start empty.
+    }
   }
 
   async save(e) {
@@ -167,6 +174,7 @@ class CbWelcome extends View {
       const { settings, timeClassOptions } = await api('/api/settings')
       const timeClasses = settings.timeClasses.filter((t) => timeClassOptions.includes(t))
       await api('/api/settings', { method: 'PUT', body: { ...settings, timeClasses, usernames: this.usernames } })
+      try { localStorage.removeItem('rf-beta-username') } catch { /* storage is blocked */ }
       this.dispatchEvent(new CustomEvent('cb-me', { bubbles: true }))
     } catch (err) {
       this.error = err.message
@@ -181,7 +189,7 @@ class CbWelcome extends View {
         <p class="muted" style="margin-top:6px">Rank and File reads your finished games from the public records of chess.com and Lichess. Give your username on one or both; it never asks for a password to either.</p></div>
       <form class="stack" @submit=${(e) => this.save(e)}>
         ${SITES.map(([id, name]) => html`<label>${name} username
-          <input id="welcome-username-${id}" type="text" autocomplete="off" spellcheck="false" @input=${(e) => (this.usernames[id] = e.target.value.trim())}>
+          <input id="welcome-username-${id}" type="text" .value=${this.usernames[id] ?? ''} autocomplete="off" spellcheck="false" @input=${(e) => (this.usernames[id] = e.target.value.trim())}>
         </label>`)}
         ${this.error ? html`<p style="color:var(--bad);margin:0" role="alert">${this.error}</p>` : nothing}
         <div><button class="pri" ?disabled=${this.busy}>${this.busy ? 'Saving…' : 'Start'}</button></div>
