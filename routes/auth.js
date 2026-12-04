@@ -1,7 +1,7 @@
 // Signing in and out: OAuth providers and emailed links. No passwords anywhere.
 import { PROVIDERS } from '../services/auth/providers/index.js'
 import { authorizeUrl, completeSignIn, newAttempt } from '../services/auth/oauth.js'
-import { LINK_MINUTES, SESSION_DAYS, isEmail, normalizeEmail } from '../services/accounts.js'
+import { LINK_MINUTES, SESSION_DAYS, cameFrom, isEmail, normalizeEmail } from '../services/accounts.js'
 import { linkEmail } from '../services/mailer.js'
 import { APP_PATH, esc } from '../services/site.js'
 import { locked } from '../services/engine.js'
@@ -104,10 +104,11 @@ export default async function authRoutes(app) {
   })
 
   // Always answers the same way, so it cannot be used to find out who has an account.
+  // Body: { email }, and from a landing page { page }: its address, with the parameters the ad put on it.
   app.post('/auth/magic', limit(5), async (req, reply) => {
     const email = normalizeEmail(req.body?.email)
     if (!isEmail(email)) return reply.code(400).send({ error: 'Enter a valid email address.' })
-    const token = await accounts.createLink(email)
+    const token = await accounts.createLink(email, { cameFrom: cameFrom(req.body?.page) })
     if (token) {
       try {
         await mailer.send({ to: email, ...linkEmail({ baseUrl: config.baseUrl, token, purpose: 'login', minutes: LINK_MINUTES }) })
@@ -129,7 +130,7 @@ export default async function authRoutes(app) {
       if (!ok) return reply.code(409).send({ error: 'Another account already uses that address.' })
       return { purpose: link.purpose }
     }
-    const userId = await accounts.signIn({ provider: 'email', subject: link.email, email: link.email })
+    const userId = await accounts.signIn({ provider: 'email', subject: link.email, email: link.email, cameFrom: link.cameFrom })
     // Remembered only when the box on the confirmation page was ticked.
     await startSession(reply, userId, { remember: req.body?.remember === true })
     return { purpose: link.purpose }

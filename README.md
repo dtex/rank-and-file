@@ -191,6 +191,26 @@ The app does not send marketing email itself. Every such email must include that
 and your postal address, and should go through a bulk-mail service, not the Google relay, which
 is meant for an organization's own mail and has sending limits.
 
+## Where sign-ups come from
+
+A landing page (`/lp/…`) can be opened with the parameters ads put on a link:
+
+```
+/lp/early-beta?utm_source=meta&utm_medium=paid-social&utm_campaign=early-beta&utm_content=no-memorizing
+```
+
+`utm_source` is the site the ad ran on, `utm_campaign` the campaign and `utm_content` the ad; all are
+optional. `npm run ads` writes each ad's link with them filled in. When the page's form creates an
+account, they are kept on it in `users.came_from` as `{ landing, source, medium, campaign, ad }`,
+together with the page. They travel with the emailed link, not in a cookie, so they survive the link
+being opened on another device. Only a new account is marked: a later ad never rewrites how someone
+first arrived, and an account made by signing in from the app has none. To count them:
+
+```sql
+select came_from->>'source' as source, came_from->>'campaign' as campaign, came_from->>'ad' as ad, count(*)
+from users where came_from is not null group by 1, 2, 3 order by 4 desc;
+```
+
 ## Going live
 
 - Run with `NODE_ENV=production`, a fixed `SESSION_SECRET`, and an `https` `BASE_URL`.

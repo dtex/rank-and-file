@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { generateKeyPairSync, verify } from 'node:crypto'
 import { client, signIn, testApp, tokenFrom, uniqueEmail } from './helpers/app.js'
+import { cameFrom } from '../services/accounts.js'
 
 test('nothing under /api works without signing in', async () => {
   const { app } = await testApp()
@@ -432,4 +433,39 @@ test('the privacy policy names the providers that are switched on', async () => 
   const bare = await testApp({ env: { GOOGLE_CLIENT_ID: '', GITHUB_CLIENT_ID: '' } })
   assert.doesNotMatch((await bare.app.inject({ url: '/privacy' })).body, /GitHub/)
   assert.match((await bare.app.inject({ url: '/terms' })).body, /You sign in with a link sent to your email;/)
+})
+
+test('where a sign-up came from is read from the landing page address, and nothing else', () => {
+  assert.deepEqual(cameFrom('/lp/early-beta?utm_source=meta&utm_medium=paid-social&utm_campaign=early-beta&utm_content=no-memorizing&fbclid=abc'),
+    { landing: '/lp/early-beta', source: 'meta', medium: 'paid-social', campaign: 'early-beta', ad: 'no-memorizing' })
+  assert.deepEqual(cameFrom('/lp/early-beta'), { landing: '/lp/early-beta' }, 'a visit no ad led to still names the page')
+  assert.deepEqual(cameFrom(`/lp/early-beta?utm_source=<script>&utm_campaign=${'x'.repeat(300)}`), { landing: '/lp/early-beta', source: 'script', campaign: 'x'.repeat(100) })
+  for (const page of [undefined, 42, '', '/app?utm_source=meta', 'https://elsewhere.example/pricing?utm_source=meta', `/lp/early-beta?${'a'.repeat(2000)}`]) {
+    assert.equal(cameFrom(page), null)
+  }
+})
+
+test('an account created from a landing page records the ad that led there, once', async () => {
+  const ctx = await testApp()
+  const from = async (email) => (await ctx.pool.query('select came_from from users where email = $1', [email])).rows[0].came_from
+  const arrive = async (email, page) => {
+    const c = client(ctx.app)
+    await c.post('/auth/magic', { email, page })
+    // The link may be opened in another browser: what it carries is all there is.
+    const other = client(ctx.app)
+    assert.equal((await other.post('/auth/magic/verify', { token: tokenFrom(ctx.mail.at(-1)) })).statusCode, 200)
+    return other
+  }
+  const email = uniqueEmail('ad')
+  const c = await arrive(email, '/lp/early-beta?utm_source=google&utm_medium=display&utm_campaign=early-beta&utm_content=beta-price')
+  const first = { landing: '/lp/early-beta', source: 'google', medium: 'display', campaign: 'early-beta', ad: 'beta-price' }
+  assert.deepEqual(await from(email), first)
+  assert.deepEqual((await c.get('/api/account/export')).json().account.came_from, first, 'and it is part of their data')
+
+  await arrive(email, '/lp/early-beta?utm_source=meta&utm_campaign=later')
+  assert.deepEqual(await from(email), first, 'a later ad does not rewrite how they first arrived')
+
+  const plain = uniqueEmail('plain')
+  await arrive(plain, undefined)
+  assert.equal(await from(plain), null, 'signing in from the app records nothing')
 })
