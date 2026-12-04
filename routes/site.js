@@ -21,7 +21,7 @@ const THRESHOLD = DEFAULT_SETTINGS.adviceThreshold
 /** What is printed beside the share card when the home page or the app is shared. */
 const SHARE = {
   title: 'A chess repertoire that grows one opening at a time',
-  description: `${OPENINGS} openings on one map, uncovered as you play. ${SITE_NAME} tracks each mission against your own chess.com and Lichess games.`,
+  description: `${OPENINGS} openings on one map, uncovered as you play. ${SITE_NAME} tracks each mission against your own chess.com and lichess.org games.`,
 }
 
 /** An opening as the map draws it: a captioned diagram with its progress. */
@@ -49,7 +49,7 @@ const organization = (config) => ({
 const software = (config) => ({
   '@context': 'https://schema.org', '@type': 'SoftwareApplication', '@id': schemaIds(config).app,
   name: SITE_NAME, url: `${config.baseUrl}/`, applicationCategory: 'GameApplication', operatingSystem: 'Web',
-  description: 'Chess opening training that sets opening missions and tracks them against your own chess.com and Lichess games.',
+  description: 'Chess opening training that sets opening missions and tracks them against your own chess.com and lichess.org games.',
   author: { '@id': schemaIds(config).organization },
   offers: [
     { '@type': 'Offer', name: 'Free', price: '0', priceCurrency: 'USD', description: `${FREE_OPENINGS} openings` },
@@ -60,7 +60,7 @@ const software = (config) => ({
 
 const HOME_FAQ = [
   ['What is Rank and File?',
-    `Rank and File is a web app that teaches chess openings through the games you already play on chess.com and Lichess. It gives you one opening mission for White and one for Black, counts the games that reach that opening, and uncovers the next opening when a mission is complete.`],
+    `Rank and File is a web app that teaches chess openings through the games you already play on chess.com and lichess.org. It gives you one opening mission for White and one for Black, counts the games that reach that opening, and uncovers the next opening when a mission is complete.`],
   ['How does Rank and File work?',
     `You sign in, enter your username on chess.com, Lichess or both, and play your normal games. Rank and File reads your finished games from those sites' public records, counts the ones that reached your mission opening, and scores how closely you followed that opening's ideas. Each completed mission uncovers a new opening on your map.`],
   ['What is an opening mission?',
@@ -205,11 +205,11 @@ function home(config) {
 const BETA_PATH = '/lp/early-beta'
 
 const BETA_FAQ = [
-  ['Does Rank and File need my chess.com or Lichess password?',
+  ['Does Rank and File need my chess.com or lichess.org password?',
     `No. It reads only the finished games both sites publish for your username. You never hand over a password to either site.`],
   ['Is it allowed under fair play rules?',
     `Yes. Rank and File is a study aid for after your games. It reads only finished games and gives no help while a game is in progress.`],
-  ['Can I use both chess.com and Lichess at once?',
+  ['Can I use both chess.com and lichess.org at once?',
     `Yes. Enter both usernames and your games from the two sites combine: they count toward the same missions and the same advice scores.`],
   ['What do I get free?',
     `Your first ${FREE_OPENINGS} openings: the two you start with and two more you uncover. The early beta membership, at $${EARLY_PRICE.month} a month, uncovers the rest of the ${OPENINGS}.`],
@@ -230,7 +230,7 @@ function earlyBeta(config) {
       <div>
         <div class="caps kicker">Early beta</div>
         <h1>Learn chess openings without memorizing lines</h1>
-        <p class="stand">Rank and File teaches openings through the games you already play on chess.com and Lichess, one mission per color at a time. Join the early beta for ${early} a month instead of ${PRICE.month}, with your first ${FREE_OPENINGS} openings free.</p>
+        <p class="stand">Rank and File teaches openings through the games you already play on chess.com and lichess.org, one mission per color at a time. Join the early beta for ${early} a month instead of ${PRICE.month}, with your first ${FREE_OPENINGS} openings free. No credit card is required to get started.</p>
         <figure class="inset">
           ${boardHtml(italian.moves, { label: `${italian.name}, after ${italian.moves}` })}
           <figcaption><b>Opening</b>${esc(italian.name)}, after 3.Bc4.</figcaption>
@@ -243,12 +243,12 @@ function earlyBeta(config) {
           <label>Email address
             <input id="beta-email" name="email" type="email" autocomplete="email" required>
           </label>
-          <label>chess.com or Lichess username
+          <label>chess.com or lichess.org username
             <input id="beta-username" name="username" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" required minlength="2" maxlength="30" pattern="[A-Za-z0-9_\\-]+">
           </label>
           <div class="where" role="radiogroup" aria-label="Where that username is">
             <label class="check"><input type="radio" name="site" value="chesscom" checked> chess.com</label>
-            <label class="check"><input type="radio" name="site" value="lichess"> Lichess</label>
+            <label class="check"><input type="radio" name="site" value="lichess"> lichess.org</label>
           </div>
           <p class="err" id="beta-error" role="alert" hidden></p>
           <div><button class="pri wide">Get early access</button></div>
@@ -260,7 +260,7 @@ function earlyBeta(config) {
     <section class="section split">
       <div>
         <h2>Your normal games are the training</h2>
-        <p>Sign in, enter your chess.com or Lichess username, and play as you always do. Rank and File reads your finished games — it never asks for a password.</p>
+        <p>Sign in, enter your chess.com or lichess.org username, and play as you always do. Rank and File reads your finished games — it never asks for a password.</p>
         <p>You have one opening mission for White and one for Black. Every game that reaches your mission opening counts, win or lose, and is scored on how well you followed that opening's ideas.</p>
       </div>
       <figure>
@@ -318,7 +318,7 @@ function earlyBeta(config) {
 
     <section class="band">
       <h2>Your next game can count</h2>
-      <p class="stand">Join the early beta at ${early} a month and your next chess.com or Lichess game can reach a mission.</p>
+      <p class="stand">Join the early beta at ${early} a month and your next chess.com or lichess.org game can reach a mission.</p>
       ${toForm}
     </section>
 
@@ -333,7 +333,7 @@ function earlyBeta(config) {
   return sitePage({
     config, path: BETA_PATH, landing: true,
     title: `${SITE_NAME} Early Beta — Chess Openings for ${early}/mo`,
-    description: `Join the ${SITE_NAME} early beta for ${early}/month, down from ${PRICE.month}. Learn chess openings through your own chess.com and Lichess games, one mission at a time.`,
+    description: `Join the ${SITE_NAME} early beta for ${early}/month, down from ${PRICE.month}. Learn chess openings through your own chess.com and lichess.org games, one mission at a time.`,
     body, data: [questions.data], about: schemaIds(config).app,
   })
 }
@@ -351,7 +351,7 @@ function features(config) {
       <div>
         <div class="caps kicker">Features</div>
         <h1>Everything Rank and File does</h1>
-        <p class="stand">Opening missions, a map of ${OPENINGS} openings, and a score for how well you followed each opening's ideas, all measured on your own chess.com and Lichess games.</p>
+        <p class="stand">Opening missions, a map of ${OPENINGS} openings, and a score for how well you followed each opening's ideas, all measured on your own chess.com and lichess.org games.</p>
       </div>
     </section>
     ${feature('Missions', 'One opening for White, one for Black',
@@ -376,8 +376,8 @@ function features(config) {
       `<p>Each game is listed with its result and a verdict: counted, your opponent left the line, you left the line, ended early, or not eligible. Where someone left the line, the log shows the move that was played and the move the opening needed.</p>`)}
     ${feature('Your record', 'How each opening is going',
       `<p>An opening's study page shows how often your games reach it, your wins, draws and losses from it, how often you followed each idea, and where your other games went instead.</p>`)}
-    ${feature('Two sites', 'chess.com and Lichess, together',
-      `<p>Give your username on chess.com, on Lichess, or on both. Games from the two sites are combined, so a mission moves forward wherever you happen to play.</p>
+    ${feature('Two sites', 'chess.com and lichess.org, together',
+      `<p>Give your username on chess.com, on lichess.org, or on both. Games from the two sites are combined, so a mission moves forward wherever you happen to play.</p>
        <p>You can start with one site and add the other later without losing progress. The game log says which site each game came from and links to it there.</p>`)}
     ${feature('Settings', 'Count the games you care about',
       `<p>Choose which time controls count toward missions: bullet, blitz, rapid and daily. Count rated games only, or unrated ones too. Chess960 and games from a set position never count.</p>`)}
@@ -388,7 +388,7 @@ function features(config) {
     ${questions.html}`
   return sitePage({
     config, path: '/features', title: 'Features',
-    description: `Opening missions, a map of ${OPENINGS} chess openings, advice accuracy scores and a game log, all tracked against your own chess.com and Lichess games.`,
+    description: `Opening missions, a map of ${OPENINGS} chess openings, advice accuracy scores and a game log, all tracked against your own chess.com and lichess.org games.`,
     body, data: [questions.data], about: schemaIds(config).app,
   })
 }

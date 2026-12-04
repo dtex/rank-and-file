@@ -18,6 +18,8 @@ Three pictures, one for each angle, each in four shapes.
 | vertical | 1440 × 1800 | Facebook and Instagram (required), LinkedIn on phones |
 | portrait | 900 × 1600 | Google display |
 
+`no-memorizing-vertical-1080x1350.png` is the vertical picture of that angle again at 1080 × 1350.
+
 Google's display ads also take a logo: `logo-landscape-1200x300.png` and `logo-square-1200x1200.png`.
 
 ## Google search

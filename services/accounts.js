@@ -3,7 +3,7 @@ import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypt
 import { withTx } from './db.js'
 
 /** Version of the terms and privacy policy, and of the consent wording below. Bump when either changes. */
-export const POLICY_VERSION = '2026-11-26'
+export const POLICY_VERSION = '2026-12-04'
 export const CONSENT_TEXT = {
   age: 'I am 16 or older.',
   terms: 'I accept the Terms of Use and have read the Privacy Policy.',
@@ -25,6 +25,32 @@ const newToken = () => randomBytes(32).toString('base64url')
 export const normalizeEmail = (s) => String(s ?? '').trim().toLowerCase()
 export const isEmail = (s) => s.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s)
 
+/** The parameters an ad puts on a landing page's address, and what each is kept as. */
+const AD_PARAMS = { utm_source: 'source', utm_medium: 'medium', utm_campaign: 'campaign', utm_content: 'ad' }
+
+/**
+ * Where a sign-up came from, read from the address of the landing page it was made on, such as
+ * /lp/early-beta?utm_source=meta&utm_campaign=early-beta&utm_content=no-memorizing. Returns
+ * { landing, source, medium, campaign, ad } with only the parts that were given, or null for
+ * anything that is not a landing page. The address comes from the browser, so nothing in it is trusted.
+ */
+export function cameFrom(page) {
+  if (typeof page !== 'string' || page.length > 2000) return null
+  let url
+  try {
+    url = new URL(page, 'http://landing.invalid')
+  } catch {
+    return null
+  }
+  if (!/^\/lp\/[a-z0-9-]{1,60}$/.test(url.pathname)) return null
+  const out = { landing: url.pathname }
+  for (const [param, key] of Object.entries(AD_PARAMS)) {
+    const value = (url.searchParams.get(param) ?? '').replace(/[^\w .-]/g, '').trim().slice(0, 100)
+    if (value) out[key] = value
+  }
+  return out
+}
+
 export function createAccounts(pool, { secret }) {
   const sign = (text) => createHmac('sha256', secret).update(text).digest('base64url')
 
@@ -32,14 +58,15 @@ export function createAccounts(pool, { secret }) {
     /**
      * The user for a proven identity, created on first sign-in. An identity seen
      * before always wins; otherwise a verified email joins the account that already has it.
+     * `cameFrom` is kept only on an account this creates: it says how the user first arrived.
      */
-    async signIn({ provider, subject, email }) {
+    async signIn({ provider, subject, email, cameFrom = null }) {
       email = normalizeEmail(email)
       return withTx(pool, async (db) => {
         const known = await db.query('select user_id from identities where provider = $1 and subject = $2', [provider, subject])
         if (known.rows[0]) return known.rows[0].user_id
         const byEmail = await db.query('select id from users where email = $1', [email])
-        const userId = byEmail.rows[0]?.id ?? (await db.query('insert into users (email) values ($1) returning id', [email])).rows[0].id
+        const userId = byEmail.rows[0]?.id ?? (await db.query('insert into users (email, came_from) values ($1, $2) returning id', [email, cameFrom])).rows[0].id
         await db.query('insert into identities (provider, subject, user_id) values ($1, $2, $3)', [provider, subject, userId])
         return userId
       })
@@ -82,25 +109,25 @@ export function createAccounts(pool, { secret }) {
     },
 
     /** A single-use token to email, or null when this address has asked too often. */
-    async createLink(email, { purpose = 'login', userId = null } = {}) {
+    async createLink(email, { purpose = 'login', userId = null, cameFrom = null } = {}) {
       email = normalizeEmail(email)
       const recent = await pool.query(`select count(*)::int as n from login_tokens where email = $1 and created_at > now() - $2 * interval '1 minute'`, [email, LINK_MINUTES])
       if (recent.rows[0].n >= LINKS_PER_WINDOW) return null
       const token = newToken()
       await pool.query(
-        `insert into login_tokens (token_hash, email, purpose, user_id, expires_at) values ($1, $2, $3, $4, now() + $5 * interval '1 minute')`,
-        [sha(token), email, purpose, userId, LINK_MINUTES],
+        `insert into login_tokens (token_hash, email, purpose, user_id, came_from, expires_at) values ($1, $2, $3, $4, $6, now() + $5 * interval '1 minute')`,
+        [sha(token), email, purpose, userId, LINK_MINUTES, cameFrom],
       )
       return token
     },
 
-    /** Use up an emailed token. Returns { email, purpose, userId } or null if it is unknown, used or expired. */
+    /** Use up an emailed token. Returns { email, purpose, userId, cameFrom } or null if it is unknown, used or expired. */
     async consumeLink(token) {
       const { rows } = await pool.query(
-        `update login_tokens set used_at = now() where token_hash = $1 and used_at is null and expires_at > now() returning email, purpose, user_id`,
+        `update login_tokens set used_at = now() where token_hash = $1 and used_at is null and expires_at > now() returning email, purpose, user_id, came_from`,
         [sha(String(token ?? ''))],
       )
-      return rows[0] ? { email: rows[0].email, purpose: rows[0].purpose, userId: rows[0].user_id } : null
+      return rows[0] ? { email: rows[0].email, purpose: rows[0].purpose, userId: rows[0].user_id, cameFrom: rows[0].came_from } : null
     },
 
     /** Move an account to a confirmed new address. False when another account already has it. */
@@ -163,7 +190,7 @@ export function createAccounts(pool, { secret }) {
     /** Everything held about a user, for "Download my data". */
     async exportData(userId) {
       const one = async (sql) => (await pool.query(sql, [userId])).rows
-      const [user] = await one('select email, created_at, accepted_terms_at, terms_version, age_confirmed_at, marketing_opt_in from users where id = $1')
+      const [user] = await one('select email, created_at, came_from, accepted_terms_at, terms_version, age_confirmed_at, marketing_opt_in from users where id = $1')
       const [progress] = await one('select data from progress where user_id = $1')
       return {
         exportedAt: new Date().toISOString(),

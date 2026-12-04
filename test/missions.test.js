@@ -185,6 +185,40 @@ test('opening view reports reach rate and where other games went', () => {
   assert.deepEqual(v.yourMoves, ['1.e4'])
 })
 
+test('a completed mission splits the record at the game that completed it', () => {
+  const p = fresh()
+  const target = tree.byId.get('kp').target
+  // An earlier miss, the games that complete the mission, then one more that reaches it and one that does not.
+  const games = [game('d4 d5'), ...Array.from({ length: target }, () => game('e4 e5')), game('e4 c5'), game('d4 Nf6')]
+  assert.equal(openingView(tree, p, games, 'kp').periods, null, 'no split while the mission is running')
+  processGames(tree, p, games)
+  assert.equal(p.missions.kp.status, 'done')
+  const v = openingView(tree, p, games, 'kp')
+  assert.equal(v.periods.completedAt, games[target].end)
+  assert.deepEqual([v.periods.before.reached, v.periods.before.of], [target, target + 1], 'the completing game is before')
+  assert.deepEqual([v.periods.after.reached, v.periods.after.of], [1, 2])
+  assert.equal(v.periods.before.record.win + v.periods.after.record.win, v.stats.record.win)
+  assert.deepEqual(v.periods.after.elsewhere, [{ move: '1.d4', mine: true, count: 1 }])
+  assert.deepEqual([v.stats.reached, v.stats.of], [target + 1, target + 3], 'the record itself still counts every game')
+})
+
+test('the record is also given for each type of game, when there is more than one', () => {
+  const p = fresh()
+  p.settings.timeClasses = ['rapid', 'blitz', 'daily']
+  const target = tree.byId.get('kp').target
+  const blitz = [...Array.from({ length: target }, () => game('e4 e5')), game('d4 d5')]
+  assert.deepEqual(openingView(tree, p, blitz, 'kp').timeClasses, [], 'one type of game needs no filter')
+  // Bullet is not counted under these settings, and the game as Black is not of this opening's color.
+  const games = [...blitz, game('e4 c5', { timeClass: 'rapid' }), game('e4 e5', { timeClass: 'bullet' }), game('e4 e5', { as: 'b', timeClass: 'daily' })]
+  processGames(tree, p, games)
+  const v = openingView(tree, p, games, 'kp')
+  assert.deepEqual(v.timeClasses.map((t) => t.id), ['blitz', 'rapid'])
+  const [b, r] = v.timeClasses
+  assert.deepEqual([b.stats.reached, b.stats.of, r.stats.reached, r.stats.of], [target, target + 1, 1, 1])
+  assert.deepEqual([v.stats.reached, v.stats.of], [target + 1, target + 2])
+  assert.deepEqual([b.periods.before.reached, b.periods.after.of, r.periods.before.of, r.periods.after.reached], [target, 1, 0, 1])
+})
+
 test('the opening page carries the history, one entry per paragraph', () => {
   const p = fresh()
   const v = openingView(tree, p, [], 'kp')

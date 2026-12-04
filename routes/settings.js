@@ -1,11 +1,9 @@
 import { adviceThreshold } from '../services/advice.js'
 import { locked } from '../services/engine.js'
 import { SITES, SITE_IDS, SITE_NAMES, USERNAME, usernamesOf } from '../services/sites.js'
-import { LAYOUTS, LAYOUT_DEVICES, openingsLayout } from '../services/store.js'
+import { LAYOUTS, LAYOUT_DEVICES, TIME_CLASSES, openingsLayout } from '../services/store.js'
 import { MAX_PLIES } from '../services/chesscom.js'
 import { planView } from '../services/views.js'
-
-const TIME_CLASSES = ['bullet', 'blitz', 'rapid', 'daily']
 
 export default async function settingsRoutes(app) {
   app.get('/api/settings', async (req) => {
