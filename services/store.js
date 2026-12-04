@@ -36,6 +36,9 @@ export function newProgress(now = Math.floor(Date.now() / 1000)) {
   }
 }
 
+/** Every type of game a player can choose to count, fastest first. */
+export const TIME_CLASSES = ['bullet', 'blitz', 'rapid', 'daily']
+
 /** What `movesStored` means where progress has none: the limit before it was recorded. */
 const PLIES_BEFORE = 30
 

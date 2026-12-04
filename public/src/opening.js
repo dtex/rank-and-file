@@ -1,12 +1,17 @@
 import { html, nothing } from 'lit'
 import { View, accuracy, adviceDetail, api, board, day, resultWord, sideName, tile } from './lib.js'
 
+/** The games "Your record here" can be narrowed to, once the mission is complete. */
+const PERIODS = [['all', 'All games'], ['before', 'Before'], ['after', 'After']]
+
 const STATUS = { active: 'Active mission', parked: 'Parked mission', done: 'Complete', hidden: 'Admin view, still hidden', locked: 'Admin view, locked' }
 
 class CbOpening extends View {
-  static properties = { openingId: {}, version: {}, data: { state: true }, error: { state: true } }
+  static properties = { openingId: {}, version: {}, data: { state: true }, error: { state: true }, period: { state: true }, timeClass: { state: true } }
 
   willUpdate(changed) {
+    // Another opening starts on all games again; a sync of this one keeps the choice.
+    if (changed.has('openingId')) this.period = this.timeClass = 'all'
     if (changed.has('openingId') || changed.has('version')) this.load()
   }
 
@@ -24,7 +29,13 @@ class CbOpening extends View {
     if (this.error) return html`<div class="page"><div><p>${this.error}</p><p><a href="#openings">Back to your openings</a></p></div></div>`
     const o = this.data
     if (!o) return html`<div class="page"><p class="muted">Loading…</p></div>`
-    const s = o.stats
+    // A type of game that is no longer offered, after a sync or a change of settings, falls back to all of them.
+    const src = o.timeClasses.find((t) => t.id === this.timeClass) ?? o
+    const timeClass = src === o ? 'all' : src.id
+    const period = o.periods && this.period !== 'all' ? this.period : 'all'
+    const s = period === 'all' ? src.stats : src.periods[period]
+    const seg = (label, options, current, pick) => html`<div class="seg" role="group" aria-label=${label}>
+      ${options.map(([id, text]) => html`<button aria-pressed=${current === id ? 'true' : 'false'} @click=${() => pick(id)}>${text}</button>`)}</div>`
     const max = Math.max(1, ...s.elsewhere.map((e) => e.count))
     const pct = s.of ? Math.round((s.reached / s.of) * 100) : 0
     const a = o.advice
@@ -33,6 +44,8 @@ class CbOpening extends View {
     const rated = r.weaker.games + r.even.games + r.stronger.games
     const band = (label, b, bad = false) => html`<tr class=${bad ? 'bad' : ''}><td>${label}</td><td>${b.games}</td>
       ${b.games ? html`<td>${b.win}–${b.draw}–${b.loss}</td><td>${b.score}%</td>` : html`<td class="na">–</td><td class="na">–</td>`}</tr>`
+    // How the fine print names the games counted: "blitz games" when narrowed to one type.
+    const kind = timeClass === 'all' ? 'games' : `${timeClass} games`
     const list = (xs) => xs.join(', ').replace(/, ([^,]*)$/, ' and $1')
     return html`<div class="page"><article class="article">
       <p><a class="caps" href="#openings">← Openings</a></p>
@@ -56,8 +69,19 @@ class CbOpening extends View {
         </div>
         <aside class="box">
           <h4>Your record here, as ${sideName(o.side)}</h4>
+          ${o.timeClasses.length
+            ? seg('Count games of type', [['all', 'All'], ...o.timeClasses.map((t) => [t.id, t.id])], timeClass, (id) => (this.timeClass = id))
+            : nothing}
+          ${o.periods
+            ? html`${seg('Count games from', PERIODS, period, (id) => (this.period = id))}
+                <p class="fine">${period === 'before'
+                  ? `Games up to the one that completed the mission, on ${day(o.periods.completedAt)}.`
+                  : period === 'after'
+                    ? `Games since you completed the mission, on ${day(o.periods.completedAt)}.`
+                    : `You completed this mission on ${day(o.periods.completedAt)}.`}</p>`
+            : nothing}
           <p class="pull">${pct}%</p>
-          <p>of your ${sideName(o.side)} games reach this position: ${s.reached} of ${s.of}.</p>
+          <p>of your ${sideName(o.side)} ${kind} reach this position: ${s.reached} of ${s.of}.</p>
           <table>
             <tr><td>Won</td><td>${s.record.win}</td></tr>
             <tr><td>Drawn</td><td>${s.record.draw}</td></tr>
@@ -89,7 +113,11 @@ class CbOpening extends View {
                 ${s.elsewhere.map((e) => html`<div class="barrow ${e.mine ? 'mine' : ''}">
                   <span class="mv">${e.move}${e.mine ? ' (you)' : ''}</span>
                   <span class="meter"><s style="width:${(e.count / max) * 100}%"></s></span><span>${e.count}</span></div>`)}
-                <p class="fine" style="margin-top:10px">Counts every eligible game you have played as ${sideName(o.side)}, including before the mission.</p>`
+                <p class="fine" style="margin-top:10px">${period === 'before'
+                  ? `Counts the eligible ${kind} you played as ${sideName(o.side)} before completing the mission, including before it began.`
+                  : period === 'after'
+                    ? `Counts the eligible ${kind} you have played as ${sideName(o.side)} since completing the mission.`
+                    : `Counts every eligible ${timeClass === 'all' ? 'game' : `${timeClass} game`} you have played as ${sideName(o.side)}, including before the mission.`}</p>`
             : nothing}
         </aside>
       </div>

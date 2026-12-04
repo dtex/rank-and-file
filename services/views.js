@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto'
 import { FREE_OPENINGS, candidates, isUncovered, uncoveredCount } from './missions.js'
 import { ADVICE_WINDOW, adviceHistory, adviceThreshold, average, gameAdvice, playedSince } from './advice.js'
 import { describeAccounts, gameSite, usernamesOf } from './sites.js'
-import { openingsLayout, sitesBehind } from './store.js'
+import { TIME_CLASSES, openingsLayout, sitesBehind } from './store.js'
 import { BAND, TREND_WINDOW, ratingBands, scoreTrend, struggling } from './stats.js'
 import { deepestNode, deviation, formatMove, ineligibleReason, reached, userResult, userSide } from './matcher.js'
 
@@ -236,15 +236,10 @@ export function gamesView(tree, progress, games, limit = 300) {
 }
 
 /**
- * An opening's study page. For an admin it also opens for a hidden opening,
- * without uncovering it, and lists the hidden openings beyond it.
+ * "Your record here" over `games`: how often the player's games of the opening's color reached
+ * it, how those went, and where the rest went instead.
  */
-export function openingView(tree, progress, games, id, admin = false) {
-  const node = tree.byId.get(id)
-  if (!node || node === tree.root || (!isUncovered(progress, id) && !admin)) return null
-  const hidden = !isUncovered(progress, id)
-  const peek = (n) => (isUncovered(progress, n.id) ? nodeView(n, progress) : { ...nodeView(n, progress), status: progress.missions[n.id] ? 'locked' : 'hidden' })
-  const { settings } = progress
+function recordStats(node, games, settings) {
   const pool = sideGames(node, games, settings)
   const hit = pool.filter((g) => reached(node, g))
   const record = { win: 0, draw: 0, loss: 0 }
@@ -262,6 +257,50 @@ export function openingView(tree, progress, games, id, admin = false) {
     row.count++
     elsewhere.set(key, row)
   }
+
+  return {
+    of: pool.length,
+    reached: hit.length,
+    record,
+    elsewhere: [...elsewhere.values()].sort((a, b) => b.count - a.count).slice(0, 7),
+    missed: pool.length - hit.length,
+    // Results by how the opponent's rating compared with the player's, and whether the score is moving.
+    byRating: byRatingView(node, games, settings),
+    trend: trendView(node, games, settings),
+  }
+}
+
+/**
+ * The record over `games` as { stats, periods }. `periods` is only for a completed mission:
+ * the same figures on each side of the game that completed it.
+ */
+function recordView(node, games, settings, mission) {
+  const done = mission?.status === 'done' && mission.completedAt
+  return {
+    stats: recordStats(node, games, settings),
+    periods: done
+      ? {
+          completedAt: mission.completedAt,
+          before: recordStats(node, games.filter((g) => g.end <= mission.completedAt), settings),
+          after: recordStats(node, games.filter((g) => g.end > mission.completedAt), settings),
+        }
+      : null,
+  }
+}
+
+/**
+ * An opening's study page. For an admin it also opens for a hidden opening,
+ * without uncovering it, and lists the hidden openings beyond it.
+ */
+export function openingView(tree, progress, games, id, admin = false) {
+  const node = tree.byId.get(id)
+  if (!node || node === tree.root || (!isUncovered(progress, id) && !admin)) return null
+  const hidden = !isUncovered(progress, id)
+  const peek = (n) => (isUncovered(progress, n.id) ? nodeView(n, progress) : { ...nodeView(n, progress), status: progress.missions[n.id] ? 'locked' : 'hidden' })
+  const { settings } = progress
+  // The types of game the player counts and has played with this color, in the order the settings list them.
+  const played = new Set(sideGames(node, games, settings).map((g) => g.timeClass))
+  const timeClasses = TIME_CLASSES.filter((tc) => played.has(tc))
 
   const yours = node.plies.map((san, i) => ({ san, ply: i + 1 })).filter((p) => (p.ply % 2 === 1) === (node.side === 'w'))
   const theirs = node.plies.map((san, i) => ({ san, ply: i + 1 })).filter((p) => (p.ply % 2 === 1) !== (node.side === 'w'))
@@ -286,16 +325,9 @@ export function openingView(tree, progress, games, id, admin = false) {
     },
     yourMoves: yours.map((p) => formatMove(p.ply, p.san)),
     theirMoves: theirs.map((p) => formatMove(p.ply, p.san)),
-    stats: {
-      of: pool.length,
-      reached: hit.length,
-      record,
-      elsewhere: [...elsewhere.values()].sort((a, b) => b.count - a.count).slice(0, 7),
-      missed: pool.length - hit.length,
-      // Results by how the opponent's rating compared with the player's, and whether the score is moving.
-      byRating: byRatingView(node, games, settings),
-      trend: trendView(node, games, settings),
-    },
+    ...recordView(node, games, settings, mission),
+    // The same again for each type of game, when the player's games here are of more than one.
+    timeClasses: timeClasses.length > 1 ? timeClasses.map((tc) => ({ id: tc, ...recordView(node, games.filter((g) => g.timeClass === tc), settings, mission) })) : [],
     missionGames: (hidden ? [] : mission.games).map((u) => byUuid.get(u)).filter(Boolean).reverse().map((g) => gameView(g, tree, progress)),
     children: node.children.filter((c) => admin || isUncovered(progress, c.id)).map(peek),
     hiddenChildren: admin ? 0 : node.children.filter((c) => !isUncovered(progress, c.id)).length,
