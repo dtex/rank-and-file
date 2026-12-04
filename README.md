@@ -121,7 +121,13 @@ Stripe setup, once:
    `customer.subscription.created`, `.updated` and `.deleted`. Put its signing secret in `STRIPE_WEBHOOK_SECRET`.
 3. Switch on the customer portal in Stripe's settings; it is where members cancel or change plan.
 
-On your own machine, `stripe listen --forward-to localhost:3210/webhooks/stripe` delivers webhooks.
+On your own machine, the Stripe CLI delivers webhooks:
+
+```
+stripe listen \
+  --events checkout.session.completed,customer.subscription.created,customer.subscription.updated,customer.subscription.deleted \
+  --forward-to localhost:3210/webhooks/stripe
+```
 
 To gift a membership, for example to a beta tester:
 

@@ -325,7 +325,7 @@ figcaption b { font: 700 11px var(--caps); letter-spacing: .14em; text-transform
   .cr { flex-wrap: wrap; row-gap: 2px; }
   .cr .cst { flex-basis: 100%; padding-left: 26px; }
   .chh { flex-wrap: wrap; row-gap: 4px; } .chh h3 { font-size: 23px; } .chh .mvn { font-size: 21px; }
-  .chh a { flex: 1 1 0; order: 1; } .chh .chev { order: 2; } .chh .cst { order: 3; }
+  .chh a { flex: 1 1 0; order: 1; } .chh .chev { order: 2; } .chh .cst { order: 3; flex-basis: 100%; }
   .omain.map { height: max(420px, 70vh); }
   .viewbar, .oscroll { padding-right: 0; }
   .oscroll { flex: none; overflow: visible; }
