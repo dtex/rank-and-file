@@ -121,7 +121,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   await app.listen({ port, host: HOST })
   console.log(`\nOpenings editor: http://localhost:${port}\nEditing ${TREE_FILE}\n`)
   if (sample.empty) {
-    console.log('No sample of recent games yet. Gathering one from chess.com and Lichess, which can take ten minutes. The editor works meanwhile.\n')
+    console.log('No sample of recent games yet. Gathering one from chess.com and lichess.org, which can take ten minutes. The editor works meanwhile.\n')
     sample.refresh().then(() => {
       for (const [site, s] of Object.entries(sample.status())) console.log(s.running?.error ? `${s.label}: ${s.running.error}` : `${s.label}: ${s.games} games`)
     })

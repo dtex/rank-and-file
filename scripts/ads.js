@@ -75,7 +75,7 @@ const CONCEPTS = [
     key: 'your-games-count',
     words: `<div class="kicker">Opening missions</div>
       <h1>Your normal games are the training</h1>
-      <p class="sub">One opening per color, counted in your own chess.com and Lichess games.</p>`,
+      <p class="sub">One opening per color, counted in your own chess.com and lichess.org games.</p>`,
     art: (side) => mission(side * .9 / 8),
   },
   {
@@ -196,7 +196,7 @@ mkdirSync(path.join(ROOT, 'ads', 'social'), { recursive: true })
 png({
   w: 1640, h: 720, cls: 'cover', vars: '--u:10px',
   body: `<div class="safe"><header class="mast"><span class="brand">Rank <em>&amp;</em> File</span><span class="tagline">${esc(TAGLINE)}</span></header>
-    <p class="sub">One opening at a time, from your own chess.com and Lichess games.</p>${map(25, 4)}</div>`,
+    <p class="sub">One opening at a time, from your own chess.com and lichess.org games.</p>${map(25, 4)}</div>`,
 }, path.join(ROOT, 'ads', 'social', 'facebook-cover-1640x720.png'))
 rmSync(tmp, { recursive: true })
 
@@ -207,7 +207,7 @@ const url = (source, medium, content) => `${LANDING}?${new URLSearchParams({ utm
 
 const SEARCH = {
   headlines: ['Learn openings, no memorizing', 'Chess openings from your games', 'One opening mission per color', `Early beta: ${EARLY} a month`, `First ${FREE_OPENINGS} openings free`,
-    'For chess.com and Lichess', 'No passwords, no trackers', 'Your rated games are practice', 'A few plain ideas per opening', 'Uncover 60 openings on a map',
+    'For chess.com and lichess.org', 'No passwords, no trackers', 'Your rated games are practice', 'A few plain ideas per opening', 'Uncover 60 openings on a map',
     'No drills, no pages of theory', `${EARLY} a month instead of ${FULL}`],
   descriptions: ['Rank and File sets one opening mission per color and tracks it in your own games.',
     'No drills and no theory to memorize. Your finished games count, win or lose.',
@@ -225,8 +225,8 @@ const DISPLAY = [
       `Join the early beta for ${EARLY} a month instead of ${FULL}, with your first ${FREE_OPENINGS} openings free.`,
       'One opening mission per color. Finish it and the next opening comes out of the fog.'] },
   { picture: 'your-games-count', name: 'Your games count',
-    short: ['Your games are the training', 'Train openings as you play', 'For chess.com and Lichess', 'One mission per color', `Get early access for ${EARLY}`],
-    long: 'Rank and File turns your chess.com and Lichess games into opening training missions',
+    short: ['Your games are the training', 'Train openings as you play', 'For chess.com and lichess.org', 'One mission per color', `Get early access for ${EARLY}`],
+    long: 'Rank and File turns your chess.com and lichess.org games into opening training missions',
     descriptions: ['Play as you always do. Every game that reaches your mission opening counts, win or lose.',
       "Each game is scored on how well you followed the opening's ideas, line by line.",
       '60 openings on one map, uncovered one mission at a time as you complete them.',
@@ -234,7 +234,7 @@ const DISPLAY = [
   { picture: 'beta-price', name: 'Nothing to hide',
     short: ['No password ever asked', 'Reads only finished games', 'No ads, no trackers', 'A study aid between games', `Lock in ${EARLY} a month`],
     long: 'No passwords, no ads, no trackers — a chess opening study aid for after your games',
-    descriptions: ['It reads only the finished games chess.com and Lichess publish for your username.',
+    descriptions: ['It reads only the finished games chess.com and lichess.org publish for your username.',
       "No help while a game is in progress — it respects both sites' fair play rules.",
       'Download or delete your data at any time. Nothing to sell but the app.',
       `Early beta access is ${EARLY} a month instead of ${FULL}. Your first ${FREE_OPENINGS} openings are free.`] },
@@ -242,28 +242,28 @@ const DISPLAY = [
 
 const LINKEDIN = [
   { picture: 'no-memorizing', name: 'The memorizing problem',
-    intro: 'Playing chess is fun. Memorizing lines is not. Rank and File teaches openings through the games you already play on chess.com and Lichess.',
+    intro: 'Playing chess is fun. Memorizing lines is not. Rank and File teaches openings through the games you already play on chess.com and lichess.org.',
     headline: 'Learn chess openings without memorizing lines',
     description: `One opening mission per color, tracked in your own games. First ${FREE_OPENINGS} openings free.` },
   { picture: 'your-games-count', name: 'Your games count',
-    intro: 'One opening mission for White, one for Black. Play your normal games on chess.com or Lichess and every game that reaches your mission counts.',
-    headline: 'Your own chess.com and Lichess games are the training',
+    intro: 'One opening mission for White, one for Black. Play your normal games on chess.com or lichess.org and every game that reaches your mission counts.',
+    headline: 'Your own chess.com and lichess.org games are the training',
     description: 'Finish a mission and the next of 60 openings comes out of the fog.' },
   { picture: 'beta-price', name: 'Beta price, no catch',
     intro: `Join the Rank and File early beta for ${EARLY} a month instead of ${FULL}. No password to either site, no ads, no trackers — it reads only your finished games.`,
     headline: `Early beta access for ${EARLY} a month — first ${FREE_OPENINGS} openings free`,
-    description: 'A study aid for after your games that respects chess.com and Lichess fair play rules.' },
+    description: 'A study aid for after your games that respects chess.com and lichess.org fair play rules.' },
 ]
 
 const META = [
   { picture: 'no-memorizing', name: 'The memorizing problem',
-    primary: 'Playing chess is fun. Memorizing lines is not. Learn openings through the games you already play on chess.com and Lichess.',
+    primary: 'Playing chess is fun. Memorizing lines is not. Learn openings in the games you already play on chess.com and lichess.org.',
     headline: 'Openings, no memorizing', description: `Early beta, ${EARLY} a month` },
   { picture: 'your-games-count', name: 'Your games train you',
-    primary: 'One opening mission for White, one for Black. Rank and File counts the chess.com and Lichess games that get there.',
+    primary: 'One opening mission for White, one for Black. Rank and File counts the chess.com and lichess.org games that get there.',
     headline: 'Your normal games count', description: `First ${FREE_OPENINGS} openings free` },
   { picture: 'beta-price', name: 'Lock in the beta',
-    primary: `Early beta: ${EARLY} a month instead of ${FULL}. No password to chess.com or Lichess. It reads only your finished games.`,
+    primary: `Early beta: ${EARLY} a month instead of ${FULL}. No password to chess.com or lichess.org. It reads only your finished games.`,
     headline: `Early beta, ${EARLY} a month`, description: `Down from ${FULL}, ${FREE_OPENINGS} free` },
 ]
 

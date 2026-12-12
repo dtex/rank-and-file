@@ -39,9 +39,9 @@ export function fetchGames(username, { since, max, perfType } = {}, fetchImpl = 
   const url = `${BASE}/api/games/user/${encodeURIComponent(username)}?${q}`
   return inTurn(async () => {
     const res = await fetchImpl(url, { headers: { 'User-Agent': USER_AGENT, Accept: 'application/x-ndjson' } })
-    if (res.status === 404) throw new Error(`Lichess has no player called ${username}. Check the username in Settings.`)
-    if (res.status === 429) throw new Error('Lichess is rate limiting requests. Wait a minute and sync again.')
-    if (!res.ok) throw new Error(`Lichess returned ${res.status} for ${username}'s games`)
+    if (res.status === 404) throw new Error(`lichess.org has no player called ${username}. Check the username in Settings.`)
+    if (res.status === 429) throw new Error('lichess.org is rate limiting requests. Wait a minute and sync again.')
+    if (!res.ok) throw new Error(`lichess.org returned ${res.status} for ${username}'s games`)
     const games = []
     for (const line of (await res.text()).split('\n')) {
       if (!line.trim()) continue

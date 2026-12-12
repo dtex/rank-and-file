@@ -130,7 +130,7 @@ export function sitePage({ config, path, title, description, body, data = [], in
   <header class="mast">${landing ? `
     <span class="brand" role="img" aria-label="${SITE_NAME}">Rank <em>&amp;</em> File</span>
     <div class="tagline">${TAGLINE}</div>` : `
-    <div class="dl caps"><span>Opening missions for chess.com and Lichess players</span><span class="sp"></span><a class="btn pri" href="${APP_PATH}">Log in</a></div>
+    <div class="dl caps"><span>Opening missions for chess.com and lichess.org players</span><span class="sp"></span><a class="btn pri" href="${APP_PATH}">Log in</a></div>
     <a class="brand" href="/" aria-label="${SITE_NAME}">Rank <em>&amp;</em> File</a>
     <div class="tagline">${TAGLINE}</div>
     <nav class="tabs caps" aria-label="Site">${NAV.map(([href, name]) => `<a class="tab${href === path ? ' on' : ''}" href="${href}"${href === path ? ' aria-current="page"' : ''}>${name}</a>`).join('')}</nav>`}

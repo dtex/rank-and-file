@@ -2,13 +2,13 @@
 // name for this site, and PKCE does the rest. Lichess confirms an address before keeping it.
 const get = async (fetchImpl, path, accessToken) => {
   const res = await fetchImpl(`https://lichess.org/api/${path}`, { headers: { Authorization: `Bearer ${accessToken}` } })
-  if (!res.ok) throw new Error(`Lichess returned ${res.status} for ${path}`)
+  if (!res.ok) throw new Error(`lichess.org returned ${res.status} for ${path}`)
   return res.json()
 }
 
 export default {
   id: 'lichess',
-  name: 'Lichess',
+  name: 'lichess.org',
   authorizeUrl: 'https://lichess.org/oauth',
   tokenUrl: 'https://lichess.org/api/token',
   scope: 'email:read',

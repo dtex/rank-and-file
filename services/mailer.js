@@ -118,7 +118,7 @@ export function giftEmail({ baseUrl, days, queued = false }) {
       queued
         ? `We have gifted you another ${SITE_NAME} membership. It lasts ${length}, and starts when the one you already have from us runs out.`
         : `We have gifted you a ${SITE_NAME} membership. It lasts ${length}, counted from the first time you sign in with this email address.`,
-      `${SITE_NAME} teaches chess openings in the games you already play. It gives you one opening to aim for with each color, watches your chess.com and Lichess games, and counts the ones that get there. Finish the mission and the next opening on the map is uncovered.`,
+      `${SITE_NAME} teaches chess openings in the games you already play. It gives you one opening to aim for with each color, watches your chess.com and lichess.org games, and counts the ones that get there. Finish the mission and the next opening on the map is uncovered.`,
       'A free account stops after its first few openings. With a membership, every opening on the map is there to be uncovered.',
     ],
     action: { label: queued ? `Open ${SITE_NAME}` : 'Start your membership', url: `${baseUrl}${APP_PATH}` },

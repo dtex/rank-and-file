@@ -2,7 +2,7 @@
 // and games from both feed the same missions.
 export const SITES = {
   chesscom: { name: 'chess.com' },
-  lichess: { name: 'Lichess' },
+  lichess: { name: 'lichess.org' },
 }
 export const SITE_IDS = Object.keys(SITES)
 

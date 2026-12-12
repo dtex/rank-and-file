@@ -64,7 +64,7 @@ class CbOpening extends View {
             ${i.of ? html`<small class=${i.followed === i.of ? '' : 'bad'} title="Games where this came up, out of your last ${a.games} scored here">Followed in ${i.followed} of ${i.of} games</small>` : nothing}</span></li>`)}</ol>
           <div class="links caps">
             <a href=${o.links.chesscom} target="_blank" rel="noopener">Open position on chess.com</a>
-            <a href=${o.links.lichess} target="_blank" rel="noopener">Lichess explorer</a>
+            <a href=${o.links.lichess} target="_blank" rel="noopener">lichess.org explorer</a>
           </div>
         </div>
         <aside class="box">

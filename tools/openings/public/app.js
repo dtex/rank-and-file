@@ -111,7 +111,7 @@ function renderList() {
   const search = h('input', { type: 'search', placeholder: 'Find by name, alias, moves, id or ECO', value: state.filter, 'aria-label': 'Find an opening',
     oninput: (e) => { state.filter = e.target.value; renderList(); document.querySelector('.toolbar input').focus() } })
   const sort = h('select', { 'aria-label': 'Order', style: 'width:auto', onchange: (e) => { state.sort = e.target.value; renderList() } },
-    [['map', 'Map order'], ['chesscom', 'Most reached on chess.com'], ['lichess', 'Most reached on Lichess'], ['name', 'Name']]
+    [['map', 'Map order'], ['chesscom', 'Most reached on chess.com'], ['lichess', 'Most reached on lichess.org'], ['name', 'Name']]
       .map(([value, label]) => h('option', { value, selected: state.sort === value }, label)))
 
   const body = rows.map(({ o, level }) => h('tr', { class: o.id === state.selected && !state.isNew ? 'selected' : '', onclick: () => select(o.id) },
@@ -119,14 +119,14 @@ function renderList() {
       o.side ? h('span', { class: `side ${o.side}`, title: o.side === 'w' ? 'White' : 'Black' }) : null,
       h('span', { title: o.aliases.length ? `Also known as ${o.aliases.join(', ')}` : null }, o.name), ' ', h('span', { class: 'mv' }, o.moves)),
     h('td', { class: 'num', title: reachTitle(o.reach.chesscom, 'chess.com') }, percent(o.reach.chesscom)),
-    h('td', { class: 'num', title: reachTitle(o.reach.lichess, 'Lichess') }, percent(o.reach.lichess))))
+    h('td', { class: 'num', title: reachTitle(o.reach.lichess, 'lichess.org') }, percent(o.reach.lichess))))
 
   const list = document.getElementById('list')
   const scroll = list.scrollTop
   list.replaceChildren(
     h('div', { class: 'toolbar' }, search, sort, h('button', { class: 'primary', onclick: () => startNew(state.isNew ? null : state.selected) }, 'Add opening')),
     h('table', {},
-      h('thead', {}, h('tr', {}, h('th', {}, `${state.openings.length - 1} openings`), h('th', { class: 'num' }, 'chess.com'), h('th', { class: 'num' }, 'Lichess'))),
+      h('thead', {}, h('tr', {}, h('th', {}, `${state.openings.length - 1} openings`), h('th', { class: 'num' }, 'chess.com'), h('th', { class: 'num' }, 'lichess.org'))),
       h('tbody', {}, body.length ? body : h('tr', {}, h('td', { colSpan: 3, class: 'muted' }, 'Nothing matches.')))),
   )
   list.scrollTop = scroll
@@ -200,8 +200,8 @@ async function renderPreview() {
   else {
     if (p.sameAs && p.sameAs.id !== state.selected) info.push(h('p', { class: 'error' }, `${p.sameAs.name} already has this position.`))
     if (p.reach.chesscom.of || p.reach.lichess.of) {
-      info.push(h('p', {}, 'Reached in ', h('b', {}, percent(p.reach.chesscom)), ' of recent chess.com games and ', h('b', {}, percent(p.reach.lichess)), ' on Lichess.'))
-      info.push(h('p', { class: 'muted small' }, `${reachTitle(p.reach.chesscom, 'chess.com')}; ${reachTitle(p.reach.lichess, 'Lichess')}.`))
+      info.push(h('p', {}, 'Reached in ', h('b', {}, percent(p.reach.chesscom)), ' of recent chess.com games and ', h('b', {}, percent(p.reach.lichess)), ' on lichess.org.'))
+      info.push(h('p', { class: 'muted small' }, `${reachTitle(p.reach.chesscom, 'chess.com')}; ${reachTitle(p.reach.lichess, 'lichess.org')}.`))
     } else info.push(h('p', { class: 'muted' }, 'How often this is reached appears once the sample of recent games is in.'))
     const target = document.getElementById('target')
     if (target) target.placeholder = `${p.defaultTarget} (usual at this depth)`

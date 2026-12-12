@@ -11,7 +11,7 @@ export class View extends LitElement {
 export const APP_PATH = '/app'
 
 /** The sites games are read from, in the order they are listed. Keep in step with services/sites.js. */
-export const SITES = [['chesscom', 'chess.com'], ['lichess', 'Lichess']]
+export const SITES = [['chesscom', 'chess.com'], ['lichess', 'lichess.org']]
 export const siteName = (id) => SITES.find(([s]) => s === id)?.[1] ?? id
 
 const PROFILE = { chesscom: 'https://www.chess.com/member/', lichess: 'https://lichess.org/@/' }

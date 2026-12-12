@@ -62,25 +62,25 @@ const HOME_FAQ = [
   ['What is Rank and File?',
     `Rank and File is a web app that teaches chess openings through the games you already play on chess.com and lichess.org. It gives you one opening mission for White and one for Black, counts the games that reach that opening, and uncovers the next opening when a mission is complete.`],
   ['How does Rank and File work?',
-    `You sign in, enter your username on chess.com, Lichess or both, and play your normal games. Rank and File reads your finished games from those sites' public records, counts the ones that reached your mission opening, and scores how closely you followed that opening's ideas. Each completed mission uncovers a new opening on your map.`],
+    `You sign in, enter your username on chess.com, lichess.org or both, and play your normal games. Rank and File reads your finished games from those sites' public records, counts the ones that reached your mission opening, and scores how closely you followed that opening's ideas. Each completed mission uncovers a new opening on your map.`],
   ['What is an opening mission?',
     `An opening mission is a goal to reach one named opening position, with one color, in a set number of your own games. Missions need between ${TARGET_MIN} and ${TARGET_MAX} games: first moves such as 1.e4 need ${TARGET_MAX}, and deep lines that depend on your opponent need fewer. A game counts whether you win, lose or draw.`],
   ['Is Rank and File free?',
     `Yes. A free account includes ${FREE_OPENINGS} openings: the two you start with and two more that you uncover. A membership costs ${PRICE.month} a month or ${PRICE.year} a year and uncovers the rest of the ${OPENINGS} openings on the map.`],
-  ['Does Rank and File work with chess.com and Lichess?',
-    `Yes, both. Rank and File reads the finished games that chess.com and Lichess publish for your username on each site. You can follow one site or both at once, and games from both count toward the same missions.`],
-  ['Do I need an account on chess.com or Lichess to use Rank and File?',
+  ['Does Rank and File work with chess.com and lichess.org?',
+    `Yes, both. Rank and File reads the finished games that chess.com and lichess.org publish for your username on each site. You can follow one site or both at once, and games from both count toward the same missions.`],
+  ['Do I need an account on chess.com or lichess.org to use Rank and File?',
     `Yes, on at least one of them. Rank and File tracks missions against games you play there, so it needs a username with games on it. You never give Rank and File your password to either site; it reads only public game records.`],
-  ['Can I use Rank and File if I play on both chess.com and Lichess?',
+  ['Can I use Rank and File if I play on both chess.com and lichess.org?',
     `Yes. Enter both usernames in Settings and your games from the two sites are combined: they count toward the same missions and the same advice scores. Adding the second site later keeps your progress.`],
-  ['Is Rank and File allowed under chess.com and Lichess fair play rules?',
+  ['Is Rank and File allowed under chess.com and lichess.org fair play rules?',
     `Rank and File is a study aid for after your games. It reads only finished games and gives no help in a game in progress. Looking at opening advice from any source while a game is being played would break the fair play rules of both sites, so use it between games.`],
   ['Who is Rank and File for?',
     `Rank and File is for beginners and club players who want a sound opening repertoire without memorizing long lines of theory. It teaches a few ideas per opening and has you practice them in real games, one opening at a time. You must be 16 or older to have an account.`],
   ['How is Rank and File different from an opening trainer or a course?',
     `Most opening trainers drill moves against a computer. Rank and File has no drills: your own rated games are the practice, and the app measures whether you reached the opening and followed its ideas. You do not choose the next opening either; it is the one played most often on chess.com.`],
-  ['Is Rank and File affiliated with chess.com or Lichess?',
-    `No. Rank and File is independent and is not affiliated with or endorsed by chess.com or Lichess. It uses the public game records both sites make available.`],
+  ['Is Rank and File affiliated with chess.com or lichess.org?',
+    `No. Rank and File is independent and is not affiliated with or endorsed by chess.com or lichess.org. It uses the public game records both sites make available.`],
 ]
 
 const FEATURES_FAQ = [
@@ -96,14 +96,14 @@ const FEATURES_FAQ = [
     `Advice accuracy is the percentage of an opening's ideas you followed in one game. Each opening lists a few ideas, such as developing a piece or not bringing the queen out early, and every game that reaches the opening is checked against them move by move. Ideas that did not come up in a game are left out of its score.`],
   ['What is an advice mission?',
     `An advice mission is a short task to follow an opening's ideas more closely. You get one when your last ${ADVICE_WINDOW} scored games in an opening average below your target, which starts at ${THRESHOLD}%. To complete it, bring the average of your last ${ADVICE_WINDOW} games back up to the target. You can change the target, or switch advice missions off, in Settings.`],
-  ['Which of my chess.com and Lichess games count toward a mission?',
-    `By default, rated blitz, rapid and daily games count, from either site. You can add bullet, drop any time control, or include unrated games in Settings. On Lichess, correspondence games count as daily, classical as rapid and ultrabullet as bullet. Chess960 games and games that start from a set position, such as thematic tournaments, never count.`],
+  ['Which of my chess.com and lichess.org games count toward a mission?',
+    `By default, rated blitz, rapid and daily games count, from either site. You can add bullet, drop any time control, or include unrated games in Settings. On lichess.org, correspondence games count as daily, classical as rapid and ultrabullet as bullet. Chess960 games and games that start from a set position, such as thematic tournaments, never count.`],
   ['Why did one of my games not count?',
     `The game log gives a reason for every game. The usual ones are that your opponent left the line before the opening was reached, that you left it yourself, that the game ended too early, or that its time control is switched off in your settings.`],
   ['Does Rank and File use a chess engine?',
     `No. Rank and File does not run an engine on your games or rate individual moves. It checks whether a game reached an opening position and whether your moves matched that opening's written ideas.`],
   ['What data does Rank and File keep, and can I delete it?',
-    `Rank and File keeps your email address, your chess.com and Lichess usernames, the opening moves and results of your finished games, and your progress. It has no passwords, no advertising and no analytics trackers. In Settings you can download everything held about you or delete your account at once.`],
+    `Rank and File keeps your email address, your chess.com and lichess.org usernames, the opening moves and results of your finished games, and your progress. It has no passwords, no advertising and no analytics trackers. In Settings you can download everything held about you or delete your account at once.`],
 ]
 
 const PRICING_FAQ = [
@@ -133,7 +133,7 @@ function home(config) {
       <div>
         <div class="caps kicker">Opening training from your own games</div>
         <h1>Learn chess openings in the games you already play</h1>
-        <p class="stand">Rank and File gives you one opening to aim for with each color, watches your chess.com and Lichess games, and counts the ones that get there. Finish the mission and the next opening comes out of the fog.</p>
+        <p class="stand">Rank and File gives you one opening to aim for with each color, watches your chess.com and lichess.org games, and counts the ones that get there. Finish the mission and the next opening comes out of the fog.</p>
         <p class="actions">${cta()} <a class="btn" href="/features">See how it works</a></p>
         <p class="fine">Free for your first ${FREE_OPENINGS} openings. No password and no card needed.</p>
       </div>
@@ -146,7 +146,7 @@ function home(config) {
     <section class="section">
       <h2>How it works</h2>
       <ol class="steps">
-        <li><b>1</b><div><h3>Tell it where you play</h3><p>Sign in with Google, GitHub or a link sent to your email, then enter your username on chess.com, Lichess or both. Rank and File reads the finished games those sites publish for it. It never asks for a password to either.</p></div></li>
+        <li><b>1</b><div><h3>Tell it where you play</h3><p>Sign in with Google, GitHub or a link sent to your email, then enter your username on chess.com, lichess.org or both. Rank and File reads the finished games those sites publish for it. It never asks for a password to either.</p></div></li>
         <li><b>2</b><div><h3>Play your normal games</h3><p>You have one mission for White and one for Black. Every game that reaches your mission opening counts, win or lose, and is scored on how well you followed that opening's ideas.</p></div></li>
         <li><b>3</b><div><h3>Uncover the next opening</h3><p>Complete a mission and a new opening appears on your map: the one played most often on chess.com. You always study what you are most likely to face.</p></div></li>
       </ol>
@@ -182,8 +182,8 @@ function home(config) {
     </section>`
   return sitePage({
     config, path: '/',
-    title: `${SITE_NAME}: learn chess openings from your own chess.com and Lichess games`,
-    description: `${SITE_NAME} sets you one chess opening mission per color and tracks it against your own chess.com and Lichess games. Free for your first ${FREE_OPENINGS} openings.`,
+    title: `${SITE_NAME}: learn chess openings from your own chess.com and lichess.org games`,
+    description: `${SITE_NAME} sets you one chess opening mission per color and tracks it against your own chess.com and lichess.org games. Free for your first ${FREE_OPENINGS} openings.`,
     body, share: SHARE,
     data: [
       organization(config),
