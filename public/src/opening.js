@@ -1,5 +1,5 @@
 import { html, nothing } from 'lit'
-import { View, accuracy, adviceDetail, api, board, day, resultWord, sideName, tile } from './lib.js'
+import { View, accuracy, adviceDetail, api, board, day, footer, resultWord, sideName, tile } from './lib.js'
 
 /** The games "Your record here" can be narrowed to, once the mission is complete. */
 const PERIODS = [['all', 'All games'], ['before', 'Before'], ['after', 'After']]
@@ -155,7 +155,7 @@ class CbOpening extends View {
                 <td>${resultWord[g.result]}</td></tr>`)}
             </table></div></div>`
         : nothing}
-    </article></div>`
+    </article>${footer()}</div>`
   }
 }
 customElements.define('cb-opening', CbOpening)

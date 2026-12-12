@@ -1,6 +1,6 @@
 // Signing in, the consent step, first-time setup, and the account section of Settings.
 import { html, nothing } from 'lit'
-import { APP_PATH, SITES, TAGLINE, View, api, wordmark } from './lib.js'
+import { APP_PATH, SITES, TAGLINE, View, api, footer, wordmark } from './lib.js'
 
 const LOGIN_ERRORS = {
   'no-email': 'That account has no verified email address, which Rank and File needs. Verify it there, or use an email link.',
@@ -14,7 +14,7 @@ const legal = html`<a href="/terms" target="_blank" rel="noopener">Terms of Use<
 
 /** A centered card for the screens shown before the app itself. */
 const gate = (body) => html`<div class="page gate"><div class="form">
-  <div class="head">${wordmark('/')}<div class="tagline">${TAGLINE}</div></div>${body}</div></div>`
+  <div class="head">${wordmark('/')}<div class="tagline">${TAGLINE}</div></div>${body}</div>${footer()}</div>`
 
 class CbLogin extends View {
   static properties = { error: {}, options: { state: true }, email: { state: true }, sent: { state: true }, busy: { state: true }, problem: { state: true } }

@@ -1,5 +1,5 @@
 import { html, nothing } from 'lit'
-import { SITES, THEMES, View, api, getTheme, setTheme } from './lib.js'
+import { SITES, THEMES, View, api, footer, getTheme, setTheme } from './lib.js'
 import './plan.js'
 
 const LABEL = { bullet: 'Bullet', blitz: 'Blitz', rapid: 'Rapid', daily: 'Daily' }
@@ -88,7 +88,7 @@ class CbSettings extends View {
       </div>
       <div class="form"><h3>Membership</h3><cb-plan full .plan=${{ ...this.me?.plan, ...this.data.plan }}></cb-plan></div>
       <cb-account .me=${this.me}></cb-account>
-    </div></div>`
+    </div>${footer()}</div>`
   }
 }
 customElements.define('cb-settings', CbSettings)

@@ -1,5 +1,5 @@
 import { html, nothing } from 'lit'
-import { View, accuracy, adviceDetail, api, day, resultWord, sideName, siteName, verdict } from './lib.js'
+import { View, accuracy, adviceDetail, api, day, footer, resultWord, sideName, siteName, verdict } from './lib.js'
 
 const FILTERS = [
   ['all', 'All', () => true],
@@ -89,6 +89,7 @@ class CbGames extends View {
         : html`<p class="muted" style="margin-top:16px">${this.filter === 'all'
             ? 'No games yet. A game appears here a few minutes after you finish it.'
             : 'No games match this filter.'}</p>`}
+      ${footer()}
     </div>`
   }
 }

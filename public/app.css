@@ -410,6 +410,11 @@ button.link .acc { font: 600 15px var(--text); letter-spacing: 0; }
 .foot nav { display: flex; justify-content: center; gap: 12px 30px; flex-wrap: wrap; margin-bottom: 12px; }
 .foot a { text-decoration: none; }
 .foot p { font-style: italic; font-size: 15px; margin: 0; }
+.foot .copy { font-style: normal; margin-top: 8px; }
+/* In the app the footer ends the page that scrolls, inside its margins. The openings screen has no room for one: its sidebar ends with the same links. */
+.page > .foot { margin: 60px auto 0; padding-bottom: 0; }
+.gate { grid-template-rows: 1fr auto; }
+.gate > .foot { width: 100%; margin-top: 40px; }
 
 /* The landing page: the name alone above, one form, and sections that all lead back to it. */
 .landing .mast { border-bottom: 3px solid var(--ink); margin: 0 40px; padding: 14px 0 12px; }
