@@ -87,6 +87,10 @@ class CbSettings extends View {
         </div>
       </div>
       <div class="form"><h3>Membership</h3><cb-plan full .plan=${{ ...this.me?.plan, ...this.data.plan }}></cb-plan></div>
+      ${this.me?.admin
+        ? html`<div class="form"><h3>Admin</h3><p class="muted" style="margin:0">Campaigns and sign-ups, accounts, members and gifts.</p>
+            <div><a class="btn" href="#admin">Open the admin screens</a></div></div>`
+        : nothing}
       <cb-account .me=${this.me}></cb-account>
     </div>${footer()}</div>`
   }

@@ -147,6 +147,18 @@ List admin email addresses in `ADMIN_ACCOUNTS`, separated by commas. An admin wh
 opening on the map or in the outline gets that opening's full study page without uncovering it. From there they can
 carry on to the hidden openings beyond it.
 
+An admin's Settings also has a button to the admin screens (`/app#admin`), which do in the app what
+the `npm run` scripts do from a shell:
+
+- **Marketing**: campaigns with the click-throughs and sign-ups each brought and what each cost, every combination of landing page and
+  parameters seen (see Where sign-ups come from), and the mailing list `npm run marketing-list` prints, as a download.
+- **Users**: every account with its plan, usernames, when it was last active and where it came from;
+  gifts waiting to be used and memberships overdue or set to end; and gifting or revoking a
+  membership, as `npm run gift` does.
+
+These screens show other people's addresses and usernames, so keep `ADMIN_ACCOUNTS` short. Their API
+is under `/api/admin` and refuses everyone else.
+
 ## Editing the openings
 
 `npm run openings` starts a separate editor at http://localhost:3211 for `data/tree.json`. It is not
@@ -204,7 +216,20 @@ optional. `npm run ads` writes each ad's link with them filled in. When the page
 account, they are kept on it in `users.came_from` as `{ landing, source, medium, campaign, ad }`,
 together with the page. They travel with the emailed link, not in a cookie, so they survive the link
 being opened on another device. Only a new account is marked: a later ad never rewrites how someone
-first arrived, and an account made by signing in from the app has none. To count them:
+first arrived, and an account made by signing in from the app has none.
+
+An admin sees the totals on the Marketing screen (see Admins), and can define campaigns there: a
+name for a landing page and a set of parameters, which also gives the link to put behind the ads.
+A campaign can also have a budget in dollars, a start day and a length in days.
+
+The landing page reports each time it is opened (`POST /lp/visit`, from `public/lp.js`), and
+`landing_visits` keeps a total for each day, page and set of parameters: a count, with nothing about
+the visitor. A reload is not counted again. Those are a campaign's click-throughs. Its cost per click
+and cost per account divide what it has spent so far by its click-throughs and its sign-ups: the
+budget spread evenly over its days, or the whole budget when it has no length. Sign-ups from before
+click-throughs were counted have none to go with them.
+
+To count sign-ups yourself:
 
 ```sql
 select came_from->>'source' as source, came_from->>'campaign' as campaign, came_from->>'ad' as ad, count(*)

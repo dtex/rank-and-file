@@ -25,8 +25,11 @@ const newToken = () => randomBytes(32).toString('base64url')
 export const normalizeEmail = (s) => String(s ?? '').trim().toLowerCase()
 export const isEmail = (s) => s.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s)
 
+/** A parameter's value as it is kept: plain characters only, and not long. */
+export const cleanParam = (value) => String(value ?? '').replace(/[^\w .-]/g, '').trim().slice(0, 100)
+
 /** The parameters an ad puts on a landing page's address, and what each is kept as. */
-const AD_PARAMS = { utm_source: 'source', utm_medium: 'medium', utm_campaign: 'campaign', utm_content: 'ad' }
+export const AD_PARAMS = { utm_source: 'source', utm_medium: 'medium', utm_campaign: 'campaign', utm_content: 'ad' }
 
 /**
  * Where a sign-up came from, read from the address of the landing page it was made on, such as
@@ -45,7 +48,7 @@ export function cameFrom(page) {
   if (!/^\/lp\/[a-z0-9-]{1,60}$/.test(url.pathname)) return null
   const out = { landing: url.pathname }
   for (const [param, key] of Object.entries(AD_PARAMS)) {
-    const value = (url.searchParams.get(param) ?? '').replace(/[^\w .-]/g, '').trim().slice(0, 100)
+    const value = cleanParam(url.searchParams.get(param))
     if (value) out[key] = value
   }
   return out

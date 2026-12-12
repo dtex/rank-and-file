@@ -16,6 +16,7 @@ import authRoutes, { SESSION_COOKIE, sessionCookie } from './routes/auth.js'
 import billingRoutes, { stripeWebhook } from './routes/billing.js'
 import legalRoutes from './routes/legal.js'
 import missionRoutes from './routes/missions.js'
+import adminRoutes from './routes/admin.js'
 import settingsRoutes from './routes/settings.js'
 import siteRoutes from './routes/site.js'
 import syncRoutes from './routes/sync.js'
@@ -108,6 +109,7 @@ export function buildApp({ pool, config = loadConfig(), fetchImpl = fetch, maile
     api.register(syncRoutes)
     api.register(settingsRoutes)
     api.register(missionRoutes)
+    api.register(adminRoutes)
   })
   return app
 }

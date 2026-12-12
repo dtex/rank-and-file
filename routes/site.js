@@ -1,9 +1,10 @@
 // The marketing site: home, features and pricing, plus robots.txt and the sitemap.
 // Every figure quoted here comes from the code that enforces it, so the pages cannot drift from the app.
 import { readFileSync } from 'node:fs'
+import { recordVisit } from '../services/admin.js'
 import { ADVICE_WINDOW } from '../services/advice.js'
 import { FREE_OPENINGS } from '../services/missions.js'
-import { APP_PATH, ICON_TAGS, NAV, SITE_NAME, TAGLINE, boardHtml, esc, faq, pipsHtml, schemaIds, shareTags, sitePage } from '../services/site.js'
+import { APP_PATH, BETA_PATH, ICON_TAGS, NAV, SITE_NAME, TAGLINE, boardHtml, esc, faq, pipsHtml, schemaIds, shareTags, sitePage } from '../services/site.js'
 import { EARLY_PLACES, EARLY_PRICE, FULL_PRICE, earlyPlaces, priceFor } from '../services/pricing.js'
 import { DEFAULT_SETTINGS } from '../services/store.js'
 import { TREE_FILE, targetFor } from '../services/tree.js'
@@ -202,7 +203,6 @@ function home(config) {
 // page in Brand-o-Matic, laid out as its wireframe draws it (comps/lp-wireframe.html), with the
 // figures taken from the code like every other page here. It has one action, its form, which sends
 // the same sign-in link the app does (public/lp.js).
-const BETA_PATH = '/lp/early-beta'
 
 const BETA_FAQ = [
   ['Does Rank and File need my chess.com or lichess.org password?',
@@ -462,6 +462,13 @@ export default async function siteRoutes(app) {
   const betaPage = earlyBeta(config)
   app.get(BETA_PATH, async (req, reply) => (
     priceFor(await earlyPlaces(pool)).early ? html(reply, betaPage) : reply.redirect('/pricing', 302)))
+
+  // A landing page says it was opened, so the Marketing screen can count click-throughs (public/lp.js).
+  // Body: { page }: its address, with the parameters the ad put on it. Only a day's total is kept.
+  app.post('/lp/visit', { config: { rateLimit: { max: 30, timeWindow: '1 minute' } } }, async (req, reply) => {
+    await recordVisit(pool, req.body?.page)
+    return reply.code(204).send()
+  })
 
   // The app is one static page. Its icons and share tags are written in here, because they need the site's address.
   const appPage = readFileSync(new URL('../public/app.html', import.meta.url), 'utf8')
