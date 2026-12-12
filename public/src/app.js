@@ -6,6 +6,7 @@ import './settings.js'
 import './games.js'
 import './opening.js'
 import './account.js'
+import './admin.js'
 
 const TABS = [['missions', 'Missions'], ['openings', 'Openings'], ['games', 'Games'], ['settings', 'Settings']]
 const SYNC_EVERY_MS = 5 * 60 * 1000
@@ -36,6 +37,8 @@ class CbApp extends View {
     if (h.startsWith('opening-')) return { name: 'opening', id: h.slice(8) }
     // #map was the map's own screen before it moved to Openings; old links still land there.
     if (h === 'map') return { name: 'openings' }
+    // The admin screens, reached from Settings. The server refuses anyone who is not an admin.
+    if (h === 'admin' || h.startsWith('admin-')) return { name: 'admin', section: h === 'admin-users' ? 'users' : 'marketing' }
     // Anything else, the bare address included, opens on Missions.
     return { name: TABS.some(([t]) => t === h) ? h : 'missions' }
   }
@@ -236,6 +239,8 @@ class CbApp extends View {
     switch (this.route.name) {
       case 'settings':
         return html`<cb-settings .me=${this.me}></cb-settings>`
+      case 'admin':
+        return html`<cb-admin .section=${this.route.section}></cb-admin>`
       case 'games':
         return html`<cb-games .version=${this.version}></cb-games>`
       case 'opening':
@@ -253,7 +258,7 @@ class CbApp extends View {
     if (!this.me) return html`<cb-login .error=${this.loginError}></cb-login>`
     if (this.me.needsConsent) return html`<cb-consent .me=${this.me}></cb-consent>`
     if (!this.me.username) return html`<cb-welcome></cb-welcome>`
-    const tab = this.route.name === 'opening' ? 'openings' : this.route.name
+    const tab = { opening: 'openings', admin: 'settings' }[this.route.name] ?? this.route.name
     return html`
       <header class="mast">
         <div class="dl caps">

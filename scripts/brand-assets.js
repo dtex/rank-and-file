@@ -95,7 +95,7 @@ function cardSvg() {
     `<text x="1130" y="106" text-anchor="end" font-family="${CAPS}" font-weight="700" font-size="17" letter-spacing="2.38" fill="${C.muted}">${TAGLINE.toUpperCase()}</text>` +
     `<rect x="70" y="138" width="1060" height="5" fill="${C.ink}"/>${row}` +
     `<rect x="70" y="536" width="1060" height="1.5" fill="${C.ink}"/>` +
-    `<text x="70" y="584" font-family="${TEXT}" font-style="italic" font-size="30" fill="${C.ink}">One opening at a time, from your own chess.com and Lichess games.</text></svg>`
+    `<text x="70" y="584" font-family="${TEXT}" font-style="italic" font-size="30" fill="${C.ink}">One opening at a time, from your own chess.com and lichess.org games.</text></svg>`
 }
 
 const tmp = mkdtempSync(path.join(tmpdir(), 'rf-brand-'))

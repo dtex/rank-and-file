@@ -338,7 +338,7 @@ test('signing in with chess.com or Lichess gives the username to follow there, a
   }
   let me = await signedIn('lichess', fakeProvider({}, { account: { id: `l-${email}`, username: 'DBuck' }, email: { email } }))
   assert.deepEqual(me.usernames, { chesscom: '', lichess: 'DBuck' })
-  assert.equal(me.username, 'DBuck on Lichess', 'so the app does not ask where they play')
+  assert.equal(me.username, 'DBuck on lichess.org', 'so the app does not ask where they play')
 
   // The same person, later, with chess.com: that username joins the first.
   me = await signedIn('chesscom', fakeProvider({ id_token: idToken({ aud: 'cc-id', sub: `cc-${email}`, email, email_verified: true, preferred_username: 'donovan' }) }))
@@ -428,7 +428,7 @@ test('Apple gets a secret signed with the key, and its form POST is handed on to
 test('the privacy policy names the providers that are switched on', async () => {
   const { app } = await testApp({ env: ALL_PROVIDERS })
   const page = (await app.inject({ url: '/privacy' })).body
-  assert.match(page, /Chess\.com, Lichess, Google, Microsoft, Facebook, GitHub, LinkedIn or X/)
+  assert.match(page, /Chess\.com, lichess\.org, Google, Microsoft, Facebook, GitHub, LinkedIn or X/)
   assert.doesNotMatch(page, /<b>Apple<\/b>/)
   const bare = await testApp({ env: { GOOGLE_CLIENT_ID: '', GITHUB_CLIENT_ID: '' } })
   assert.doesNotMatch((await bare.app.inject({ url: '/privacy' })).body, /GitHub/)

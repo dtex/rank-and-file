@@ -1,7 +1,7 @@
 // The Missions screen, where the app opens: the opening being worked on for each color,
 // any advice missions running beside them, and the parked missions that can be resumed.
 import { html, nothing } from 'lit'
-import { View, board, pips, sideName, switchMission } from './lib.js'
+import { View, board, footer, pips, sideName, switchMission } from './lib.js'
 
 class CbMissions extends View {
   static properties = {
@@ -74,7 +74,7 @@ class CbMissions extends View {
               <span><a href="#opening-${p.id}"><b>${p.name}</b></a> as ${sideName(p.side)}, ${p.count} of ${p.target}</span>
               <button class="link" ?disabled=${this.busy} @click=${() => this.resume(p.id)}>Resume</button></div>`)}`
         : nothing}
-    </div></div>`
+    </div>${footer()}</div>`
   }
 }
 customElements.define('cb-missions', CbMissions)

@@ -1,6 +1,6 @@
 // Signing in, the consent step, first-time setup, and the account section of Settings.
 import { html, nothing } from 'lit'
-import { APP_PATH, SITES, TAGLINE, View, api, wordmark } from './lib.js'
+import { APP_PATH, SITES, TAGLINE, View, api, footer, wordmark } from './lib.js'
 
 const LOGIN_ERRORS = {
   'no-email': 'That account has no verified email address, which Rank and File needs. Verify it there, or use an email link.',
@@ -14,7 +14,7 @@ const legal = html`<a href="/terms" target="_blank" rel="noopener">Terms of Use<
 
 /** A centered card for the screens shown before the app itself. */
 const gate = (body) => html`<div class="page gate"><div class="form">
-  <div class="head">${wordmark('/')}<div class="tagline">${TAGLINE}</div></div>${body}</div></div>`
+  <div class="head">${wordmark('/')}<div class="tagline">${TAGLINE}</div></div>${body}</div>${footer()}</div>`
 
 class CbLogin extends View {
   static properties = { error: {}, options: { state: true }, email: { state: true }, sent: { state: true }, busy: { state: true }, problem: { state: true } }
@@ -52,7 +52,7 @@ class CbLogin extends View {
     }
     return gate(html`
       <div><h2>Sign in</h2>
-        <p class="muted" style="margin-top:6px">Opening missions tracked against your chess.com and Lichess games. There is no password: use an account you already have, or a link sent to your email.</p></div>
+        <p class="muted" style="margin-top:6px">Opening missions tracked against your chess.com and lichess.org games. There is no password: use an account you already have, or a link sent to your email.</p></div>
       ${this.problem ? html`<p style="color:var(--bad);margin:0" role="alert">${this.problem}</p>` : nothing}
       ${this.options.providers.length
         ? html`<div class="stack">${this.options.providers.map((p) => html`<a class="btn wide" href="/auth/${p.id}/start">Continue with ${p.name}</a>`)}</div>
@@ -186,7 +186,7 @@ class CbWelcome extends View {
   render() {
     return gate(html`
       <div><h2>Where do you play?</h2>
-        <p class="muted" style="margin-top:6px">Rank and File reads your finished games from the public records of chess.com and Lichess. Give your username on one or both; it never asks for a password to either.</p></div>
+        <p class="muted" style="margin-top:6px">Rank and File reads your finished games from the public records of chess.com and lichess.org. Give your username on one or both; it never asks for a password to either.</p></div>
       <form class="stack" @submit=${(e) => this.save(e)}>
         ${SITES.map(([id, name]) => html`<label>${name} username
           <input id="welcome-username-${id}" type="text" .value=${this.usernames[id] ?? ''} autocomplete="off" spellcheck="false" @input=${(e) => (this.usernames[id] = e.target.value.trim())}>
@@ -199,7 +199,7 @@ class CbWelcome extends View {
 customElements.define('cb-welcome', CbWelcome)
 
 const METHOD = {
-  chesscom: 'Chess.com', lichess: 'Lichess', google: 'Google', apple: 'Apple', microsoft: 'Microsoft',
+  chesscom: 'Chess.com', lichess: 'lichess.org', google: 'Google', apple: 'Apple', microsoft: 'Microsoft',
   facebook: 'Facebook', github: 'GitHub', linkedin: 'LinkedIn', x: 'X', email: 'Email link',
 }
 

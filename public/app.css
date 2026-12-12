@@ -220,6 +220,18 @@ table { border-collapse: collapse; width: 100%; font-size: 15px; }
 th, td { text-align: left; padding: 8px 14px 8px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
 th { color: var(--muted); white-space: nowrap; border-bottom: 1px solid var(--ink); border-top: 3px solid var(--ink); padding-top: 7px; }
 td.nw { white-space: nowrap; }
+/* the admin screens */
+.figs td.n, .figs th.n { text-align: right; font-variant-numeric: tabular-nums; }
+.admin > .seg { margin-top: 14px; }
+.seg .btn + .btn { border-left: 0; }
+.seg .btn[aria-current="page"] { background: var(--ink); color: var(--bg); }
+.admin .rule { margin-bottom: 14px; }
+.admin .link-text { font-size: 14px; color: var(--muted); word-break: break-all; }
+.admin .warn { color: var(--bad); }
+.admin .notice { margin-inline: 0; }
+.form select { font: 400 17px var(--text); padding: 8px 10px; border: 1px solid var(--ink); border-radius: 0; background: var(--bg); color: var(--ink); width: 100%; margin-top: 6px; }
+.form .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.form .hint { display: block; font-weight: 400; font-size: 14px; margin-top: 4px; }
 .filters { display: flex; gap: 8px 24px; flex-wrap: wrap; margin-top: 18px; }
 button.chip { font: 700 11px/1.3 var(--caps); letter-spacing: .14em; text-transform: uppercase; border: 0; padding: 0 0 3px; color: var(--muted); }
 button.chip:hover { background: none; color: var(--ink); }
@@ -291,7 +303,7 @@ figcaption b { font: 700 11px var(--caps); letter-spacing: .14em; text-transform
 .form { border-top: 3px solid var(--ink); padding-top: 16px; margin-top: 34px; max-width: 560px; display: grid; gap: 18px; }
 .page > div > .form, .page > div > cb-account { margin-inline: 0; }
 .form label { display: block; font-weight: 600; }
-.form input[type=text], .form input[type=number], .form input[type=email] { font: 400 17px var(--text); padding: 8px 10px; border: 1px solid var(--ink); border-radius: 0; background: var(--bg); color: var(--ink); width: 100%; margin-top: 6px; }
+.form input[type=text], .form input[type=number], .form input[type=email], .form input[type=date] { font: 400 17px var(--text); padding: 8px 10px; border: 1px solid var(--ink); border-radius: 0; background: var(--bg); color: var(--ink); width: 100%; margin-top: 6px; }
 .form input[type=checkbox], .form input[type=radio] { accent-color: var(--ink); width: 16px; height: 16px; }
 .form h3 { font: 700 11px/1.3 var(--caps); letter-spacing: .14em; text-transform: uppercase; }
 .form .check { display: flex; gap: 9px; align-items: baseline; font-weight: 400; margin-top: 6px; }
@@ -410,6 +422,11 @@ button.link .acc { font: 600 15px var(--text); letter-spacing: 0; }
 .foot nav { display: flex; justify-content: center; gap: 12px 30px; flex-wrap: wrap; margin-bottom: 12px; }
 .foot a { text-decoration: none; }
 .foot p { font-style: italic; font-size: 15px; margin: 0; }
+.foot .copy { font-style: normal; margin-top: 8px; }
+/* In the app the footer ends the page that scrolls, inside its margins. The openings screen has no room for one: its sidebar ends with the same links. */
+.page > .foot { margin: 60px auto 0; padding-bottom: 0; }
+.gate { grid-template-rows: 1fr auto; }
+.gate > .foot { width: 100%; margin-top: 40px; }
 
 /* The landing page: the name alone above, one form, and sections that all lead back to it. */
 .landing .mast { border-bottom: 3px solid var(--ink); margin: 0 40px; padding: 14px 0 12px; }

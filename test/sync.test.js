@@ -101,7 +101,7 @@ test('a site that fails stays behind, and the other moves on', async () => {
   const api = fakeSites({ chesscom: chesscomSide(), lichess: [liRaw('g1', T + 300)], lichessStatus: 503 })
 
   const first = await runSync({ store, fetchImpl: api.impl })
-  assert.match(first.problem, /Lichess returned 503/)
+  assert.match(first.problem, /lichess\.org returned 503/)
   assert.equal(first.lengthened, 3)
   let p = await store.loadProgress()
   assert.equal(p.movesStored.chesscom, MAX_PLIES)

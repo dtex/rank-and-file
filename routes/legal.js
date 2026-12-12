@@ -9,7 +9,7 @@ import { esc, sitePage } from '../services/site.js'
 import { PROVIDERS } from '../services/auth/providers/index.js'
 
 // Signing in with a site games are read from also tells us the username there (routes/auth.js).
-const SITE_NAMES_SET = new Set(['Chess.com', 'Lichess'])
+const SITE_NAMES_SET = new Set(['Chess.com', 'lichess.org'])
 
 /** "a, b or c" */
 const join = (items, word) => (items.length < 3 ? items.join(` ${word} `) : `${items.slice(0, -1).join(', ')} ${word} ${items.at(-1)}`)
@@ -44,7 +44,7 @@ export default async function legalRoutes(app) {
       <tr><th>What</th><th>Why</th><th>Legal basis (GDPR)</th></tr>
       <tr><td>Your email address</td><td>To sign you in, to match your sign-in methods to one account, and to send sign-in links</td><td>Needed to provide the service</td></tr>
       ${signIn.length ? `<tr><td>Your account id at ${signInOr}, if you sign in with ${signIn.length > 1 ? 'one of them' : 'it'}</td><td>To recognize you when you sign in again</td><td>Needed to provide the service</td></tr>` : ''}
-      <tr><td>Your username on chess.com, on Lichess, or both, and the finished games those sites publish for it (moves of the opening, result, date, time control, and both players’ usernames and ratings)</td><td>To track your opening missions and score your games</td><td>Needed to provide the service</td></tr>
+      <tr><td>Your username on chess.com, on lichess.org, or both, and the finished games those sites publish for it (moves of the opening, result, date, time control, and both players’ usernames and ratings)</td><td>To track your opening missions and score your games</td><td>Needed to provide the service</td></tr>
       <tr><td>The same games, counted together with every other player’s</td><td>To decide which openings, replies and plans to write lessons for next. We use only totals, such as how often a reply is played and how players score against it. No username, rating or single game appears in them, and a move met by fewer than 3 players is left out</td><td>Legitimate interest</td></tr>
       <tr><td>If you signed up on a page one of our ads led to: which page, and which ad, campaign and site sent you there</td><td>To know which of our ads bring people to Rank and File. It is read from the address of that page when you sign up; nothing is stored in your browser for it, and nothing is sent back to the site the ad was on</td><td>Legitimate interest</td></tr>
       <tr><td>Your settings, missions and progress</td><td>To run the app for you</td><td>Needed to provide the service</td></tr>
@@ -67,7 +67,7 @@ export default async function legalRoutes(app) {
       <li><b>Google</b>: delivers our email${config.providers.google ? ', and signs you in if you choose Google. We ask Google only for your email address' : ''}.</li>
       ${signIn.filter((name) => name !== 'Google').map((name) => `<li><b>${name}</b>: signs you in if you choose ${name}. We ask ${name} only for your email address${SITE_NAMES_SET.has(name) ? ' and your username there' : ''}.</li>`).join('\n      ')}
       <li><b>Stripe</b>: takes payment if you subscribe, and receives your email address for receipts.</li>
-      <li><b>chess.com</b> and <b>Lichess</b>: we ask each site’s public API for the games of the username you give us for it. A site you give no username for is never contacted about you.</li>
+      <li><b>chess.com</b> and <b>lichess.org</b>: we ask each site’s public API for the games of the username you give us for it. A site you give no username for is never contacted about you.</li>
       <li>The company that hosts our server.</li>
     </ul>
     <p><b>We do not sell your personal information, and we do not share it for advertising.</b> There are no advertising or analytics trackers on this site.</p>
@@ -90,7 +90,7 @@ export default async function legalRoutes(app) {
     <p>Wherever you live, you can do the following yourself in Settings, at no cost:</p>
     <ul>
       <li><b>See and take your data</b>: “Download my data” gives you everything we hold on your account as a file.</li>
-      <li><b>Correct it</b>: change your email address or your chess.com and Lichess usernames.</li>
+      <li><b>Correct it</b>: change your email address or your chess.com and lichess.org usernames.</li>
       <li><b>Delete it</b>: “Delete account” removes your account and everything in it at once, ends any membership, and asks Stripe to remove you as a customer.</li>
       <li><b>Withdraw consent</b> to marketing email.</li>
     </ul>
@@ -107,9 +107,9 @@ export default async function legalRoutes(app) {
     <p>These terms are an agreement between you and ${operator} (“we”) for using Rank and File. Contact: ${contact}.</p>
 
     <h2>The service</h2>
-    <p>Rank and File gives you opening missions and tracks them against the finished games that chess.com and Lichess publish for the usernames you give us.
+    <p>Rank and File gives you opening missions and tracks them against the finished games that chess.com and lichess.org publish for the usernames you give us.
       It is a study aid for after your games. Do not consult it during a game: that would break the fair play rules of both sites.
-      Rank and File is not affiliated with or endorsed by chess.com or Lichess.</p>
+      Rank and File is not affiliated with or endorsed by chess.com or lichess.org.</p>
 
     <h2>Your account</h2>
     <p>You must be 16 or older. You sign in with ${join([...signIn, 'a link sent to your email'], 'or')}; keep access to that email account secure, because it opens your Rank and File account.
@@ -132,10 +132,10 @@ export default async function legalRoutes(app) {
       In its last ${GIFT_RENEW_DAYS} days you can subscribe, and you are not charged until the gift ends.</p>
 
     <h2>Fair use</h2>
-    <p>Do not try to get at other people’s data, disrupt the service, or use it to break the rules of chess.com or Lichess. We may suspend an account that does.</p>
+    <p>Do not try to get at other people’s data, disrupt the service, or use it to break the rules of chess.com or lichess.org. We may suspend an account that does.</p>
 
     <h2>Availability and liability</h2>
-    <p>Rank and File depends on the public data of chess.com and Lichess and is provided as it is, without a promise that it will always be available or free of mistakes.
+    <p>Rank and File depends on the public data of chess.com and lichess.org and is provided as it is, without a promise that it will always be available or free of mistakes.
       To the extent the law allows, our liability to you is limited to what you paid us in the 12 months before the claim. Nothing here limits rights you have as a consumer that cannot be limited.</p>
 
     <h2>Ending</h2>

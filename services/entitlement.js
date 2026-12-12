@@ -52,6 +52,26 @@ async function entitlement(pool, user, billing) {
   return { ...FREE_PLAN, billing }
 }
 
+/** True when this address has a gift waiting or running, so another one starts after it. */
+export async function hasGift(pool, email) {
+  const { rows } = await pool.query(
+    'select 1 from gifts where email = $1 and revoked_at is null and (redeemed_by is null or expires_at > now()) limit 1', [email])
+  return rows.length > 0
+}
+
+/**
+ * Every gift, oldest first, with where it stands: 'waiting' to be used, 'active', 'ended' or 'revoked'.
+ * Dates are unix seconds; `until` is when an active gift ends or an ended one did.
+ */
+export async function listGifts(pool) {
+  const { rows } = await pool.query(
+    `select id, email, days, note, extract(epoch from created_at)::int as granted, extract(epoch from redeemed_at)::int as started,
+            extract(epoch from expires_at)::int as until, extract(epoch from revoked_at)::int as revoked
+     from gifts order by created_at, id`)
+  const now = Date.now() / 1000
+  return rows.map((g) => ({ ...g, status: g.revoked ? 'revoked' : !g.started ? 'waiting' : g.until < now ? 'ended' : 'active' }))
+}
+
 export async function grantGift(pool, { email, days = 365, note = null }) {
   const { rows } = await pool.query('insert into gifts (email, days, note) values ($1, $2, $3) returning id', [email, days, note])
   return rows[0].id

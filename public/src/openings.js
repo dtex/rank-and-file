@@ -4,7 +4,7 @@
 import { html, nothing } from 'lit'
 import './map.js'
 import './plan.js'
-import { View, accuracy, api, pips, resultVerb, sideName, verdict } from './lib.js'
+import { COPYRIGHT, View, accuracy, api, pips, resultVerb, sideName, verdict } from './lib.js'
 
 /** Screens this wide or narrower count as mobile. Matches the phone layout in app.css. */
 const MOBILE = window.matchMedia('(max-width: 860px)')
@@ -212,7 +212,7 @@ class CbOpenings extends View {
           : html`<p class="fine">Nothing yet. Games you finish from now on show up here after a sync.</p>`}
       </div>
       <div class="fine">${s.totals.uncovered} of ${s.totals.openings} openings uncovered, ${s.totals.done} complete.<br>
-        <a href="/privacy" target="_blank" rel="noopener">Privacy</a> · <a href="/terms" target="_blank" rel="noopener">Terms</a></div>
+        <a href="/privacy" target="_blank" rel="noopener">Privacy</a> · <a href="/terms" target="_blank" rel="noopener">Terms</a> · ${COPYRIGHT}</div>
     </aside>`
   }
 

@@ -18,7 +18,7 @@ import { gameKeys } from '../../services/matcher.js'
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 export const SAMPLE_FILE = path.join(HERE, '.cache', 'sample.json')
 
-export const SITES = { chesscom: 'chess.com', lichess: 'Lichess' }
+export const SITES = { chesscom: 'chess.com', lichess: 'lichess.org' }
 /** Games wanted from each site. */
 export const TARGET_GAMES = 1500
 /** Newest games taken from one player. Kept small so nobody's own repertoire weighs much. */
@@ -72,7 +72,7 @@ async function jsonLines(res, limit) {
 export async function lichessArenas({ target = TARGET_GAMES, now = Date.now(), fetchImpl = fetch, onProgress = () => {} }, { trimGame, isFinished }) {
   const headers = { 'User-Agent': USER_AGENT(), Accept: 'application/x-ndjson' }
   const listed = await fetchImpl('https://lichess.org/api/tournament', { headers: { ...headers, Accept: 'application/json' } })
-  if (!listed.ok) throw new Error(`Lichess returned ${listed.status} for its list of tournaments`)
+  if (!listed.ok) throw new Error(`lichess.org returned ${listed.status} for its list of tournaments`)
   const arenas = ((await listed.json()).finished ?? [])
     .filter((t) => t.variant?.key === 'standard' && t.rated && SPEED_ORDER.includes(t.perf?.key))
     .sort((a, b) => SPEED_ORDER.indexOf(a.perf.key) - SPEED_ORDER.indexOf(b.perf.key) || b.nbPlayers - a.nbPlayers)
@@ -81,7 +81,7 @@ export async function lichessArenas({ target = TARGET_GAMES, now = Date.now(), f
   for (const arena of arenas) {
     if (games.size >= target) break
     const res = await fetchImpl(`https://lichess.org/api/tournament/${arena.id}/games?tags=false&clocks=false&evals=false&opening=false`, { headers })
-    if (res.status === 429) throw new Error('Lichess is rate limiting requests. Wait a minute and refresh again.')
+    if (res.status === 429) throw new Error('lichess.org is rate limiting requests. Wait a minute and refresh again.')
     if (!res.ok) continue
     for (const raw of await jsonLines(res, Math.min(share, target - games.size))) {
       if (!isFinished(raw, now)) continue

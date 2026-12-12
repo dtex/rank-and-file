@@ -117,7 +117,7 @@ test('games from both sites are pulled together, and one site failing does not l
   }
   const down = await pullGames({ store, settings, fetchImpl: fakeSites({ chesscom: { '2025-10': [cc] }, lichessStatus: 429 }).impl })
   assert.deepEqual(down.added.map((g) => g.uuid), ['cc1'])
-  assert.match(down.problem, /Lichess is rate limiting/)
+  assert.match(down.problem, /lichess\.org is rate limiting/)
 
   const up = await pullGames({ store, settings, fetchImpl: fakeSites({ chesscom: { '2025-10': [cc] }, lichess: [raw()] }).impl })
   assert.deepEqual(up.added.map((g) => g.uuid), ['lichess:abcd1234'])
@@ -135,13 +135,13 @@ test('either site is enough to start; adding one keeps progress, changing one st
   assert.equal((await c.put('/api/settings', { ...base, usernames: { lichess: 'not a name' } })).statusCode, 400)
 
   assert.equal((await c.put('/api/settings', { ...base, usernames: { lichess: 'dtex' } })).statusCode, 200)
-  assert.equal((await c.get('/api/me')).json().username, 'dtex on Lichess')
+  assert.equal((await c.get('/api/me')).json().username, 'dtex on lichess.org')
   assert.equal((await c.get('/api/state')).statusCode, 200)
 
   const both = await c.put('/api/settings', { ...base, usernames: { chesscom: 'dtexus', lichess: 'DTEX' } })
   assert.equal(both.statusCode, 200, 'adding a site, or changing only the capitals, needs no reset')
   const shown = (await c.get('/api/state')).json()
-  assert.equal(shown.accounts, 'dtexus on chess.com, DTEX on Lichess')
+  assert.equal(shown.accounts, 'dtexus on chess.com, DTEX on lichess.org')
   assert.deepEqual(shown.usernames, { chesscom: 'dtexus', lichess: 'DTEX' })
 
   for (const usernames of [{ chesscom: 'dtexus', lichess: 'other' }, { chesscom: 'dtexus' }]) {

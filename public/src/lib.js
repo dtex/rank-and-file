@@ -11,7 +11,7 @@ export class View extends LitElement {
 export const APP_PATH = '/app'
 
 /** The sites games are read from, in the order they are listed. Keep in step with services/sites.js. */
-export const SITES = [['chesscom', 'chess.com'], ['lichess', 'Lichess']]
+export const SITES = [['chesscom', 'chess.com'], ['lichess', 'lichess.org']]
 export const siteName = (id) => SITES.find(([s]) => s === id)?.[1] ?? id
 
 const PROFILE = { chesscom: 'https://www.chess.com/member/', lichess: 'https://lichess.org/@/' }
@@ -42,6 +42,19 @@ export function setTheme(theme) {
 
 /** The name and what it stands for, shown together wherever the app introduces itself. */
 export const TAGLINE = 'Chess training for the rest of us'
+
+/** The footer's copyright line, as the site's pages have it (services/site.js). */
+export const COPYRIGHT = '© 2026 Rank and File'
+
+/**
+ * The foot of an app page: the site's footer as a landing page has it, with the legal pages alone.
+ * They open in a new tab, so the app stays where it was.
+ */
+export const footer = () => html`<footer class="foot">
+  <nav class="caps" aria-label="Footer"><a href="/privacy" target="_blank" rel="noopener">Privacy</a><a href="/terms" target="_blank" rel="noopener">Terms</a></nav>
+  <p>Rank and File is a study aid for after your games. It is not affiliated with or endorsed by chess.com or lichess.org.</p>
+  <p class="copy">${COPYRIGHT}</p>
+</footer>`
 
 /** The name as the masthead sets it. */
 export const wordmark = (href) => html`<a class="brand" href=${href} aria-label="Rank and File">Rank <em>&amp;</em> File</a>`

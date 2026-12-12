@@ -1,5 +1,5 @@
 import { html, nothing } from 'lit'
-import { View, accuracy, adviceDetail, api, board, day, resultWord, sideName, tile } from './lib.js'
+import { View, accuracy, adviceDetail, api, board, day, footer, resultWord, sideName, tile } from './lib.js'
 
 /** The games "Your record here" can be narrowed to, once the mission is complete. */
 const PERIODS = [['all', 'All games'], ['before', 'Before'], ['after', 'After']]
@@ -64,7 +64,7 @@ class CbOpening extends View {
             ${i.of ? html`<small class=${i.followed === i.of ? '' : 'bad'} title="Games where this came up, out of your last ${a.games} scored here">Followed in ${i.followed} of ${i.of} games</small>` : nothing}</span></li>`)}</ol>
           <div class="links caps">
             <a href=${o.links.chesscom} target="_blank" rel="noopener">Open position on chess.com</a>
-            <a href=${o.links.lichess} target="_blank" rel="noopener">Lichess explorer</a>
+            <a href=${o.links.lichess} target="_blank" rel="noopener">lichess.org explorer</a>
           </div>
         </div>
         <aside class="box">
@@ -155,7 +155,7 @@ class CbOpening extends View {
                 <td>${resultWord[g.result]}</td></tr>`)}
             </table></div></div>`
         : nothing}
-    </article></div>`
+    </article>${footer()}</div>`
   }
 }
 customElements.define('cb-opening', CbOpening)

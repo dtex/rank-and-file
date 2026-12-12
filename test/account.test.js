@@ -249,3 +249,132 @@ test('an admin can open the study page of a hidden opening without uncovering it
   assert.equal((await other.get('/api/openings/sicilian')).statusCode, 404)
   assert.equal((await a.get('/api/openings/nope')).statusCode, 404)
 })
+
+test('an admin defines campaigns and sees what each landing page link brought; nobody else does', async () => {
+  const admin = uniqueEmail('admin')
+  const ctx = await testApp({ env: { ADMIN_ACCOUNTS: admin } })
+  // The test database is shared, so the campaign tag is one no other test uses.
+  const tag = `test-${Date.now()}`
+  const arrive = async (ad, { consent = true } = {}) => {
+    const c = client(ctx.app)
+    const email = uniqueEmail('ad')
+    await c.post('/auth/magic', { email, page: `/lp/early-beta?utm_source=meta&utm_medium=paid-social&utm_campaign=${tag}&utm_content=${ad}` })
+    await c.post('/auth/magic/verify', { token: tokenFrom(ctx.mail.at(-1)) })
+    if (consent) await c.post('/api/account/consent', { age: true, terms: true, marketing: true })
+    return Object.assign(c, { email })
+  }
+  const member = await arrive('no-memorizing')
+  await arrive('no-memorizing')
+  await arrive('beta-price')
+  await arrive('beta-price', { consent: false })
+  await ctx.pool.query(`update users set subscription_status = 'active' where email = $1`, [member.email])
+  // Each opening of the landing page is a click-through, whether or not a sign-up follows.
+  const visitor = client(ctx.app)
+  const open = (page) => visitor.post('/lp/visit', { page })
+  for (const ad of ['no-memorizing', 'no-memorizing', 'no-memorizing', 'beta-price']) {
+    assert.equal((await open(`/lp/early-beta?utm_source=meta&utm_medium=paid-social&utm_campaign=${tag}&utm_content=${ad}&fbclid=x`)).statusCode, 204)
+  }
+  for (const page of [`/pricing?utm_campaign=${tag}`, `/lp/elsewhere?utm_campaign=${tag}`, undefined]) assert.equal((await open(page)).statusCode, 204)
+  assert.equal((await ctx.pool.query('select coalesce(sum(visits), 0)::int as n from landing_visits where campaign = $1', [tag])).rows[0].n, 4, 'only our landing pages are counted')
+  // Sign-in links are limited to five a minute from one address, so one of these accounts is the outsider.
+  for (const [method, url] of [['get', '/api/admin/marketing'], ['get', '/api/admin/users'], ['get', '/api/admin/marketing-list.csv'], ['post', '/api/admin/campaigns'], ['post', '/api/admin/gifts']]) {
+    assert.equal((await member[method](url, { name: 'x', email: 'x@example.com' })).statusCode, 403, url)
+  }
+
+  const a = await signIn(ctx, admin)
+  const mine = (view, key) => view[key].filter((r) => r.campaign === tag || r.name?.startsWith(tag))
+  const before = (await a.get('/api/admin/marketing')).json()
+  const row = { landing: '/lp/early-beta', source: 'meta', medium: 'paid-social', campaign: tag }
+  assert.deepEqual(mine(before, 'sources').map(({ latest, ...s }) => s), [
+    { ...row, ad: 'no-memorizing', signups: 2, recent: 2, members: 1, campaigns: [] },
+    { ...row, ad: 'beta-price', signups: 1, recent: 1, members: 0, campaigns: [] },
+  ], 'an account that has not accepted the terms is not counted')
+  assert.ok(before.total >= before.sources.reduce((n, s) => n + s.signups, 0) + 1, 'the total also has accounts no landing page brought')
+  assert.deepEqual(before.landings, ['/lp/early-beta'])
+
+  // A campaign with every parameter, and a broader one that leaves the ad open.
+  assert.equal((await a.post('/api/admin/campaigns', { name: '', landing: '/lp/early-beta' })).statusCode, 400)
+  assert.equal((await a.post('/api/admin/campaigns', { name: 'Elsewhere', landing: '/pricing' })).statusCode, 400)
+  for (const bad of [{ budget: -1 }, { budget: 'lots' }, { days: 0 }, { days: 1.5 }, { starts: 'soon' }, { starts: '2026-02-30' }]) {
+    assert.equal((await a.post('/api/admin/campaigns', { name: `${tag} bad`, landing: '/lp/early-beta', ...bad })).statusCode, 400, JSON.stringify(bad))
+  }
+  // $100 over 10 days from today: one day in, $10 is spent.
+  await a.post('/api/admin/campaigns', { name: `${tag} one ad`, landing: '/lp/early-beta', source: 'meta', medium: 'paid-social', campaign: tag, ad: 'no-memorizing', budget: '100', days: '10', starts: '' })
+  const after = (await a.post('/api/admin/campaigns', { name: `${tag} all of Meta`, landing: '/lp/early-beta', source: ' meta<> ', campaign: tag })).json()
+  const [one, all] = mine(after, 'campaigns')
+  assert.deepEqual([one.signups, one.recent, one.members], [2, 2, 1])
+  assert.deepEqual([all.signups, all.recent, all.members, all.source, all.medium, all.ad], [3, 3, 1, 'meta', null, null])
+  const cost = (c) => [c.clicks, c.budget, c.days, c.elapsed, c.spent, c.costPerClick, c.costPerAccount]
+  assert.deepEqual(cost(one), [3, 100, 10, 1, 10, 3.33, 5])
+  assert.deepEqual(cost(all).slice(0, 3).concat(cost(all).slice(4)), [4, null, null, null, null, null], 'a campaign with no budget has no costs')
+  assert.equal(one.starts, (await ctx.pool.query(`select to_char(current_date, 'YYYY-MM-DD') as d`)).rows[0].d)
+  assert.ok(after.clicksSince <= one.starts)
+  // Changing a campaign: no length means the whole budget counts as spent; a run that is over has spent it all.
+  const settings = { name: one.name, landing: one.landing, source: one.source, medium: one.medium, campaign: one.campaign, ad: one.ad }
+  assert.equal((await a.put(`/api/admin/campaigns/${one.id}`, { ...settings, budget: -5 })).statusCode, 400)
+  const whole = mine((await a.put(`/api/admin/campaigns/${one.id}`, { ...settings, budget: 40 })).json(), 'campaigns')[0]
+  assert.deepEqual([...cost(whole).slice(0, 3), ...cost(whole).slice(4), whole.starts], [3, 40, null, 40, 13.33, 20, one.starts])
+  const over = mine((await a.put(`/api/admin/campaigns/${one.id}`, { ...settings, ad: null, budget: 60, days: 5, starts: '2026-01-01' })).json(), 'campaigns')[0]
+  assert.deepEqual([...cost(over), over.starts, over.ad], [4, 60, 5, 5, 60, 15, 20, '2026-01-01', null])
+  const ahead = mine((await a.put(`/api/admin/campaigns/${one.id}`, { ...settings, budget: 60, days: 5, starts: '2999-01-01' })).json(), 'campaigns')[0]
+  assert.deepEqual(cost(ahead), [3, 60, 5, 0, 0, 0, 0], 'a campaign that has not started has spent nothing')
+  await a.put(`/api/admin/campaigns/${one.id}`, { ...settings, budget: '100', days: '10' })
+  assert.equal(all.link, `http://localhost:3210/lp/early-beta?utm_source=meta&utm_campaign=${tag}`)
+  assert.deepEqual(mine(after, 'sources').map((s) => s.campaigns), [[`${tag} one ad`, `${tag} all of Meta`], [`${tag} all of Meta`]])
+
+  const removed = (await a.del(`/api/admin/campaigns/${one.id}`)).json()
+  assert.deepEqual(mine(removed, 'campaigns').map((c) => c.name), [`${tag} all of Meta`])
+  await a.del(`/api/admin/campaigns/${all.id}`)
+
+  // The mailing list is what npm run marketing-list prints.
+  const csv = await a.get('/api/admin/marketing-list.csv')
+  assert.match(csv.headers['content-disposition'], /attachment/)
+  assert.match(csv.body, /^email,unsubscribe_url\n/)
+  assert.match(csv.body, new RegExp(`^${member.email},http://localhost:3210/unsubscribe\\?t=`, 'm'))
+  assert.ok(removed.optedIn >= 3)
+})
+
+test('an admin sees accounts and gifts, and can gift and revoke a membership', async () => {
+  const admin = uniqueEmail('admin')
+  const ctx = await testApp({ env: { ADMIN_ACCOUNTS: admin } })
+  const a = await signIn(ctx, admin, { username: 'the-admin' })
+  const player = await signIn(ctx, uniqueEmail('player'), { username: 'a-player' })
+  const lapsing = await signIn(ctx, uniqueEmail('lapsing'))
+  await ctx.pool.query(`update users set subscription_status = 'active', subscription_interval = 'month', subscription_cancel_at_period_end = true,
+    subscription_period_end = now() + interval '10 days' where id = $1`, [lapsing.userId])
+
+  const view = (await a.get('/api/admin/users')).json()
+  const find = (v, email) => v.users.find((u) => u.email === email)
+  const p = find(view, player.email)
+  assert.deepEqual([p.ready, p.plan, p.usernames.chesscom, p.cameFrom], [true, 'free', 'a-player', null])
+  const l = find(view, lapsing.email)
+  assert.deepEqual([l.plan, l.status, l.interval, l.cancels], ['member', 'active', 'month', true])
+  assert.ok(view.summary.accounts >= 3 && view.summary.members >= 1 && view.summary.joined >= 3)
+  assert.equal(view.summary.early.of, 100)
+
+  // A gift to someone with no account waits; a second one queues behind it, and the email says so.
+  const stranger = uniqueEmail('stranger')
+  assert.equal((await a.post('/api/admin/gifts', { email: 'nope', days: 30 })).statusCode, 400)
+  assert.equal((await a.post('/api/admin/gifts', { email: stranger, days: 0 })).statusCode, 400)
+  const first = (await a.post('/api/admin/gifts', { email: stranger.toUpperCase(), days: 30, note: 'tester' })).json()
+  assert.deepEqual(first.gift, { email: stranger, days: 30, queued: false, emailed: true, problem: null })
+  assert.equal(ctx.mail.at(-1).to, stranger)
+  assert.match(ctx.mail.at(-1).subject, /gifted/)
+  const sent = ctx.mail.length
+  const second = (await a.post('/api/admin/gifts', { email: stranger, days: 60, notify: false })).json()
+  assert.deepEqual([second.gift.queued, second.gift.emailed, ctx.mail.length], [true, false, sent])
+  const theirs = second.gifts.filter((g) => g.email === stranger)
+  assert.deepEqual(theirs.map((g) => [g.days, g.status, g.note]), [[60, 'waiting', null], [30, 'waiting', 'tester']], 'newest first')
+
+  // A gift to an account starts when its owner next uses the app.
+  await a.post('/api/admin/gifts', { email: player.email, days: 90, notify: false })
+  await player.get('/api/me')
+  const gifted = (await a.get('/api/admin/users')).json()
+  assert.equal(find(gifted, player.email).plan, 'gift')
+  assert.equal(gifted.gifts.find((g) => g.email === player.email).status, 'active')
+
+  const revoked = (await a.post('/api/admin/gifts/revoke', { email: stranger })).json()
+  assert.equal(revoked.revoked, 2)
+  assert.deepEqual(revoked.gifts.filter((g) => g.email === stranger).map((g) => g.status), ['revoked', 'revoked'])
+  assert.equal((await a.post('/api/admin/gifts/revoke', { email: stranger })).json().revoked, 0)
+})

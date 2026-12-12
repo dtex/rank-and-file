@@ -98,6 +98,13 @@ export function faq(title, items) {
  * `landing` is a campaign page, which has one thing to do: its header is the name alone, with no
  * navigation and no log in, its footer has only the legal pages, and its title is used as given.
  */
+/** The campaign pages ads lead to (routes/site.js). An admin's campaigns each name one. */
+export const BETA_PATH = '/lp/early-beta'
+export const LANDING_PAGES = [BETA_PATH]
+
+/** The footer's copyright line. The app's own footer says the same (public/src/lib.js). */
+export const COPYRIGHT = `© 2026 ${SITE_NAME}`
+
 export function sitePage({ config, path, title, description, body, data = [], index = true, share = {}, about, landing = false }) {
   const url = `${config.baseUrl}${path === '/' ? '/' : path}`
   const fullTitle = path === '/' || landing ? title : `${title} · ${SITE_NAME}`
@@ -130,7 +137,7 @@ export function sitePage({ config, path, title, description, body, data = [], in
   <header class="mast">${landing ? `
     <span class="brand" role="img" aria-label="${SITE_NAME}">Rank <em>&amp;</em> File</span>
     <div class="tagline">${TAGLINE}</div>` : `
-    <div class="dl caps"><span>Opening missions for chess.com and Lichess players</span><span class="sp"></span><a class="btn pri" href="${APP_PATH}">Log in</a></div>
+    <div class="dl caps"><span>Opening missions for chess.com and lichess.org players</span><span class="sp"></span><a class="btn pri" href="${APP_PATH}">Log in</a></div>
     <a class="brand" href="/" aria-label="${SITE_NAME}">Rank <em>&amp;</em> File</a>
     <div class="tagline">${TAGLINE}</div>
     <nav class="tabs caps" aria-label="Site">${NAV.map(([href, name]) => `<a class="tab${href === path ? ' on' : ''}" href="${href}"${href === path ? ' aria-current="page"' : ''}>${name}</a>`).join('')}</nav>`}
@@ -140,7 +147,8 @@ ${body}
   </main>
   <footer class="foot">
     <nav class="caps" aria-label="Footer">${landing ? '' : NAV.map(([href, name]) => `<a href="${href}">${name}</a>`).join('')}<a href="/privacy">Privacy</a><a href="/terms">Terms</a>${landing ? '' : `<a href="${APP_PATH}">Log in</a>`}</nav>
-    <p>${SITE_NAME} is a study aid for after your games. It is not affiliated with or endorsed by chess.com or Lichess.</p>
+    <p>${SITE_NAME} is a study aid for after your games. It is not affiliated with or endorsed by chess.com or lichess.org.</p>
+    <p class="copy">${COPYRIGHT}</p>
   </footer>
 </body>
 </html>`

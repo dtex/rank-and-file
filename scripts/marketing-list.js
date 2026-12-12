@@ -3,6 +3,7 @@
 // Every marketing email must carry that person's link, plus your postal address.
 // Needs the same SESSION_SECRET and BASE_URL as the running app, or the links will not work.
 import { createAccounts } from '../services/accounts.js'
+import { marketingCsv, marketingList } from '../services/admin.js'
 import { loadConfig } from '../services/config.js'
 import { createPool } from '../services/db.js'
 
@@ -18,9 +19,7 @@ const config = loadConfig()
 const pool = createPool()
 try {
   const accounts = createAccounts(pool, { secret: config.sessionSecret })
-  const { rows } = await pool.query('select id, email from users where marketing_opt_in and accepted_terms_at is not null and email is not null order by email')
-  console.log('email,unsubscribe_url')
-  for (const u of rows) console.log(`${u.email},${config.baseUrl}/unsubscribe?t=${accounts.unsubscribeToken(u.id)}`)
+  process.stdout.write(marketingCsv(await marketingList(pool, accounts, config)))
 } finally {
   await pool.end()
 }
