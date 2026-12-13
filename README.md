@@ -211,6 +211,11 @@ A landing page (`/lp/…`) can be opened with the parameters ads put on a link:
 /lp/early-beta?utm_source=meta&utm_medium=paid-social&utm_campaign=early-beta&utm_content=no-memorizing
 ```
 
+There are two landing pages: `/lp/early-beta`, which makes the early-adopter offer and gives way to
+pricing once those places are gone, and `/lp/how-it-works`, which walks through the app in six
+numbered steps and quotes whichever price a new subscriber would get. Each has its own ads, under
+`ads/`.
+
 `utm_source` is the site the ad ran on, `utm_campaign` the campaign and `utm_content` the ad; all are
 optional. `npm run ads` writes each ad's link with them filled in. When the page's form creates an
 account, they are kept on it in `users.came_from` as `{ landing, source, medium, campaign, ad }`,

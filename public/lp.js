@@ -1,4 +1,4 @@
-// The early beta landing page's form (routes/site.js). It asks for the same emailed sign-in link the
+// The form on the landing pages (routes/site.js). It asks for the same emailed sign-in link the
 // app's own sign-in does. The username is kept in this browser, because there is no account to put it
 // on yet; the app's welcome screen picks it up after the link is followed (public/src/account.js).
 // The page's address goes with the request, so the account it creates records which ad led here

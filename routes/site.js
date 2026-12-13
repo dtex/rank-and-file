@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { recordVisit } from '../services/admin.js'
 import { ADVICE_WINDOW } from '../services/advice.js'
 import { FREE_OPENINGS } from '../services/missions.js'
-import { APP_PATH, BETA_PATH, ICON_TAGS, NAV, SITE_NAME, TAGLINE, boardHtml, esc, faq, pipsHtml, schemaIds, shareTags, sitePage } from '../services/site.js'
+import { APP_PATH, BETA_PATH, ICON_TAGS, NAV, SITE_NAME, TAGLINE, WORKS_PATH, boardHtml, esc, faq, pipsHtml, schemaIds, shareTags, sitePage } from '../services/site.js'
 import { EARLY_PLACES, EARLY_PRICE, FULL_PRICE, earlyPlaces, priceFor } from '../services/pricing.js'
 import { DEFAULT_SETTINGS } from '../services/store.js'
 import { TREE_FILE, targetFor } from '../services/tree.js'
@@ -338,6 +338,160 @@ function earlyBeta(config) {
   })
 }
 
+// The how it works landing page, where the "lunch" campaign's ads arrive (scripts/ads.js). It answers
+// the ad's question, then walks through the app one numbered step at a time, each beside what the app
+// shows at that point, following one opening from sign-up to the next one uncovered. It has the same
+// form as the early beta page (public/lp.js). `offer` is the price a new subscriber would get.
+
+function howItWorks(config, offer) {
+  const kp = node('kp')
+  const open = node('open')
+  const month = `$${offer.month}`
+  const price = offer.early ? `${month} a month while the early price lasts, down from ${PRICE.month}` : `${month} a month or ${PRICE.year} a year`
+  const questions = faq('Before you sign up', [
+    ['Do I really not have to memorize anything?',
+      `You remember three ideas for the opening you are working on, and that is all. Rank and File has no drills, no move lists to recite and no tests. Your own games show whether the ideas stuck.`],
+    ['Does Rank and File need my chess.com or lichess.org password?',
+      `No. It reads only the finished games both sites publish for your username. You never hand over a password to either site.`],
+    ['Is it allowed under fair play rules?',
+      `Yes. Rank and File is a study aid for after your games. It reads only finished games and gives no help while a game is in progress.`],
+    ['Can I use both chess.com and lichess.org at once?',
+      `Yes. Enter both usernames and your games from the two sites combine: they count toward the same missions and the same advice scores.`],
+    ['What does it cost?',
+      `Your first ${FREE_OPENINGS} openings are free: the two you start with and two more you uncover. A membership uncovers the rest of the ${OPENINGS} and costs ${price}. No card is needed to start.`],
+    ['Who is it for?',
+      `Beginners and club players who want a sound opening repertoire without memorizing long lines of theory. You must be 16 or older to have an account.`],
+  ])
+  const toForm = (label = 'Start free') => `<p class="actions"><a class="btn pri" href="#form">${label}</a></p>`
+  // One scored game: an idea followed, an idea missed, and one that did not come up and is left out.
+  const marks = [['pass', '✓', 'Followed'], ['fail', '✗', 'Not followed'], ['na', '–', 'Did not come up']]
+  const step = (n, title, text, figure) => `
+        <li>
+          <b aria-hidden="true">${n}</b>
+          <div><h3><span class="vh">Step ${n}: </span>${title}</h3>${text}</div>
+          ${figure}
+        </li>`
+  const body = `
+    <section class="lead beta">
+      <div>
+        <div class="caps kicker">Chess openings without the memorizing</div>
+        <h1 class="quote">“How can I memorize chess lines <em>if I can’t even remember what I had for lunch?”</em></h1>
+        <p class="stand">You don't have to. In Rank and File every opening comes down to three plain ideas, and you practice them in the games you already play on chess.com and lichess.org. Here is how it works, one step at a time.</p>
+        <p class="actions"><a class="btn" href="#steps">See the six steps</a></p>
+      </div>
+      <section class="box signup" id="form" aria-labelledby="form-title">
+        <h2 id="form-title">Start with your next game</h2>
+        <p class="stand">Your first ${FREE_OPENINGS} openings are free. No password and no card needed.</p>
+        <form class="form" id="beta-form">
+          <label>Email address
+            <input id="beta-email" name="email" type="email" autocomplete="email" required>
+          </label>
+          <label>chess.com or lichess.org username
+            <input id="beta-username" name="username" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" required minlength="2" maxlength="30" pattern="[A-Za-z0-9_\\-]+">
+          </label>
+          <div class="where" role="radiogroup" aria-label="Where that username is">
+            <label class="check"><input type="radio" name="site" value="chesscom" checked> chess.com</label>
+            <label class="check"><input type="radio" name="site" value="lichess"> lichess.org</label>
+          </div>
+          <p class="err" id="beta-error" role="alert" hidden></p>
+          <div><button class="pri wide">Start free</button></div>
+        </form>
+        <p class="stand after" id="beta-after" role="status" tabindex="-1" hidden>Check your inbox — your sign-in link is on its way.</p>
+      </section>
+    </section>
+
+    <section class="section" id="steps">
+      <div class="caps kicker">How it works</div>
+      <h2>Six steps, and none of them is homework</h2>
+      <ol class="walk">${step(1, 'Tell it where you play',
+        `<p>Enter your email address and your username on chess.com or lichess.org. Rank and File sends a sign-in link to your inbox, so there is no password to make up.</p>
+          <p>It never asks for your password to either chess site. It reads the finished games they already publish for your username.</p>`,
+        `<figure class="box">
+            <h4 class="eyebrow">What it asks for</h4>
+            <table>
+              <tr><td>Your email address</td><td>Yes</td></tr>
+              <tr><td>Your chess.com or lichess.org username</td><td>Yes</td></tr>
+              <tr><td>A password, to anything</td><td>Never</td></tr>
+              <tr><td>A card</td><td>Not to start</td></tr>
+            </table>
+          </figure>`)}${step(2, 'Get one opening for each color',
+        `<p>You start with two missions: the first move for White and the first reply for Black. A mission asks you to reach one position, with one color, in a set number of your own games.</p>
+          <p>Your first as White is ${esc(kp.name)}: play 1.e4 in ${target(kp)} games. That is the whole assignment.</p>`,
+        `<figure>
+            <div class="cards strip">
+              ${tile('kp', 'active', 0)}
+              ${tile('open', 'active', 0)}
+            </div>
+            <figcaption>The two missions everyone starts with: 1.e4 as White and 1...e5 as Black.</figcaption>
+          </figure>`)}${step(3, 'Read three ideas',
+        `<p>Every opening comes with three plain ideas: which pieces to bring out, what to watch for, what not to do. That is the lesson. Three sentences, not thirty moves.</p>
+          <p>There are no lines to learn by heart and no drills to get through first. If you can remember three things until your next game, you are ready.</p>`,
+        `<figure class="box">
+            <h4 class="eyebrow">${esc(kp.name)} · 1.e4</h4>
+            <ol class="ideas">${kp.ideas.map((t, i) => `<li><b>${i + 1}</b><div>${esc(t)}</div></li>`).join('')}</ol>
+            <figcaption>Everything there is to remember about your first opening.</figcaption>
+          </figure>`)}${step(4, 'Play your normal games',
+        `<p>Play on chess.com or lichess.org exactly as you always do: same account, same opponents, same time controls. There is nothing to install and nothing to switch on.</p>
+          <p>Every game that reaches your mission's position counts, whether you win, lose or draw.</p>`,
+        `<figure>
+            ${boardHtml(kp.moves, { label: `${kp.name}, after 1.e4` })}
+            <figcaption><b>Mission</b>${esc(kp.name)}. Play 1.e4 as White in ${target(kp)} of your own games. ${pipsHtml(3, target(kp))}</figcaption>
+          </figure>`)}${step(5, 'See how each game went',
+        `<p>A few minutes after a game ends it is in your game log with a verdict: it counted, or the reason it did not.</p>
+          <p>A game that counted also gets an advice accuracy score, with a line for each idea saying whether you followed it. An idea that never came up is left out of the score.</p>`,
+        `<figure class="box score">
+            <h4 class="eyebrow">Counted · ${esc(kp.name)} 4/${target(kp)}</h4>
+            <p class="pull">50<small>%</small></p>
+            <ul class="marks">${kp.ideas.map((t, i) => `<li class="${marks[i][0]}"><span class="mark" role="img" aria-label="${marks[i][2]}">${marks[i][1]}</span><span>${esc(t)}</span></li>`).join('')}</ul>
+            <figcaption>One game's score: knights came out before bishops, but the king never castled.</figcaption>
+          </figure>`)}${step(6, 'Uncover the next opening',
+        `<p>Finish a mission and a new opening comes out of the fog on your map. It is always the one played most often on chess.com, so you study what you are most likely to face.</p>
+          <p>Then it is three more ideas and your normal games again. There are ${OPENINGS} openings on the map, and you never work on more than one per color.</p>`,
+        `<figure>
+            <div class="cards strip">
+              ${tile('kp', 'done', target(kp))}
+              ${tile('open', 'active', 5)}
+              ${tile('knight', 'active', 2)}
+              ${tile('italian', 'hidden', 0)}
+            </div>
+            <figcaption>A completed mission, the two missions in progress, and an opening still under fog.</figcaption>
+          </figure>`)}
+      </ol>
+    </section>
+
+    <section class="band tall">
+      <h2>Playing chess is fun. <em>Memorizing lines is not.</em></h2>
+      <p class="stand">Rank and File has no drills and no pages of theory to learn. Three ideas, then your own games are the practice.</p>
+      ${toForm()}
+    </section>
+
+    <section class="section figures-section">
+      <h2>The whole thing in numbers</h2>
+      <dl class="figures">
+        <div><dt>ideas to remember for each opening</dt><dd>3</dd></div>
+        <div><dt>mission per color</dt><dd>1</dd></div>
+        <div><dt>games to complete a mission</dt><dd>${TARGET_MIN}–${TARGET_MAX}</dd></div>
+        <div><dt>openings free to start</dt><dd>${FREE_OPENINGS}</dd></div>
+        <div><dt>${offer.early ? `for all ${OPENINGS} openings, down from ${PRICE.month}` : `for all ${OPENINGS} openings`}</dt><dd>${month}<small>/month</small></dd></div>
+      </dl>
+    </section>
+
+    ${questions.html}
+
+    <section class="band last">
+      <h2>Your next game can count</h2>
+      <p class="stand">Sign up now and the next game you finish on chess.com or lichess.org can count toward a mission. Your first ${FREE_OPENINGS} openings are free.</p>
+      ${toForm()}
+    </section>
+    <script src="/lp.js" defer></script>`
+  return sitePage({
+    config, path: WORKS_PATH, landing: true,
+    title: `How ${SITE_NAME} Works — Chess Openings Without Memorizing`,
+    description: `${SITE_NAME} teaches chess openings in six steps and three ideas at a time, through your own chess.com and lichess.org games. Free for your first ${FREE_OPENINGS} openings.`,
+    body, data: [questions.data], about: schemaIds(config).app,
+  })
+}
+
 function features(config) {
   const open = node('open')
   const questions = faq('Questions about the features', FEATURES_FAQ)
@@ -462,6 +616,13 @@ export default async function siteRoutes(app) {
   const betaPage = earlyBeta(config)
   app.get(BETA_PATH, async (req, reply) => (
     priceFor(await earlyPlaces(pool)).early ? html(reply, betaPage) : reply.redirect('/pricing', 302)))
+
+  // The how it works page quotes the price a new subscriber would get, like pricing.
+  const worksPages = {}
+  app.get(WORKS_PATH, async (req, reply) => {
+    const offer = priceFor(await earlyPlaces(pool))
+    return html(reply, worksPages[offer.month] ??= howItWorks(config, offer))
+  })
 
   // A landing page says it was opened, so the Marketing screen can count click-throughs (public/lp.js).
   // Body: { page }: its address, with the parameters the ad put on it. Only a day's total is kept.
