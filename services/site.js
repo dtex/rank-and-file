@@ -100,7 +100,8 @@ export function faq(title, items) {
  */
 /** The campaign pages ads lead to (routes/site.js). An admin's campaigns each name one. */
 export const BETA_PATH = '/lp/early-beta'
-export const LANDING_PAGES = [BETA_PATH]
+export const WORKS_PATH = '/lp/how-it-works'
+export const LANDING_PAGES = [BETA_PATH, WORKS_PATH]
 
 /** The footer's copyright line. The app's own footer says the same (public/src/lib.js). */
 export const COPYRIGHT = `© 2026 ${SITE_NAME}`

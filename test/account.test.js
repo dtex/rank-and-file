@@ -169,6 +169,33 @@ test('the early beta landing page has one form and no way out but the legal page
   assert.doesNotMatch((await app.inject({ url: '/sitemap.xml' })).body, /early-beta/, 'a campaign page is not in the sitemap')
 })
 
+test('the how it works landing page walks through six steps and quotes the price on offer', async () => {
+  const { app, pool } = await testApp({ env: { BASE_URL: 'https://chess.example' } })
+  // Unlike the early beta page it makes no offer that can run out, so it stays up at the full price.
+  const full = await app.inject({ url: '/lp/how-it-works' })
+  assert.equal(full.statusCode, 200)
+  assert.match(full.body, /<dd>\$5<small>\/month<\/small><\/dd>/)
+  assert.doesNotMatch(full.body, /early price/)
+
+  await setEarlyPlaces(pool, 0)
+  const { body } = await app.inject({ url: '/lp/how-it-works' }).finally(() => setEarlyPlaces(pool, 100))
+  assert.match(body, /<dd>\$2<small>\/month<\/small><\/dd>/)
+  assert.match(body, /\$2 a month while the early price lasts, down from \$5/)
+  assert.match(body, /<title>How Rank and File Works — Chess Openings Without Memorizing<\/title>/)
+  assert.match(body, /<link rel="canonical" href="https:\/\/chess\.example\/lp\/how-it-works">/)
+  assert.match(body, /if I can’t even remember what I had for lunch\?”/)
+  assert.deepEqual([...body.matchAll(/<b aria-hidden="true">(\d)<\/b>/g)].map((m) => m[1]), ['1', '2', '3', '4', '5', '6'])
+  assert.match(body, /<form class="form" id="beta-form">/)
+  assert.match(body, /<script src="\/lp\.js" defer><\/script>/)
+  // Every button leads to the form or the steps, and the only links out are the two legal pages.
+  const links = [...body.matchAll(/<a [^>]*href="([^"]*)"/g)].map((m) => m[1])
+  assert.deepEqual([...new Set(links)].sort(), ['#form', '#steps', '/privacy', '/terms'])
+  assert.doesNotMatch((await app.inject({ url: '/sitemap.xml' })).body, /how-it-works/, 'a campaign page is not in the sitemap')
+
+  // Its click-throughs are counted like the other landing page's.
+  assert.equal((await app.inject({ method: 'POST', url: '/lp/visit', payload: { page: '/lp/how-it-works?utm_source=meta&utm_campaign=how-it-works&utm_content=lunch' } })).statusCode, 204)
+})
+
 test('the marketing site has the root, with a log in link to the app on every page', async () => {
   const { app } = await testApp({ env: { BASE_URL: 'https://chess.example' } })
   for (const url of ['/', '/features', '/pricing', '/privacy', '/terms']) {
@@ -290,7 +317,7 @@ test('an admin defines campaigns and sees what each landing page link brought; n
     { ...row, ad: 'beta-price', signups: 1, recent: 1, members: 0, campaigns: [] },
   ], 'an account that has not accepted the terms is not counted')
   assert.ok(before.total >= before.sources.reduce((n, s) => n + s.signups, 0) + 1, 'the total also has accounts no landing page brought')
-  assert.deepEqual(before.landings, ['/lp/early-beta'])
+  assert.deepEqual(before.landings, ['/lp/early-beta', '/lp/how-it-works'])
 
   // A campaign with every parameter, and a broader one that leaves the ad open.
   assert.equal((await a.post('/api/admin/campaigns', { name: '', landing: '/lp/early-beta' })).statusCode, 400)

@@ -452,13 +452,30 @@ html:has(.landing) { scroll-behavior: smooth; }
 .split > figure { justify-self: center; }
 .split.flip > figure { order: -1; }
 .split .board { --sq: 40px; }
-.split .cards.strip { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 400px; margin: 0; }
-.split .cards.strip .board { --sq: 17px; }
+.split .cards.strip, .walk .cards.strip { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 400px; margin: 0; }
+.split .cards.strip .board, .walk .cards.strip .board { --sq: 17px; }
 .score { width: min(420px, 100%); }
 .score .pull small { font: italic 500 40px var(--head); }
 .score .marks { font-size: 16px; line-height: 1.4; gap: 0; margin-top: 16px; }
 .score .marks li { padding: 9px 0; border-top: 1px solid var(--line); grid-template-columns: 18px 1fr; gap: 10px; }
 .score figcaption { max-width: none; border-top: 1px solid var(--line); padding-top: 10px; margin-top: 0; }
+/* The walk-through: each step is a numeral, a few sentences and what the app shows at that point. */
+.lead.beta h1.quote { font-size: clamp(34px, 4.3vw, 58px); line-height: 1.04; text-indent: -.42em; margin-left: .42em; }
+.lead.beta h1.quote em { font-weight: 500; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+#steps { scroll-margin-top: 10px; }
+.walk { list-style: none; margin: 30px 0 0; padding: 0; }
+.walk > li { display: grid; grid-template-columns: 120px minmax(0, 1fr) minmax(0, 1fr); column-gap: 40px; align-items: start; padding: 44px 0; border-top: 1px solid var(--line); }
+.walk > li:last-child { padding-bottom: 0; }
+.walk > li > b { font: italic 500 132px/.78 var(--head); color: var(--accent); }
+.site-main .walk h3 { font-size: 30px; font-weight: 900; }
+.walk p { max-width: 31em; }
+.walk > li > figure { justify-self: center; }
+.walk .board { --sq: 36px; }
+.walk .box { width: min(440px, 100%); }
+.walk .box table { font-size: 17px; }
+.walk .box figcaption { max-width: none; }
+.walk .ideas li { font-size: 17px; padding-bottom: 12px; margin-bottom: 12px; }
 /* A band is the page turned inside out, edge to edge: the ink is the paper. */
 .band { margin-top: 56px; padding: 52px 0 46px; text-align: center; background: var(--ink); color: var(--bg); border-image: conic-gradient(var(--ink) 0 0) fill 0 / 0 / 0 100vw; }
 .band.tall { padding: 76px 0 70px; }
@@ -483,6 +500,10 @@ html:has(.landing) { scroll-behavior: smooth; }
   .lead.beta .inset { display: none; }
   .split.flip > figure { order: 0; }
   .split > figure { justify-self: start; }
+  .walk > li { grid-template-columns: 52px minmax(0, 1fr); column-gap: 14px; padding: 30px 0; }
+  .walk > li > b { font-size: 68px; }
+  .walk > li > figure { grid-column: 2; justify-self: start; margin-top: 18px; max-width: 100%; }
+  .walk .board { --sq: min(36px, 9vw); }
   .split .board { --sq: min(40px, 11vw); }
   .signup { padding: 4px 18px 20px; }
   .band { padding: 40px 0 36px; } .band.tall { padding: 52px 0 48px; }
