@@ -1,6 +1,6 @@
 // The form on the landing pages (routes/site.js). It asks for the same emailed sign-in link the
 // app's own sign-in does. The username is kept in this browser, because there is no account to put it
-// on yet; the app's welcome screen picks it up after the link is followed (public/src/account.js).
+// on yet; the welcome page picks it up after the link is followed (public/welcome.js).
 // The page's address goes with the request, so the account it creates records which ad led here
 // (cameFrom in services/accounts.js): ?utm_source=…&utm_medium=…&utm_campaign=…&utm_content=…
 const page = location.pathname + location.search

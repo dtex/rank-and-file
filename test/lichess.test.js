@@ -129,7 +129,7 @@ test('games from both sites are pulled together, and one site failing does not l
 test('either site is enough to start; adding one keeps progress, changing one starts over', async () => {
   const ctx = await testApp()
   const c = await signIn(ctx, uniqueEmail(), { ready: false })
-  await c.post('/api/account/consent', { age: true, terms: true })
+  await c.form('/welcome/consent', { age: 'on', terms: 'on' })
   const base = { timeClasses: ['blitz'], ratedOnly: true }
   assert.equal((await c.put('/api/settings', { ...base, usernames: {} })).statusCode, 400)
   assert.equal((await c.put('/api/settings', { ...base, usernames: { lichess: 'not a name' } })).statusCode, 400)

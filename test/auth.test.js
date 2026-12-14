@@ -21,21 +21,56 @@ test('an emailed link signs in, then consent and a username are needed before th
   assert.equal(ctx.mail.at(-1).to, email, 'addresses are stored lower-cased')
   const token = tokenFrom(ctx.mail.at(-1))
 
-  assert.equal((await c.post('/auth/magic/verify', { token })).statusCode, 200)
-  const cookie = (await ctx.app.inject({ method: 'POST', url: '/auth/magic/verify', payload: { token } }))
-  assert.equal(cookie.statusCode, 400, 'a link works once')
+  // The link opens a page with a button; only the button's request uses the token, so a mail scanner changes nothing.
+  assert.deepEqual((await client(ctx.app).get('/app')).headers.location, '/login', 'the app sends a stranger to sign-in')
+  const opened = await c.get(`/login/link?token=${token}`)
+  assert.equal(opened.statusCode, 200)
+  assert.match(opened.body, /<form class="stack" method="post" action="\/login\/link">/)
+  assert.match(opened.body, new RegExp(`name="token" value="${token}"`))
+  assert.match(opened.body, /name="remember"/)
+  const used = await c.form('/login/link', { token })
+  assert.deepEqual([used.statusCode, used.headers.location], [303, '/app'])
+  const again = await client(ctx.app).form('/login/link', { token })
+  assert.equal(again.statusCode, 400, 'a link works once')
+  assert.match(again.body, /That link did not work/)
+  assert.equal(again.cookies.length, 0)
 
   let me = (await c.get('/api/me')).json()
   assert.deepEqual([me.email, me.needsConsent, me.username, me.methods], [email, true, null, ['email']])
   const early = await c.get('/api/state')
   assert.deepEqual([early.statusCode, early.json().needsConsent], [403, true])
 
-  assert.equal((await c.post('/api/account/consent', { age: true, terms: false })).statusCode, 400)
-  assert.equal((await c.post('/api/account/consent', { age: true, terms: true, marketing: false })).statusCode, 200)
+  // Until the terms are accepted, the app leads to the page that asks.
+  assert.equal((await c.get('/app')).headers.location, '/welcome')
+  const terms = await c.get('/welcome')
+  assert.match(terms.body, /Before you start/)
+  assert.match(terms.body, new RegExp(`Signed in as ${email}`))
+  assert.equal(terms.headers['cache-control'], 'no-store')
+  const refused = await c.form('/welcome/consent', { age: 'on' })
+  assert.equal(refused.statusCode, 400)
+  assert.match(refused.body, /Confirm your age and accept the terms/)
+  assert.equal((await c.form('/welcome/accounts', { chesscom: 'somebody' })).headers.location, '/welcome', 'no username before the terms')
+  const accepted = await c.form('/welcome/consent', { age: 'on', terms: 'on' })
+  assert.deepEqual([accepted.statusCode, accepted.headers.location], [303, '/welcome'])
   const noName = await c.get('/api/state')
   assert.deepEqual([noName.statusCode, noName.json().needsUsername], [409, true])
 
-  assert.equal((await c.put('/api/settings', { username: 'somebody', timeClasses: ['blitz'], ratedOnly: true })).statusCode, 200)
+  // Then the same address asks where they play.
+  assert.equal((await c.get('/app')).headers.location, '/welcome')
+  assert.match((await c.get('/welcome')).body, /Where do you play\?/)
+  const none = await c.form('/welcome/accounts', { chesscom: '', lichess: '' })
+  assert.equal(none.statusCode, 400)
+  assert.match(none.body, /One is enough/)
+  const bad = await c.form('/welcome/accounts', { chesscom: 'not a name' })
+  assert.equal(bad.statusCode, 400)
+  assert.match(bad.body, /id="welcome-username-chesscom" name="chesscom" type="text" value="not a name"/, 'what was typed is still in the form')
+  const named = await c.form('/welcome/accounts', { chesscom: ' somebody ', lichess: '' })
+  assert.deepEqual([named.statusCode, named.headers.location], [303, '/app'])
+  const page = await c.get('/app')
+  assert.equal(page.statusCode, 200)
+  assert.match(page.body, /<cb-app>/)
+  assert.equal((await c.get('/welcome')).headers.location, '/app', 'there is nothing left to set up')
+  assert.equal((await c.get('/login')).headers.location, '/app')
   const state = await c.get('/api/state')
   assert.equal(state.statusCode, 200)
   assert.equal(state.json().accounts, 'somebody on chess.com')
@@ -51,8 +86,8 @@ async function linkSignIn(ctx, body = {}) {
   const email = uniqueEmail('remember')
   const c = client(ctx.app)
   await c.post('/auth/magic', { email })
-  const res = await c.post('/auth/magic/verify', { token: tokenFrom(ctx.mail.at(-1)), ...body })
-  assert.equal(res.statusCode, 200)
+  const res = await c.form('/login/link', { token: tokenFrom(ctx.mail.at(-1)), ...body })
+  assert.equal(res.statusCode, 303)
   const session = async () => (await ctx.pool.query(
     `select s.remember, extract(epoch from s.expires_at - now()) / 3600 as hours from sessions s join users u on u.id = s.user_id where u.email = $1`, [email])).rows[0]
   const age = (interval) => ctx.pool.query(
@@ -62,7 +97,7 @@ async function linkSignIn(ctx, body = {}) {
 
 test('a sign-in is not remembered unless asked: the cookie goes with the browser and the session lasts a day unused', async () => {
   const ctx = await testApp()
-  for (const body of [{}, { remember: 'yes' }, { remember: false }]) {
+  for (const body of [{}, { remember: 'yes' }, { remember: 'false' }]) {
     const { c, cookie, session, age } = await linkSignIn(ctx, body)
     assert.equal(cookie.maxAge, undefined, 'a cookie with no lifetime ends with the browser')
     assert.equal(cookie.expires, undefined)
@@ -82,7 +117,7 @@ test('a sign-in is not remembered unless asked: the cookie goes with the browser
 
 test('a remembered sign-in lasts 30 days from its last use, cookie included', async () => {
   const ctx = await testApp()
-  const { c, cookie, session, age } = await linkSignIn(ctx, { remember: true })
+  const { c, cookie, session, age } = await linkSignIn(ctx, { remember: 'on' })
   assert.equal(cookie.maxAge, 30 * 86400)
   assert.equal((await session()).remember, true)
 
@@ -103,10 +138,15 @@ test('a remembered sign-in lasts 30 days from its last use, cookie included', as
 test('the link to confirm a new address is told apart from a sign-in link', async () => {
   const ctx = await testApp()
   const c = await signIn(ctx)
-  assert.match(ctx.mail.at(-1).text, /\/app#magic=/)
+  assert.match(ctx.mail.at(-1).text, /\/login\/link\?token=/)
   const res = await c.post('/api/account/email', { email: uniqueEmail('new') })
   assert.equal(res.statusCode, 200)
-  assert.match(ctx.mail.at(-1).text, /\/app#confirm=/)
+  assert.match(ctx.mail.at(-1).text, /\/login\/confirm\?token=/)
+  // Only a sign-in link's page offers to remember the browser.
+  const opened = await client(ctx.app).get(`/login/confirm?token=${tokenFrom(ctx.mail.at(-1))}`)
+  assert.match(opened.body, /name="token"/)
+  assert.doesNotMatch(opened.body, /name="remember"/)
+  assert.equal((await client(ctx.app).get('/login/link?token=<b>')).statusCode, 400)
 })
 
 test('session and token values are stored only as hashes', async () => {
@@ -191,21 +231,26 @@ test('sign-in is refused without a verified email, a matching state, or a good c
   for (const [provider, code] of [['google', 'gcode'], ['github', 'hcode']]) {
     const c = client(ctx.app)
     const { back } = await oauth(c, provider, code)
-    assert.equal(back.headers.location, '/app#login-error=no-email', provider)
+    assert.equal(back.headers.location, '/login?error=no-email', provider)
     assert.equal((await c.get('/api/me')).statusCode, 401)
   }
   assert.equal((await ctx.pool.query('select 1 from users where email = $1', [email])).rowCount, 0, 'no account is created')
 
   const c = client(ctx.app)
   await c.get('/auth/google/start')
-  assert.equal((await c.get('/auth/google/callback?code=gcode&state=forged')).headers.location, '/app#login-error=expired')
-  assert.equal((await oauth(client(ctx.app), 'google', 'wrong')).back.headers.location, '/app#login-error=provider')
-  assert.equal((await client(ctx.app).get('/auth/google/callback?code=gcode&state=x')).headers.location, '/app#login-error=expired', 'no attempt cookie')
+  assert.equal((await c.get('/auth/google/callback?code=gcode&state=forged')).headers.location, '/login?error=expired')
+  assert.equal((await oauth(client(ctx.app), 'google', 'wrong')).back.headers.location, '/login?error=provider')
+  assert.equal((await client(ctx.app).get('/auth/google/callback?code=gcode&state=x')).headers.location, '/login?error=expired', 'no attempt cookie')
 })
 
 test('only configured providers are offered', async () => {
   const { app } = await testApp({ env: { GITHUB_CLIENT_ID: '', GITHUB_CLIENT_SECRET: '' } })
-  assert.deepEqual((await app.inject({ url: '/auth/options' })).json().providers, [{ id: 'google', name: 'Google' }])
+  const { body } = await app.inject({ url: '/login' })
+  assert.deepEqual([...body.matchAll(/href="\/auth\/(\w+)\/start">Continue with ([^<]+)</g)].map((m) => [m[1], m[2]]), [['google', 'Google']])
+  assert.match(body, /<form class="stack" method="post" action="\/login">/)
+  // A sign-in that failed comes back to the page with the reason.
+  assert.match((await app.inject({ url: '/login?error=expired' })).body, /That sign-in attempt timed out/)
+  assert.doesNotMatch((await app.inject({ url: '/login?error=<script>' })).body, /role="alert"/)
   assert.equal((await app.inject({ url: '/auth/github/start' })).statusCode, 404)
 })
 
@@ -277,7 +322,7 @@ async function signInWith(provider, fake, env = ALL_PROVIDERS) {
 
 test('every provider is offered once its settings are present, in the listed order', async () => {
   const { app } = await testApp({ env: { ...ALL_PROVIDERS, APPLE_CLIENT_ID: 'a', APPLE_TEAM_ID: 't', APPLE_KEY_ID: 'k', APPLE_PRIVATE_KEY: 'p' } })
-  assert.deepEqual((await app.inject({ url: '/auth/options' })).json().providers.map((p) => p.id),
+  assert.deepEqual([...(await app.inject({ url: '/login' })).body.matchAll(/href="\/auth\/(\w+)\/start"/g)].map((m) => m[1]),
     ['chesscom', 'lichess', 'google', 'apple', 'microsoft', 'facebook', 'github', 'linkedin', 'x'])
   // Apple needs all four of its values.
   const partial = await testApp({ env: { APPLE_CLIENT_ID: 'a', APPLE_TEAM_ID: 't' } })
@@ -293,11 +338,11 @@ test('Microsoft counts an email as verified only when the domain owner is', asyn
 
   const other = uniqueEmail('ms')
   const unverified = await signInWith('microsoft', fakeProvider({ id_token: idToken({ aud: 'ms-id', sub: `ms-${other}`, email: other }) }))
-  assert.equal(unverified.back.headers.location, '/app#login-error=no-email')
+  assert.equal(unverified.back.headers.location, '/login?error=no-email')
   const stolen = await signInWith('microsoft', fakeProvider({ id_token: idToken({ aud: 'another-app', sub: 's', email: other, xms_edov: true }) }))
-  assert.equal(stolen.back.headers.location, '/app#login-error=provider', 'an ID token made for another app is refused')
+  assert.equal(stolen.back.headers.location, '/login?error=provider', 'an ID token made for another app is refused')
   const none = await signInWith('microsoft', fakeProvider({}))
-  assert.equal(none.back.headers.location, '/app#login-error=provider', 'no ID token')
+  assert.equal(none.back.headers.location, '/login?error=provider', 'no ID token')
 })
 
 test('Chess.com signs in from the ID token, with or without a secret', async () => {
@@ -361,7 +406,7 @@ test('LinkedIn is sent no PKCE values', async () => {
 
   const other = uniqueEmail('in')
   const unverified = await signInWith('linkedin', fakeProvider({}, { userinfo: { sub: `in-${other}`, email: other, email_verified: false } }))
-  assert.equal(unverified.back.headers.location, '/app#login-error=no-email')
+  assert.equal(unverified.back.headers.location, '/login?error=no-email')
 })
 
 test('X gets the client id and secret in a header, and gives a confirmed email or none', async () => {
@@ -377,7 +422,7 @@ test('X gets the client id and secret in a header, and gives a confirmed email o
   assert.equal(r.email, email)
 
   const none = await signInWith('x', fakeProvider({}, { me: { data: { id: 'x-nobody' } } }))
-  assert.equal(none.back.headers.location, '/app#login-error=no-email')
+  assert.equal(none.back.headers.location, '/login?error=no-email')
 })
 
 test('Facebook takes an address that arrives as confirmed', async () => {
@@ -386,7 +431,7 @@ test('Facebook takes an address that arrives as confirmed', async () => {
   assert.equal(r.to.searchParams.get('scope'), 'email')
   assert.equal(r.email, email)
   const none = await signInWith('facebook', fakeProvider({}, { me: { id: 'fb-nobody' } }))
-  assert.equal(none.back.headers.location, '/app#login-error=no-email')
+  assert.equal(none.back.headers.location, '/login?error=no-email')
 })
 
 test('Apple gets a secret signed with the key, and its form POST is handed on to the usual callback', async () => {
@@ -453,7 +498,7 @@ test('an account created from a landing page records the ad that led there, once
     await c.post('/auth/magic', { email, page })
     // The link may be opened in another browser: what it carries is all there is.
     const other = client(ctx.app)
-    assert.equal((await other.post('/auth/magic/verify', { token: tokenFrom(ctx.mail.at(-1)) })).statusCode, 200)
+    assert.equal((await other.form('/login/link', { token: tokenFrom(ctx.mail.at(-1)) })).statusCode, 303)
     return other
   }
   const email = uniqueEmail('ad')
