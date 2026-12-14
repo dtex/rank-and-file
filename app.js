@@ -20,6 +20,8 @@ import adminRoutes from './routes/admin.js'
 import settingsRoutes from './routes/settings.js'
 import siteRoutes from './routes/site.js'
 import syncRoutes from './routes/sync.js'
+import welcomeRoutes from './routes/welcome.js'
+import { LOGIN_PATH, esc, gatePage } from './services/site.js'
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url))
 
@@ -44,6 +46,15 @@ export function buildApp({ pool, config = loadConfig(), fetchImpl = fetch, maile
   })
   app.decorateRequest('user', null)
   app.decorateRequest('cb', null)
+
+  /** The signed-in user making a request, or null. The API and the server's own pages both ask here. */
+  app.decorate('visitor', async (req, reply) => {
+    const user = await accounts.sessionUser(req.cookies[SESSION_COOKIE])
+    // A remembered session rolls forward with use, and its cookie has to roll with it.
+    if (user?.session.renewed && user.session.remember) reply.setCookie(SESSION_COOKIE, req.cookies[SESSION_COOKIE], sessionCookie(config, true))
+    return user
+  })
+  app.decorate('isAdmin', (user) => !!user?.email && config.adminEmails.has(user.email))
 
   app.register(fastifyCookie, { secret: config.sessionSecret })
   app.register(fastifyRateLimit, { global: false })
@@ -78,28 +89,34 @@ export function buildApp({ pool, config = loadConfig(), fetchImpl = fetch, maile
     const status = err.statusCode && err.statusCode >= 400 ? err.statusCode : 500
     if (status >= 500) req.log.error(err)
     const { statusCode, message, stack, name, code, ...extra } = err
-    reply.code(status).send({ error: status >= 500 ? 'Something went wrong on our side.' : message, ...(status < 500 ? extra : {}) })
+    const said = status >= 500 ? 'Something went wrong on our side.' : message
+    // A person looking at one of the server's own pages gets a page back; the app and scripts get JSON.
+    if (!req.url.startsWith('/api/') && req.headers.accept?.includes('text/html')) {
+      return reply.code(status).type('text/html').send(gatePage({
+        config, title: 'That did not work',
+        body: `<h2>That did not work</h2><p role="alert">${esc(said)}</p><div><a class="btn" href="${LOGIN_PATH}">Back to Rank and File</a></div>`,
+      }))
+    }
+    reply.code(status).send({ error: said, ...(status < 500 ? extra : {}) })
   })
 
-  // The marketing site has the root; the app itself is one page at /app (routes/site.js).
+  // The marketing site has the root; the app itself is one page at /app (routes/site.js). Sign-in, the
+  // steps before the app opens and the admin screens are pages the server writes, each with its own routes.
   app.register(fastifyStatic, { root: path.join(ROOT, 'public'), index: false })
   app.register(siteRoutes)
   app.register(authRoutes)
   app.register(legalRoutes)
   app.register(stripeWebhook)
+  app.register(welcomeRoutes)
+  app.register(adminRoutes)
 
   // Everything under /api belongs to the signed-in user and works only on their data.
   app.register(async (api) => {
     api.addHook('preHandler', async (req, reply) => {
-      const user = await accounts.sessionUser(req.cookies[SESSION_COOKIE])
+      const user = await app.visitor(req, reply)
       if (!user) return reply.code(401).send({ error: 'Sign in to continue.' })
-      // A remembered session rolls forward with use, and its cookie has to roll with it.
-      if (user.session.renewed && user.session.remember) reply.setCookie(SESSION_COOKIE, req.cookies[SESSION_COOKIE], sessionCookie(config, true))
       req.user = user
-      req.cb = {
-        store: store.forUser(user.id), fetchImpl, plan: await loadPlan(pool, user, { billing: billing.enabled }),
-        admin: !!user.email && config.adminEmails.has(user.email),
-      }
+      req.cb = { store: store.forUser(user.id), fetchImpl, plan: await loadPlan(pool, user, { billing: billing.enabled }), admin: app.isAdmin(user) }
       if (!user.accepted_terms_at && !BEFORE_CONSENT.some((p) => req.url.startsWith(p))) {
         return reply.code(403).send({ error: 'Accept the terms to continue.', needsConsent: true })
       }
@@ -109,7 +126,6 @@ export function buildApp({ pool, config = loadConfig(), fetchImpl = fetch, maile
     api.register(syncRoutes)
     api.register(settingsRoutes)
     api.register(missionRoutes)
-    api.register(adminRoutes)
   })
   return app
 }

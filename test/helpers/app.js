@@ -35,22 +35,24 @@ export function client(app) {
     },
     get(url) { return this.request('GET', url) },
     post(url, body = {}) { return this.request('POST', url, body) },
+    /** Send a form as one of the server's own pages would: a ticked box is `on`, an unticked one is left out. */
+    form(url, fields = {}) { return this.request('POST', url, new URLSearchParams(fields).toString(), { 'content-type': 'application/x-www-form-urlencoded' }) },
     put(url, body = {}) { return this.request('PUT', url, body) },
     del(url) { return this.request('DELETE', url) },
   }
 }
 
-export const tokenFrom = (message) => message.text.match(/#(?:magic|confirm)=([\w-]+)/)[1]
+export const tokenFrom = (message) => message.text.match(/\/login\/(?:link|confirm)\?token=([\w-]+)/)[1]
 
 /** Sign in by emailed link. With `ready`, also accept the terms and set a chess.com username. */
 export async function signIn(ctx, email = uniqueEmail(), { ready = true, marketing = false, username = 'me' } = {}) {
   const c = client(ctx.app)
   await c.post('/auth/magic', { email })
   const sent = ctx.mail.filter((m) => m.to === email).at(-1)
-  const res = await c.post('/auth/magic/verify', { token: tokenFrom(sent) })
-  if (res.statusCode !== 200) throw new Error(`sign-in failed: ${res.body}`)
+  const res = await c.form('/login/link', { token: tokenFrom(sent) })
+  if (res.statusCode !== 303) throw new Error(`sign-in failed: ${res.body}`)
   if (ready) {
-    await c.post('/api/account/consent', { age: true, terms: true, marketing })
+    await c.form('/welcome/consent', { age: 'on', terms: 'on', ...(marketing ? { marketing: 'on' } : {}) })
     await c.put('/api/settings', { username, timeClasses: ['blitz'], ratedOnly: true })
   }
   const { rows } = await ctx.pool.query('select id from users where email = $1', [email])

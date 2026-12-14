@@ -9,7 +9,15 @@ sharing a shell with `/privacy` and `/terms` (`services/site.js`). They are plai
 server, each with its questions and answers both on the page and as FAQPage data, plus
 `/robots.txt` and `/sitemap.xml`. The figures they quote are read from the code and `data/tree.json`.
 
-The app itself is one page at `/app`. Sign-in, emailed links and Stripe all return there.
+The app itself is one page at `/app`, drawn in the browser: Missions, Openings, Games and Settings. Every
+other screen is a page the server writes, with plain forms that work without script:
+
+- `/login` signs in, and `/login/link` and `/login/confirm` are the pages an emailed link opens (`routes/auth.js`).
+- `/welcome` is what a new account does first: accept the terms, then say where it plays (`routes/welcome.js`).
+- `/admin` and `/admin/users` are the admin screens (`routes/admin.js`).
+
+`/app` is sent only to someone signed in, past the terms and with a username to follow; anyone else is
+sent to the page for the step they are on. Sign-in and Stripe both return to `/app`.
 
 ## Opening missions
 
@@ -147,7 +155,7 @@ List admin email addresses in `ADMIN_ACCOUNTS`, separated by commas. An admin wh
 opening on the map or in the outline gets that opening's full study page without uncovering it. From there they can
 carry on to the hidden openings beyond it.
 
-An admin's Settings also has a button to the admin screens (`/app#admin`), which do in the app what
+An admin's Settings also has a button to the admin screens (`/admin`), which do in the browser what
 the `npm run` scripts do from a shell:
 
 - **Marketing**: campaigns with the click-throughs and sign-ups each brought and what each cost, every combination of landing page and
@@ -156,8 +164,8 @@ the `npm run` scripts do from a shell:
   gifts waiting to be used and memberships overdue or set to end; and gifting or revoking a
   membership, as `npm run gift` does.
 
-These screens show other people's addresses and usernames, so keep `ADMIN_ACCOUNTS` short. Their API
-is under `/api/admin` and refuses everyone else.
+These screens show other people's addresses and usernames, so keep `ADMIN_ACCOUNTS` short. They are
+pages under `/admin`, which refuses everyone else, and none of their code is sent to other users.
 
 ## Editing the openings
 

@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { POLICY_VERSION } from '../services/accounts.js'
+import { marketingView, usersView } from '../services/admin.js'
 import { client, signIn, testApp, tokenFrom, uniqueEmail } from './helpers/app.js'
 import { setEarlyPlaces } from './helpers/db.js'
 
@@ -80,8 +81,10 @@ test('the email address changes only after the new one is confirmed', async () =
 
   assert.equal((await c.post('/api/account/email', { email: next })).statusCode, 200)
   assert.equal((await c.get('/api/me')).json().email, c.email)
-  const res = await client(ctx.app).post('/auth/magic/verify', { token: tokenFrom(ctx.mail.at(-1)) })
-  assert.deepEqual([res.statusCode, res.json().purpose], [200, 'change_email'])
+  const res = await client(ctx.app).form('/login/link', { token: tokenFrom(ctx.mail.at(-1)) })
+  assert.equal(res.statusCode, 200)
+  assert.match(res.body, /Email address confirmed/)
+  assert.equal(res.cookies.length, 0, 'confirming an address signs nobody in')
   assert.equal((await c.get('/api/me')).json().email, next)
 
   const again = await signIn(ctx, next, { ready: false })
@@ -103,7 +106,8 @@ test('cleanup removes expired sessions and accounts that never accepted the term
 })
 
 test('the privacy policy and terms are public, and every page carries the security headers', async () => {
-  const { app } = await testApp({ env: { OPERATOR_NAME: 'Example Chess Ltd', CONTACT_EMAIL: 'privacy@example.com' } })
+  const ctx = await testApp({ env: { OPERATOR_NAME: 'Example Chess Ltd', CONTACT_EMAIL: 'privacy@example.com' } })
+  const { app } = ctx
   const privacy = await app.inject({ url: '/privacy' })
   assert.equal(privacy.statusCode, 200)
   assert.match(privacy.body, /Example Chess Ltd/)
@@ -113,21 +117,31 @@ test('the privacy policy and terms are public, and every page carries the securi
   assert.equal(terms.statusCode, 200)
   assert.match(terms.body, /\$5 a month or \$40 a year/)
 
-  for (const res of [privacy, await app.inject({ url: '/' }), await app.inject({ url: '/app' }), await app.inject({ url: '/api/me' })]) {
+  const signedIn = await signIn({ app, mail: ctx.mail, pool: ctx.pool })
+  const inApp = await signedIn.get('/app')
+  for (const res of [privacy, await app.inject({ url: '/' }), await app.inject({ url: '/login' }), inApp, await app.inject({ url: '/api/me' })]) {
     assert.match(res.headers['content-security-policy'], /default-src 'self'/)
     assert.equal(res.headers['x-frame-options'], 'DENY')
   }
   assert.equal((await app.inject({ url: '/api/me' })).headers['cache-control'], 'no-store')
-  const page = (await app.inject({ url: '/app' })).body
-  assert.match(page, /<cb-app>/)
-  assert.equal(/(src|href)="https?:/.test(page), false, 'the page loads nothing from another site')
+  // The app is sent only to someone who can use it; anyone else is shown the way in.
+  const stranger = await app.inject({ url: '/app' })
+  assert.deepEqual([stranger.statusCode, stranger.headers.location], [302, '/login'])
+  assert.match(inApp.body, /<cb-app>/)
+  for (const page of [inApp.body, (await app.inject({ url: '/login' })).body]) {
+    assert.equal(/(src|href)="https?:/.test(page), false, 'the page loads nothing from another site')
+    assert.equal(/<script(?![^>]* src=)/.test(page), false, 'and no script written into it')
+  }
 })
 
 test('every page has the icons, and the share card with words to go beside it', async () => {
-  const { app } = await testApp({ env: { BASE_URL: 'https://chess.example' } })
+  const { app, mail, pool } = await testApp({ env: { BASE_URL: 'https://chess.example' } })
   const share = (body, name) => body.match(new RegExp(`<meta property="og:${name}" content="([^"]*)">`))?.[1]
-  for (const url of ['/', '/features', '/pricing', '/privacy', '/terms', '/app']) {
-    const { body } = await app.inject({ url })
+  const ctx = { app, mail, pool }
+  const member = await signIn(ctx)
+  // A link to the app unfurls as its sign-in page, which is where a stranger who follows it lands.
+  for (const url of ['/', '/features', '/pricing', '/privacy', '/terms', '/login', '/app']) {
+    const { body } = url === '/app' ? await member.get(url) : await app.inject({ url })
     assert.match(body, /<link rel="icon" href="\/favicon\.svg" type="image\/svg\+xml">/, `${url} has the icon`)
     assert.equal(share(body, 'image'), 'https://chess.example/og.png', `${url} has the share card`)
     assert.equal(share(body, 'url'), `https://chess.example${url}`)
@@ -135,9 +149,10 @@ test('every page has the icons, and the share card with words to go beside it', 
     assert.match(body, /<meta name="twitter:card" content="summary_large_image">/)
   }
   // The home page and the app are shared with the same words; the other pages describe themselves.
-  const [home, inApp, pricing] = await Promise.all(['/', '/app', '/pricing'].map(async (url) => share((await app.inject({ url })).body, 'title')))
+  const [home, login, pricing] = await Promise.all(['/', '/login', '/pricing'].map(async (url) => share((await app.inject({ url })).body, 'title')))
   assert.equal(home, 'A chess repertoire that grows one opening at a time')
-  assert.equal(inApp, home)
+  assert.equal(login, home)
+  assert.equal(share((await member.get('/app')).body, 'title'), home)
   assert.match(pricing, /^Pricing/)
   for (const file of ['favicon.ico', 'favicon.svg', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'og.png', 'site.webmanifest']) {
     assert.equal((await app.inject({ url: `/${file}` })).statusCode, 200, file)
@@ -286,8 +301,8 @@ test('an admin defines campaigns and sees what each landing page link brought; n
     const c = client(ctx.app)
     const email = uniqueEmail('ad')
     await c.post('/auth/magic', { email, page: `/lp/early-beta?utm_source=meta&utm_medium=paid-social&utm_campaign=${tag}&utm_content=${ad}` })
-    await c.post('/auth/magic/verify', { token: tokenFrom(ctx.mail.at(-1)) })
-    if (consent) await c.post('/api/account/consent', { age: true, terms: true, marketing: true })
+    await c.form('/login/link', { token: tokenFrom(ctx.mail.at(-1)) })
+    if (consent) await c.form('/welcome/consent', { age: 'on', terms: 'on', marketing: 'on' })
     return Object.assign(c, { email })
   }
   const member = await arrive('no-memorizing')
@@ -304,13 +319,20 @@ test('an admin defines campaigns and sees what each landing page link brought; n
   for (const page of [`/pricing?utm_campaign=${tag}`, `/lp/elsewhere?utm_campaign=${tag}`, undefined]) assert.equal((await open(page)).statusCode, 204)
   assert.equal((await ctx.pool.query('select coalesce(sum(visits), 0)::int as n from landing_visits where campaign = $1', [tag])).rows[0].n, 4, 'only our landing pages are counted')
   // Sign-in links are limited to five a minute from one address, so one of these accounts is the outsider.
-  for (const [method, url] of [['get', '/api/admin/marketing'], ['get', '/api/admin/users'], ['get', '/api/admin/marketing-list.csv'], ['post', '/api/admin/campaigns'], ['post', '/api/admin/gifts']]) {
-    assert.equal((await member[method](url, { name: 'x', email: 'x@example.com' })).statusCode, 403, url)
+  await member.form('/welcome/accounts', { chesscom: 'outsider' })
+  for (const [method, url] of [['get', '/admin'], ['get', '/admin/users'], ['get', '/admin/marketing-list.csv'], ['form', '/admin/campaigns'], ['form', '/admin/gifts']]) {
+    const res = await member[method](url, { name: 'x', email: 'x@example.com' })
+    assert.equal(res.statusCode, 403, url)
+    assert.match(res.body, /That page is for admins/)
+    assert.equal((await client(ctx.app)[method](url, {})).headers.location, '/login', `${url} asks a stranger to sign in`)
   }
+  assert.equal((await member.get('/api/me')).json().admin, false)
 
   const a = await signIn(ctx, admin)
-  const mine = (view, key) => view[key].filter((r) => r.campaign === tag || r.name?.startsWith(tag))
-  const before = (await a.get('/api/admin/marketing')).json()
+  assert.equal((await a.get('/api/me')).json().admin, true)
+  const view = () => marketingView(ctx.pool, ctx.config)
+  const mine = (v, key) => v[key].filter((r) => r.campaign === tag || r.name?.startsWith(tag))
+  const before = await view()
   const row = { landing: '/lp/early-beta', source: 'meta', medium: 'paid-social', campaign: tag }
   assert.deepEqual(mine(before, 'sources').map(({ latest, ...s }) => s), [
     { ...row, ad: 'no-memorizing', signups: 2, recent: 2, members: 1, campaigns: [] },
@@ -318,16 +340,28 @@ test('an admin defines campaigns and sees what each landing page link brought; n
   ], 'an account that has not accepted the terms is not counted')
   assert.ok(before.total >= before.sources.reduce((n, s) => n + s.signups, 0) + 1, 'the total also has accounts no landing page brought')
   assert.deepEqual(before.landings, ['/lp/early-beta', '/lp/how-it-works'])
+  // The page is whole when it arrives: the figures are in it, and so is the form.
+  const screen = await a.get('/admin')
+  assert.equal(screen.statusCode, 200)
+  assert.equal(screen.headers['cache-control'], 'no-store')
+  assert.match(screen.body, new RegExp(`<td class="nw">/lp/early-beta</td><td>meta</td><td>paid-social</td><td>${tag}</td><td>no-memorizing</td>\\s*<td><span class="muted">none</span></td>\\s*<td class="n">2</td><td class="n">2</td><td class="n">1</td>`))
+  assert.match(screen.body, /<form class="form" id="camp-form" method="post" action="\/admin\/campaigns">/)
+  assert.match(screen.body, /<option value="\/lp\/early-beta" selected>/)
 
   // A campaign with every parameter, and a broader one that leaves the ad open.
-  assert.equal((await a.post('/api/admin/campaigns', { name: '', landing: '/lp/early-beta' })).statusCode, 400)
-  assert.equal((await a.post('/api/admin/campaigns', { name: 'Elsewhere', landing: '/pricing' })).statusCode, 400)
+  const nameless = await a.form('/admin/campaigns', { name: '', landing: '/lp/early-beta', source: 'kept<&>' })
+  assert.equal(nameless.statusCode, 400)
+  assert.match(nameless.body, /role="alert">Give the campaign a name\./)
+  assert.match(nameless.body, /name="source"[^>]* value="kept&lt;&amp;&gt;"/, 'what was typed is still in the form, made safe')
+  assert.equal((await a.form('/admin/campaigns', { name: 'Elsewhere', landing: '/pricing' })).statusCode, 400)
   for (const bad of [{ budget: -1 }, { budget: 'lots' }, { days: 0 }, { days: 1.5 }, { starts: 'soon' }, { starts: '2026-02-30' }]) {
-    assert.equal((await a.post('/api/admin/campaigns', { name: `${tag} bad`, landing: '/lp/early-beta', ...bad })).statusCode, 400, JSON.stringify(bad))
+    assert.equal((await a.form('/admin/campaigns', { name: `${tag} bad`, landing: '/lp/early-beta', ...bad })).statusCode, 400, JSON.stringify(bad))
   }
   // $100 over 10 days from today: one day in, $10 is spent.
-  await a.post('/api/admin/campaigns', { name: `${tag} one ad`, landing: '/lp/early-beta', source: 'meta', medium: 'paid-social', campaign: tag, ad: 'no-memorizing', budget: '100', days: '10', starts: '' })
-  const after = (await a.post('/api/admin/campaigns', { name: `${tag} all of Meta`, landing: '/lp/early-beta', source: ' meta<> ', campaign: tag })).json()
+  const added = await a.form('/admin/campaigns', { name: `${tag} one ad`, landing: '/lp/early-beta', source: 'meta', medium: 'paid-social', campaign: tag, ad: 'no-memorizing', budget: '100', days: '10', starts: '' })
+  assert.deepEqual([added.statusCode, added.headers.location], [303, '/admin'])
+  await a.form('/admin/campaigns', { name: `${tag} all of Meta`, landing: '/lp/early-beta', source: ' meta<> ', medium: '', campaign: tag, ad: '', budget: '', days: '', starts: '' })
+  const after = await view()
   const [one, all] = mine(after, 'campaigns')
   assert.deepEqual([one.signups, one.recent, one.members], [2, 2, 1])
   assert.deepEqual([all.signups, all.recent, all.members, all.source, all.medium, all.ad], [3, 3, 1, 'meta', null, null])
@@ -336,25 +370,46 @@ test('an admin defines campaigns and sees what each landing page link brought; n
   assert.deepEqual(cost(all).slice(0, 3).concat(cost(all).slice(4)), [4, null, null, null, null, null], 'a campaign with no budget has no costs')
   assert.equal(one.starts, (await ctx.pool.query(`select to_char(current_date, 'YYYY-MM-DD') as d`)).rows[0].d)
   assert.ok(after.clicksSince <= one.starts)
+  // The screen shows them, with their costs, and a link to change or remove each.
+  const listed = (await a.get('/admin')).body
+  assert.match(listed, new RegExp(`<tr class="camp" id="camp-${one.id}">[\\s\\S]*?<b>${tag} one ad</b>[\\s\\S]*?\\$100\\.00 over 10 days from [A-Z][a-z]+ \\d+: \\$10\\.00 spent after 1 day`))
+  assert.match(listed, new RegExp(`<td class="n">3</td><td class="n">2</td><td class="n">2</td><td class="n">1</td>\\s*<td class="n">\\$3\\.33</td><td class="n">\\$5\\.00</td>`))
+  assert.match(listed, new RegExp(`href="/admin\\?edit=${one.id}#camp-form">Edit</a>`))
+  // Editing puts the campaign in the form; removing asks first, and only the button removes.
+  const editing = (await a.get(`/admin?edit=${one.id}`)).body
+  assert.match(editing, new RegExp(`action="/admin/campaigns/${one.id}">\\s*<h3>Change a campaign</h3>`))
+  assert.match(editing, new RegExp(`id="camp-name" name="name"[^>]* value="${tag} one ad"`))
+  assert.match(editing, /id="camp-budget" name="budget"[^>]* value="100"/)
+  const asking = (await a.get(`/admin?remove=${one.id}`)).body
+  assert.match(asking, new RegExp(`<form class="inline" method="post" action="/admin/campaigns/${one.id}/remove"><button class="link">Yes, remove</button>`))
+  assert.equal(mine(await view(), 'campaigns').length, 2, 'asking removes nothing')
+
   // Changing a campaign: no length means the whole budget counts as spent; a run that is over has spent it all.
   const settings = { name: one.name, landing: one.landing, source: one.source, medium: one.medium, campaign: one.campaign, ad: one.ad }
-  assert.equal((await a.put(`/api/admin/campaigns/${one.id}`, { ...settings, budget: -5 })).statusCode, 400)
-  const whole = mine((await a.put(`/api/admin/campaigns/${one.id}`, { ...settings, budget: 40 })).json(), 'campaigns')[0]
+  const change = async (fields) => {
+    const res = await a.form(`/admin/campaigns/${one.id}`, Object.fromEntries(Object.entries({ ...settings, ...fields }).map(([k, v]) => [k, v ?? ''])))
+    return res.statusCode === 303 ? mine(await view(), 'campaigns')[0] : res
+  }
+  const refusedChange = await change({ budget: -5 })
+  assert.equal(refusedChange.statusCode, 400)
+  assert.match(refusedChange.body, new RegExp(`action="/admin/campaigns/${one.id}">\\s*<h3>Change a campaign</h3>`), 'the form is still changing that campaign')
+  const whole = await change({ budget: 40 })
   assert.deepEqual([...cost(whole).slice(0, 3), ...cost(whole).slice(4), whole.starts], [3, 40, null, 40, 13.33, 20, one.starts])
-  const over = mine((await a.put(`/api/admin/campaigns/${one.id}`, { ...settings, ad: null, budget: 60, days: 5, starts: '2026-01-01' })).json(), 'campaigns')[0]
+  const over = await change({ ad: null, budget: 60, days: 5, starts: '2026-01-01' })
   assert.deepEqual([...cost(over), over.starts, over.ad], [4, 60, 5, 5, 60, 15, 20, '2026-01-01', null])
-  const ahead = mine((await a.put(`/api/admin/campaigns/${one.id}`, { ...settings, budget: 60, days: 5, starts: '2999-01-01' })).json(), 'campaigns')[0]
+  const ahead = await change({ budget: 60, days: 5, starts: '2999-01-01' })
   assert.deepEqual(cost(ahead), [3, 60, 5, 0, 0, 0, 0], 'a campaign that has not started has spent nothing')
-  await a.put(`/api/admin/campaigns/${one.id}`, { ...settings, budget: '100', days: '10' })
+  await change({ budget: '100', days: '10' })
   assert.equal(all.link, `http://localhost:3210/lp/early-beta?utm_source=meta&utm_campaign=${tag}`)
   assert.deepEqual(mine(after, 'sources').map((s) => s.campaigns), [[`${tag} one ad`, `${tag} all of Meta`], [`${tag} all of Meta`]])
 
-  const removed = (await a.del(`/api/admin/campaigns/${one.id}`)).json()
+  assert.equal((await a.form(`/admin/campaigns/${one.id}/remove`)).statusCode, 303)
+  const removed = await view()
   assert.deepEqual(mine(removed, 'campaigns').map((c) => c.name), [`${tag} all of Meta`])
-  await a.del(`/api/admin/campaigns/${all.id}`)
+  await a.form(`/admin/campaigns/${all.id}/remove`)
 
   // The mailing list is what npm run marketing-list prints.
-  const csv = await a.get('/api/admin/marketing-list.csv')
+  const csv = await a.get('/admin/marketing-list.csv')
   assert.match(csv.headers['content-disposition'], /attachment/)
   assert.match(csv.body, /^email,unsubscribe_url\n/)
   assert.match(csv.body, new RegExp(`^${member.email},http://localhost:3210/unsubscribe\\?t=`, 'm'))
@@ -370,7 +425,7 @@ test('an admin sees accounts and gifts, and can gift and revoke a membership', a
   await ctx.pool.query(`update users set subscription_status = 'active', subscription_interval = 'month', subscription_cancel_at_period_end = true,
     subscription_period_end = now() + interval '10 days' where id = $1`, [lapsing.userId])
 
-  const view = (await a.get('/api/admin/users')).json()
+  const view = await usersView(ctx.pool)
   const find = (v, email) => v.users.find((u) => u.email === email)
   const p = find(view, player.email)
   assert.deepEqual([p.ready, p.plan, p.usernames.chesscom, p.cameFrom], [true, 'free', 'a-player', null])
@@ -378,30 +433,56 @@ test('an admin sees accounts and gifts, and can gift and revoke a membership', a
   assert.deepEqual([l.plan, l.status, l.interval, l.cancels], ['member', 'active', 'month', true])
   assert.ok(view.summary.accounts >= 3 && view.summary.members >= 1 && view.summary.joined >= 3)
   assert.equal(view.summary.early.of, 100)
+  // The page has them when it arrives, and its filters are links.
+  const row = (body, email) => body.match(new RegExp(`<tr>\\s*<td>${email}[\\s\\S]*?</tr>`))?.[0]
+  const screen = (await a.get('/admin/users')).body
+  assert.match(row(screen, player.email), /<a href="https:\/\/www\.chess\.com\/member\/a-player" target="_blank" rel="noopener">a-player<\/a> <span class="muted">chess\.com<\/span><\/td>\s*<td>Free<\/td>/)
+  assert.match(row(screen, lapsing.email), /Member, monthly<br><span class="warn">ends [A-Z][a-z]+ \d+<\/span>/)
+  assert.match(screen, /1 membership overdue or set to end\.|\d+ memberships overdue or set to end\./)
+  assert.match(screen, /<a class="chip on" href="\/admin\/users#accounts" aria-current="true">All \d+<\/a>/)
+  const members = (await a.get('/admin/users?show=members')).body
+  assert.match(members, /<a class="chip on" href="\/admin\/users\?show=members#accounts" aria-current="true">Members \d+<\/a>/)
+  assert.ok(row(members, lapsing.email), 'a member is listed among members')
+  assert.equal(members.includes(`<td>${player.email}`), false, 'and a free account is not')
 
   // A gift to someone with no account waits; a second one queues behind it, and the email says so.
   const stranger = uniqueEmail('stranger')
-  assert.equal((await a.post('/api/admin/gifts', { email: 'nope', days: 30 })).statusCode, 400)
-  assert.equal((await a.post('/api/admin/gifts', { email: stranger, days: 0 })).statusCode, 400)
-  const first = (await a.post('/api/admin/gifts', { email: stranger.toUpperCase(), days: 30, note: 'tester' })).json()
-  assert.deepEqual(first.gift, { email: stranger, days: 30, queued: false, emailed: true, problem: null })
+  const badGift = await a.form('/admin/gifts', { email: 'nope', days: '30', note: 'kept', notify: 'on' })
+  assert.equal(badGift.statusCode, 400)
+  assert.match(badGift.body, /role="alert"[^>]*><span>Enter a valid email address\./)
+  assert.match(badGift.body, /id="gift-note" name="note"[^>]* value="kept"/, 'what was typed is still in the form')
+  assert.equal((await a.form('/admin/gifts', { email: stranger, days: '0', notify: 'on' })).statusCode, 400)
+  const first = await a.form('/admin/gifts', { email: stranger.toUpperCase(), days: '30', note: 'tester', notify: 'on', show: 'members' })
+  assert.deepEqual([first.statusCode, first.headers.location], [303, '/admin/users?show=members'])
   assert.equal(ctx.mail.at(-1).to, stranger)
   assert.match(ctx.mail.at(-1).subject, /gifted/)
+  // What happened is said once, on the page the form leads back to.
+  const told = await a.get('/admin/users')
+  assert.match(told.body, new RegExp(`role="status"[^>]*><span>Gifted 30 days to ${stranger}\\. It starts when they next use Rank and File signed in with that address\\. They have been emailed\\.`))
+  assert.doesNotMatch((await a.get('/admin/users')).body, /role="status"/)
   const sent = ctx.mail.length
-  const second = (await a.post('/api/admin/gifts', { email: stranger, days: 60, notify: false })).json()
-  assert.deepEqual([second.gift.queued, second.gift.emailed, ctx.mail.length], [true, false, sent])
-  const theirs = second.gifts.filter((g) => g.email === stranger)
+  // An unticked box is not sent, and nobody is emailed.
+  await a.form('/admin/gifts', { email: stranger, days: '60' })
+  assert.equal(ctx.mail.length, sent)
+  assert.match((await a.get('/admin/users')).body, /It starts when the gift they already have runs out\. No email was sent\./)
+  const theirs = (await usersView(ctx.pool)).gifts.filter((g) => g.email === stranger)
   assert.deepEqual(theirs.map((g) => [g.days, g.status, g.note]), [[60, 'waiting', null], [30, 'waiting', 'tester']], 'newest first')
 
   // A gift to an account starts when its owner next uses the app.
-  await a.post('/api/admin/gifts', { email: player.email, days: 90, notify: false })
+  await a.form('/admin/gifts', { email: player.email, days: '90' })
   await player.get('/api/me')
-  const gifted = (await a.get('/api/admin/users')).json()
+  const gifted = await usersView(ctx.pool)
   assert.equal(find(gifted, player.email).plan, 'gift')
   assert.equal(gifted.gifts.find((g) => g.email === player.email).status, 'active')
+  assert.match(row((await a.get('/admin/users?show=gifted')).body, player.email), /<td>Gift until [A-Z][a-z]+ \d+<\/td>/)
 
-  const revoked = (await a.post('/api/admin/gifts/revoke', { email: stranger })).json()
-  assert.equal(revoked.revoked, 2)
-  assert.deepEqual(revoked.gifts.filter((g) => g.email === stranger).map((g) => g.status), ['revoked', 'revoked'])
-  assert.equal((await a.post('/api/admin/gifts/revoke', { email: stranger })).json().revoked, 0)
+  // Revoking asks first; only the button revokes.
+  const asking = (await a.get(`/admin/users?revoke=${theirs[0].id}`)).body
+  assert.match(asking, new RegExp(`<form class="inline" method="post" action="/admin/gifts/revoke"><input type="hidden" name="email" value="${stranger}">`))
+  assert.equal((await usersView(ctx.pool)).gifts.filter((g) => g.email === stranger && g.status === 'waiting').length, 2, 'asking revokes nothing')
+  assert.equal((await a.form('/admin/gifts/revoke', { email: stranger })).statusCode, 303)
+  assert.match((await a.get('/admin/users')).body, new RegExp(`Revoked 2 gifts for ${stranger}\\.`))
+  assert.deepEqual((await usersView(ctx.pool)).gifts.filter((g) => g.email === stranger).map((g) => g.status), ['revoked', 'revoked'])
+  await a.form('/admin/gifts/revoke', { email: stranger })
+  assert.match((await a.get('/admin/users')).body, new RegExp(`No gifts were in force for ${stranger}\\.`))
 })
