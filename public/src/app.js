@@ -8,7 +8,7 @@ import './slips.js'
 import './opening.js'
 import './account.js'
 
-const TABS = [['missions', 'Missions'], ['openings', 'Openings'], ['games', 'Games'], ['slips', 'Slips and Tips'], ['settings', 'Settings']]
+const TABS = [['missions', 'Missions'], ['openings', 'Openings'], ['games', 'Games'], ['slips', 'Slips'], ['settings', 'Settings']]
 const SYNC_EVERY_MS = 5 * 60 * 1000
 /** How long after a sync the masthead says when it was, before it offers to check again. */
 const SYNC_FRESH_S = 10 * 60

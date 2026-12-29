@@ -54,7 +54,9 @@ is called a slip. The code keeps the word mistake.
 
 - **Two or three plain sentences at the top**, chosen from what the figures show. For example: "In 88 of
   your last 150 losses you were ahead by a piece or more." "48 of them ended on time."
-- **The table of kinds**, as above, for the games in view.
+- **The two kinds that cost most**, for the games in view. A kind's cost is the winning chances its slips
+  gave away, added up, so one blunder outweighs two small slips. "Other" is counted in the total but
+  never shown. (Changed 2026-12-29: the screen first listed every kind, most common first.)
 - **A tip for each kind**, shown with its row: one or two sentences on the habit that prevents it. For
   "moved a piece to a square where it is taken", for example: "Before you let go of a piece, look at the
   square it is going to and count what attacks it." There are eleven, one per kind. They are advice, so a strong player reviews them before they ship, as

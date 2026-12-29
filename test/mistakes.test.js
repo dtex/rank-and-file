@@ -101,7 +101,7 @@ test('a game the engine read part of gives the mistakes of that part, and a cut 
   assert.deepEqual([m.kind, m.punished], ['moved_into', null])
 })
 
-test('the screen adds slips up by kind, and only a member is sent the slips themselves', () => {
+test('the screen shows the costliest kinds of slip, and only a member is sent the slips themselves', () => {
   const lost = game('e4 e5 Qh5 Nc6 Qxe5+ Nxe5 d4 Nc6 d5 Nb8', { result: 'timeout', end: 5000 })
   const won = game('e4 e5 Nf3 Nc6 Bb5 a6 a3 axb5 d4 exd4', { result: 'win', end: 5001 })
   const unread = game('e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7', { end: 5002 })
@@ -126,6 +126,18 @@ test('the screen adds slips up by kind, and only a member is sent the slips them
   assert.deepEqual([slip.move, slip.best, slip.reply, slip.opponent, slip.whenWinning, slip.url], ['3.Qxe5+', '3.Nf3', '3...Nxe5', 'them', true, lost.url])
 
   assert.equal(mistakesView(games, analyses, SETTINGS, { side: 'b' }, true).games, 0)
+
+  // Two small slips of one kind cost less than one blunder of another, and only the two costliest kinds are shown.
+  const flat = (g) => Object.fromEntries(Array.from({ length: g.moves.length - 4 }, (_, i) => [i + 5, [300, null, 'a2a3']]))
+  for (const end of [5004, 5005]) {
+    const pawn = game('e4 e5 Nf3 d5 Nxe5 dxe4 d4 Nc6 Nxc6 bxc6', { side: 'b', end })
+    games.push(pawn)
+    analyses.set(pawn.uuid, { evals: evals(pawn, { 3: [30, null, 'b8c6'], 4: [300, null, 'f3e5'], ...flat(pawn) }) })
+  }
+  const top = mistakesView(games, analyses, SETTINGS, { result: 'all' }, false)
+  assert.deepEqual(top.kinds.map((k) => [k.id, k.count]), [['moved_into', 1], ['pawn', 2]])
+  assert.equal(top.slips, 4, 'the total still counts the kinds that are not shown')
+  assert.ok(top.kinds[0].share > top.kinds[1].share && top.kinds[0].share + top.kinds[1].share < 100)
   assert.equal(mistakesView(games, analyses, { ...SETTINGS, timeClasses: ['rapid'] }, {}, true).games, 0, 'games the settings leave out are left out here')
 
   assert.deepEqual(gameSlips(lost, analyses.get(lost.uuid), SETTINGS, false), { count: 1 })

@@ -76,8 +76,9 @@ move 15.
 
 A chess engine reads the stored moves of each player's newest 300 games and marks every move that cost
 20 points or more of their chance of winning. The Slips and Tips screen adds those up by kind (a piece
-moved to where it is taken, a piece left under attack, a forced mate allowed and so on), most common
-first, with a tip for each kind, where in the game they fall and how losses ended. Everyone's games are
+moved to where it is taken, a piece left under attack, a forced mate allowed and so on) and shows the
+two kinds that gave away the most winning chances, with a tip for each, where in the game slips fall
+and how losses ended. Everyone's games are
 read and everyone sees the figures and tips. Members can also open the slips themselves: the move
 played, the move the engine preferred and the position. The plan is in
 `design/03-mistakes-from-an-engine.md`.

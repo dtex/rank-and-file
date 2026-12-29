@@ -268,6 +268,9 @@ export const analysable = (game) => game.rules === 'chess' && !game.customStart 
  *   filters   { size, result: 'loss' | 'all', timeClass, side }: which games are in view
  *   member    the lists of single slips are sent only to members
  */
+/** How many kinds of slip the screen shows: the ones that cost the player most. */
+export const TOP_KINDS = 2
+
 export function mistakesView(games, analyses, settings, filters = {}, member = false) {
   const size = VIEW_SIZES.includes(Number(filters.size)) ? Number(filters.size) : VIEW_SIZES.at(-1)
   // Only games the engine reads: the newest ANALYSE_GAMES it can, whatever the settings count.
@@ -286,17 +289,23 @@ export function mistakesView(games, analyses, settings, filters = {}, member = f
   const losses = read.filter((r) => r.result === 'loss')
   const inView = filters.result === 'all' ? read : losses
 
-  const kinds = Object.entries(KINDS).map(([id, { label, tip }]) => {
+  // What a kind costs is the winning chances its slips gave away, added up, so one blunder outweighs two small slips.
+  const found = Object.entries(KINDS).map(([id, { label, tip }]) => {
     const slips = inView.flatMap((r) => r.mistakes.filter((m) => m.kind === id).map((m) => ({ ...m, r })))
     const judged = slips.filter((m) => m.punished !== null)
     return {
       id, label, tip,
       count: slips.length,
+      cost: slips.reduce((n, m) => n + m.drop, 0),
       games: new Set(slips.map((m) => m.r.game.uuid)).size,
       punished: judged.length ? Math.round((100 * judged.filter((m) => m.punished).length) / judged.length) : null,
       ...(member ? { slips: slips.reverse().map((m) => slipView(m, m.r)) } : {}),
     }
-  }).filter((k) => k.count).sort((a, b) => (a.id === 'other') - (b.id === 'other') || b.count - a.count)
+  }).filter((k) => k.count)
+  const total = found.reduce((n, k) => n + k.cost, 0)
+  // "Other" has no habit to offer, so it is counted in the total but never shown.
+  const kinds = found.filter((k) => k.id !== 'other').sort((a, b) => b.cost - a.cost || b.count - a.count).slice(0, TOP_KINDS)
+    .map(({ cost, ...k }) => ({ ...k, share: Math.round((100 * cost) / total) }))
 
   const phases = PHASES.map(([label, from, to]) => {
     let moves = 0
@@ -324,7 +333,7 @@ export function mistakesView(games, analyses, settings, filters = {}, member = f
     games: read.length,
     losses: losses.length,
     waiting,
-    slips: kinds.reduce((n, k) => n + k.count, 0),
+    slips: found.reduce((n, k) => n + k.count, 0),
     perGame: { loss: perGame(losses), win: perGame(read.filter((r) => r.result === 'win')) },
     // Losses in which the player stood to win at some point in the moves the engine read.
     wereWinning: losses.filter((r) => peak(r.evals, r.side) >= WINNING).length,

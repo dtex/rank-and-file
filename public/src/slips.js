@@ -1,4 +1,4 @@
-// Slips and Tips: the mistakes a chess engine found in the player's recent games, by kind, with a tip for each.
+// Slips and Tips: of the mistakes a chess engine found in the player's recent games, the two kinds that cost most, with a tip for each.
 import { html, nothing } from 'lit'
 import { View, api, board, day, footer, sideName } from './lib.js'
 import './plan.js'
@@ -117,7 +117,7 @@ class CbSlips extends View {
       <div>
         <h2>Slips and Tips</h2>
         <p class="stand">A chess engine reads the first 30 moves of your recent games and marks each move that threw away a real share of your winning chances.
-          Here they are by kind, most common first, with one habit that prevents each.</p>
+          Below are the two kinds of slip that cost you the most, with one habit that prevents each.</p>
         ${d.waiting ? html`<p class="fine" role="status">${plural(d.waiting, 'game is', 'games are')} still waiting for the engine. This page fills in as it reads them.</p>` : nothing}
         ${d.games ? html`<ul class="heads">${this.headlines(d).map((l) => html`<li>${l}</li>`)}</ul>` : nothing}
         ${this.filterRow(d)}
@@ -125,16 +125,16 @@ class CbSlips extends View {
       ${!d.games
         ? html`<p class="muted" style="margin-top:16px">${d.waiting ? 'Nothing has been read yet. Come back in a few minutes.' : 'No games to read yet. Slips appear here a few minutes after a sync brings in your games.'}</p>`
         : !d.kinds.length
-          ? html`<p class="muted" style="margin-top:16px">The engine found no slips in ${scope}.</p>`
+          ? html`<p class="muted" style="margin-top:16px">${d.slips ? `The engine found ${plural(d.slips, 'slip')} in ${scope}, but none of a kind it can name.` : `The engine found no slips in ${scope}.`}</p>`
           : html`<div class="tblwrap"><table class="figs">
-            <tr><th>${plural(d.slips, 'slip')} in ${scope}</th><th class="n">Slips</th><th class="n">Games</th><th class="n" title="How often your opponent's next move made you pay for it">Punished</th></tr>
+            <tr><th>${d.kinds.length === 1 ? 'The slip' : `The ${d.kinds.length} slips`} costing you most, of ${plural(d.slips, 'slip')} in ${scope}</th><th class="n" title="Its share of all the winning chances your slips gave away">Share of the damage</th><th class="n">Slips</th><th class="n">Games</th><th class="n" title="How often your opponent's next move made you pay for it">Punished</th></tr>
             ${d.kinds.map((k) => html`<tr>
               <td><b>${k.label}</b>
                 <p class="tip"><span class="caps kicker">Tip</span> ${k.tip}</p>
                 <button class="link" aria-expanded=${this.open === k.id} @click=${() => (this.open = this.open === k.id ? null : k.id)}>${this.open === k.id ? 'Hide' : 'Show'} the ${plural(k.count, 'slip')}</button></td>
-              <td class="n">${k.count}</td><td class="n">${k.games}</td><td class="n">${k.punished === null ? '–' : `${k.punished}%`}</td>
+              <td class="n">${k.share}%</td><td class="n">${k.count}</td><td class="n">${k.games}</td><td class="n">${k.punished === null ? '–' : `${k.punished}%`}</td>
             </tr>
-            ${this.open === k.id ? html`<tr class="sub"><td colspan="4">${this.detail(k)}</td></tr>` : nothing}`)}
+            ${this.open === k.id ? html`<tr class="sub"><td colspan="5">${this.detail(k)}</td></tr>` : nothing}`)}
           </table></div>
           <div class="slipcols">
             <div><div class="eyebrow">Where in the game</div>
