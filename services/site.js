@@ -54,6 +54,12 @@ export const schemaIds = (config) => ({
   app: `${config.baseUrl}/#app`,
 })
 
+/** A page as schema.org data: its address, its title and what it says, as part of the site and about the thing at `about`. */
+const webPage = ({ config, url, name, description, about }) => ({
+  '@context': 'https://schema.org', '@type': 'WebPage', '@id': url, url, name, description,
+  about: { '@id': about }, isPartOf: { '@id': schemaIds(config).website },
+})
+
 const GLYPH = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' }
 
 /** The position after a line of moves, as the board markup the app draws. `flip` shows it from Black's side. */
@@ -121,10 +127,7 @@ export function sitePage({ config, path, title, description, body, data = [], in
       { '@type': 'ListItem', position: 2, name: title, item: url },
     ],
   }]
-  const page = about ? [{
-    '@context': 'https://schema.org', '@type': 'WebPage', '@id': url, url, name: fullTitle, description,
-    about: { '@id': about }, isPartOf: { '@id': schemaIds(config).website },
-  }] : []
+  const page = about ? [webPage({ config, url, name: fullTitle, description, about })] : []
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -175,7 +178,7 @@ const APP_FOOT = `<footer class="foot">
     <p class="copy">${COPYRIGHT}</p>
   </footer>`
 
-const shellHead = ({ title, extra = '' }) => `<!doctype html>
+const shellHead = ({ title, extra = '', data = [] }) => `<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -184,16 +187,21 @@ const shellHead = ({ title, extra = '' }) => `<!doctype html>
   <meta name="robots" content="noindex">
   ${extra}${ICON_TAGS}
   <script src="/theme.js"></script>
-  <link rel="stylesheet" href="/app.css">
+  <link rel="stylesheet" href="/app.css">${data.map((d) => `\n  ${jsonLd(d)}`).join('')}
 </head>`
 
 /**
  * A screen shown before the app itself: sign-in, the emailed link, consent and first-time setup. `body` is
  * HTML for a centered card under the name. `share` is the title and description printed when the page's
  * address is shared, and `script` a file of ours that helps the page along; a page works without it.
+ * `description` says what the page is for, in schema.org data: a WebPage about the app. It is for a screen
+ * with an address a stranger can open, which is one that has `share`. The screens behind a sign-in or an
+ * emailed link are not described, since nothing that reads the data can reach them.
  */
-export function gatePage({ config, title, body, share, script }) {
-  return `${shellHead({ title, extra: share ? `${shareTags({ config, url: `${config.baseUrl}${share.path}`, ...share })}\n  ` : '' })}
+export function gatePage({ config, title, body, share, script, description }) {
+  const url = share && `${config.baseUrl}${share.path}`
+  const data = url && description ? [webPage({ config, url, name: `${title} · ${SITE_NAME}`, description, about: schemaIds(config).app })] : []
+  return `${shellHead({ title, data, extra: share ? `${shareTags({ config, url, ...share })}\n  ` : '' })}
 <body class="shell">
   <div class="page gate"><main class="form">
     <div class="head"><a class="brand" href="/" aria-label="${SITE_NAME}">Rank <em>&amp;</em> File</a><div class="tagline">${TAGLINE}</div></div>

@@ -130,7 +130,7 @@ test('the privacy policy and terms are public, and every page carries the securi
   assert.match(inApp.body, /<cb-app>/)
   for (const page of [inApp.body, (await app.inject({ url: '/login' })).body]) {
     assert.equal(/(src|href)="https?:/.test(page), false, 'the page loads nothing from another site')
-    assert.equal(/<script(?![^>]* src=)/.test(page), false, 'and no script written into it')
+    assert.equal(/<script(?![^>]* (src=|type="application\/ld\+json"))/.test(page), false, 'and no script written into it')
   }
 })
 
@@ -251,7 +251,14 @@ test('the marketing site has the root, with a log in link to the app on every pa
   }
   // The legal pages are not described: only their place in the site.
   for (const url of ['/privacy', '/terms']) assert.deepEqual((await dataOn(url)).map((d) => d['@type']), ['BreadcrumbList'], url)
-  for (const url of ['/', '/features', '/pricing']) assert.doesNotMatch(JSON.stringify(await dataOn(url)), /\[[A-Z ,]+\]/, `${url} ships no placeholder`)
+  // Sign-in is the one screen outside the site that a stranger can open, so it is described too, in the words on the page.
+  const [login, ...others] = await dataOn('/login')
+  assert.deepEqual([login['@type'], others.length], ['WebPage', 0])
+  assert.deepEqual([login['@id'], login.url, login.name], [`${base}/login`, `${base}/login`, 'Sign in · Rank and File'])
+  assert.deepEqual([login.about['@id'], login.isPartOf['@id']], [home.SoftwareApplication['@id'], home.WebSite['@id']])
+  assert.ok((await app.inject({ url: '/login' })).body.includes(login.description.replace('Sign in to Rank and File. ', '')), 'its description is on the page')
+  assert.deepEqual(await dataOn('/login/link?token=abc'), [], 'a page an emailed link opens is not described')
+  for (const url of ['/', '/features', '/pricing', '/login']) assert.doesNotMatch(JSON.stringify(await dataOn(url)), /\[[A-Z ,]+\]/, `${url} ships no placeholder`)
   assert.match((await app.inject({ url: '/pricing' })).body, /\$5<small> a month<\/small>/)
   const robots = (await app.inject({ url: '/robots.txt' })).body
   assert.match(robots, /Sitemap: https:\/\/chess\.example\/sitemap\.xml/)

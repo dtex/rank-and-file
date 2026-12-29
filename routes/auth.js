@@ -4,7 +4,7 @@ import { PROVIDERS } from '../services/auth/providers/index.js'
 import { authorizeUrl, completeSignIn, newAttempt } from '../services/auth/oauth.js'
 import { LINK_MINUTES, SESSION_DAYS, cameFrom, isEmail, normalizeEmail } from '../services/accounts.js'
 import { linkEmail } from '../services/mailer.js'
-import { APP_PATH, LOGIN_PATH, esc, gatePage, parseForms, sendPage } from '../services/site.js'
+import { APP_PATH, LOGIN_PATH, SITE_NAME, esc, gatePage, parseForms, sendPage } from '../services/site.js'
 import { SHARE } from './site.js'
 import { locked } from '../services/engine.js'
 import { MAX_PLIES } from '../services/chesscom.js'
@@ -22,6 +22,8 @@ const LOGIN_ERRORS = {
   provider: 'The sign-in could not be completed. Try again.',
   unavailable: 'That sign-in method is not available.',
 }
+/** What the sign-in screen says it is for. The schema.org data describes the page with the same words. */
+const LOGIN_INTRO = 'Opening missions tracked against your chess.com and lichess.org games. There is no password: use an account you already have, or a link sent to your email.'
 const LEGAL = `<a href="/terms" target="_blank" rel="noopener">Terms of Use</a> and <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>`
 const alert = (problem) => (problem ? `<p style="color:var(--bad);margin:0" role="alert">${esc(problem)}</p>` : '')
 
@@ -75,9 +77,9 @@ export default async function authRoutes(app) {
   function loginPage({ problem = '', email = '' } = {}) {
     const providers = Object.keys(PROVIDERS).filter(enabled)
     return gatePage({
-      config, title: 'Sign in', share: { path: LOGIN_PATH, ...SHARE },
+      config, title: 'Sign in', share: { path: LOGIN_PATH, ...SHARE }, description: `Sign in to ${SITE_NAME}. ${LOGIN_INTRO}`,
       body: `<div><h2>Sign in</h2>
-        <p class="muted" style="margin-top:6px">Opening missions tracked against your chess.com and lichess.org games. There is no password: use an account you already have, or a link sent to your email.</p></div>
+        <p class="muted" style="margin-top:6px">${esc(LOGIN_INTRO)}</p></div>
       ${alert(problem)}
       ${providers.length ? `<div class="stack">${providers.map((id) => `<a class="btn wide" href="/auth/${id}/start">Continue with ${esc(PROVIDERS[id].name)}</a>`).join('')}</div>
       <div class="fine" style="text-align:center">or</div>` : ''}
