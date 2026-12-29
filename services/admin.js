@@ -1,4 +1,4 @@
-// What the admin screens show and change (routes/admin.js). Unlike everything else under /api,
+// What the admin screens show and change (routes/admin.js). Unlike everything else in the app,
 // this reads across accounts.
 import { AD_PARAMS, cameFrom, cleanParam, isEmail, normalizeEmail } from './accounts.js'
 import { MEMBER_STATUSES } from './billing.js'

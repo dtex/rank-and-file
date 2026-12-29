@@ -1,9 +1,14 @@
-// The shell shared by every public page: the marketing site, the privacy policy and the terms.
-// These pages are plain HTML from the server, so search engines and answer engines read them whole.
+// The shells of every page the server writes: the marketing site, the privacy policy and the terms
+// (sitePage), the screens before the app such as sign-in (gatePage), and the admin screens (adminPage).
+// The public pages are plain HTML so search engines and answer engines read them whole.
 import { Chess } from 'chess.js'
 
 /** Where the app lives; the marketing site has the root. Keep in step with public/src/lib.js. */
 export const APP_PATH = '/app'
+/** Sign-in, the steps a new account takes before the app opens, and the admin screens. The first two are also in public/src/lib.js. */
+export const LOGIN_PATH = '/login'
+export const WELCOME_PATH = '/welcome'
+export const ADMIN_PATH = '/admin'
 
 export const SITE_NAME = 'Rank and File'
 export const TAGLINE = 'Chess training for the rest of us'
@@ -47,6 +52,12 @@ export const schemaIds = (config) => ({
   organization: `${config.baseUrl}/#organization`,
   website: `${config.baseUrl}/#website`,
   app: `${config.baseUrl}/#app`,
+})
+
+/** A page as schema.org data: its address, its title and what it says, as part of the site and about the thing at `about`. */
+const webPage = ({ config, url, name, description, about }) => ({
+  '@context': 'https://schema.org', '@type': 'WebPage', '@id': url, url, name, description,
+  about: { '@id': about }, isPartOf: { '@id': schemaIds(config).website },
 })
 
 const GLYPH = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' }
@@ -116,10 +127,7 @@ export function sitePage({ config, path, title, description, body, data = [], in
       { '@type': 'ListItem', position: 2, name: title, item: url },
     ],
   }]
-  const page = about ? [{
-    '@context': 'https://schema.org', '@type': 'WebPage', '@id': url, url, name: fullTitle, description,
-    about: { '@id': about }, isPartOf: { '@id': schemaIds(config).website },
-  }] : []
+  const page = about ? [webPage({ config, url, name: fullTitle, description, about })] : []
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -151,6 +159,82 @@ ${body}
     <p>${SITE_NAME} is a study aid for after your games. It is not affiliated with or endorsed by chess.com or lichess.org.</p>
     <p class="copy">${COPYRIGHT}</p>
   </footer>
+</body>
+</html>`
+}
+
+/** A form posted by one of our own pages, as an object of its fields. Register it in each plugin whose pages have forms. */
+export function parseForms(app) {
+  app.addContentTypeParser('application/x-www-form-urlencoded', { parseAs: 'string' }, (req, body, done) => done(null, Object.fromEntries(new URLSearchParams(body))))
+}
+
+/** Send a page that is about one person, so it must not sit in any cache. */
+export const sendPage = (reply, page, status = 200) => reply.code(status).type('text/html').header('Cache-Control', 'no-store').send(page)
+
+/** The foot of a page outside the marketing site: the legal pages alone, as the app's own footer has them (public/src/lib.js). */
+const APP_FOOT = `<footer class="foot">
+    <nav class="caps" aria-label="Footer"><a href="/privacy" target="_blank" rel="noopener">Privacy</a><a href="/terms" target="_blank" rel="noopener">Terms</a></nav>
+    <p>${SITE_NAME} is a study aid for after your games. It is not affiliated with or endorsed by chess.com or lichess.org.</p>
+    <p class="copy">${COPYRIGHT}</p>
+  </footer>`
+
+const shellHead = ({ title, extra = '', data = [] }) => `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${esc(title)} · ${SITE_NAME}</title>
+  <meta name="robots" content="noindex">
+  ${extra}${ICON_TAGS}
+  <script src="/theme.js"></script>
+  <link rel="stylesheet" href="/app.css">${data.map((d) => `\n  ${jsonLd(d)}`).join('')}
+</head>`
+
+/**
+ * A screen shown before the app itself: sign-in, the emailed link, consent and first-time setup. `body` is
+ * HTML for a centered card under the name. `share` is the title and description printed when the page's
+ * address is shared, and `script` a file of ours that helps the page along; a page works without it.
+ * `description` says what the page is for, in schema.org data: a WebPage about the app. It is for a screen
+ * with an address a stranger can open, which is one that has `share`. The screens behind a sign-in or an
+ * emailed link are not described, since nothing that reads the data can reach them.
+ */
+export function gatePage({ config, title, body, share, script, description }) {
+  const url = share && `${config.baseUrl}${share.path}`
+  const data = url && description ? [webPage({ config, url, name: `${title} · ${SITE_NAME}`, description, about: schemaIds(config).app })] : []
+  return `${shellHead({ title, data, extra: share ? `${shareTags({ config, url, ...share })}\n  ` : '' })}
+<body class="shell">
+  <div class="page gate"><main class="form">
+    <div class="head"><a class="brand" href="/" aria-label="${SITE_NAME}">Rank <em>&amp;</em> File</a><div class="tagline">${TAGLINE}</div></div>
+    ${body}
+  </main>${APP_FOOT}</div>${script ? `\n  <script src="${script}" defer></script>` : ''}
+</body>
+</html>`
+}
+
+/** The app's tabs, so an admin screen sits under the same masthead and leads back into the app. */
+const APP_TABS = [['missions', 'Missions'], ['openings', 'Openings'], ['games', 'Games'], ['settings', 'Settings']]
+
+/**
+ * An admin screen: the app's masthead with Settings marked, since that is where these screens are reached from.
+ * `sections` is [path, name] for each screen and `path` the one being shown.
+ */
+export function adminPage({ title, path, sections, email, body, date = new Date() }) {
+  const day = date.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })
+  return `${shellHead({ title })}
+<body class="shell">
+  <header class="mast">
+    <div class="dl caps"><span>${day}</span><span class="sp"></span><span>${esc(email)}</span></div>
+    <a class="brand" href="${APP_PATH}" aria-label="${SITE_NAME}">Rank <em>&amp;</em> File</a>
+    <div class="tagline">${TAGLINE}</div>
+    <nav class="tabs caps">${APP_TABS.map(([id, name]) => `<a class="tab${id === 'settings' ? ' on' : ''}" href="${APP_PATH}#${id}">${name}</a>`).join('')}</nav>
+  </header>
+  <div class="page"><main class="admin">
+    <p><a class="caps" href="${APP_PATH}#settings">← Settings</a></p>
+    <h2>Admin</h2>
+    <nav class="seg" aria-label="Admin screens">${sections.map(([href, name]) => `<a class="btn" href="${href}" aria-current="${href === path ? 'page' : 'false'}">${name}</a>`).join('')}</nav>
+    ${body}
+  </main>${APP_FOOT}</div>
+  <script src="/admin.js" defer></script>
 </body>
 </html>`
 }

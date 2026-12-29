@@ -9,6 +9,9 @@ export class View extends LitElement {
 
 /** Where the app lives; the marketing site has the root. Keep in step with services/site.js. */
 export const APP_PATH = '/app'
+/** Sign-in and the steps before the app opens: pages from the server, which sends each visitor to the right one. */
+export const LOGIN_PATH = '/login'
+export const WELCOME_PATH = '/welcome'
 
 /** The sites games are read from, in the order they are listed. Keep in step with services/sites.js. */
 export const SITES = [['chesscom', 'chess.com'], ['lichess', 'lichess.org']]

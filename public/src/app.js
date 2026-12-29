@@ -1,12 +1,11 @@
 import { html, nothing } from 'lit'
-import { APP_PATH, SITES, TAGLINE, View, api, ago, board, profileUrl, sideName, siteName, wordmark } from './lib.js'
+import { APP_PATH, LOGIN_PATH, SITES, TAGLINE, WELCOME_PATH, View, api, ago, board, profileUrl, sideName, siteName, wordmark } from './lib.js'
 import './missions.js'
 import './openings.js'
 import './settings.js'
 import './games.js'
 import './opening.js'
 import './account.js'
-import './admin.js'
 
 const TABS = [['missions', 'Missions'], ['openings', 'Openings'], ['games', 'Games'], ['settings', 'Settings']]
 const SYNC_EVERY_MS = 5 * 60 * 1000
@@ -22,7 +21,7 @@ class CbApp extends View {
     fresh: { state: true },
     version: { state: true },
     me: { state: true },
-    booted: { state: true },
+    down: { state: true },
   }
 
   constructor() {
@@ -37,33 +36,22 @@ class CbApp extends View {
     if (h.startsWith('opening-')) return { name: 'opening', id: h.slice(8) }
     // #map was the map's own screen before it moved to Openings; old links still land there.
     if (h === 'map') return { name: 'openings' }
-    // The admin screens, reached from Settings. The server refuses anyone who is not an admin.
-    if (h === 'admin' || h.startsWith('admin-')) return { name: 'admin', section: h === 'admin-users' ? 'users' : 'marketing' }
     // Anything else, the bare address included, opens on Missions.
     return { name: TABS.some(([t]) => t === h) ? h : 'missions' }
   }
 
   async connectedCallback() {
     super.connectedCallback()
-    // An emailed link arrives as #magic=<token> to sign in, or #confirm=<token> for a new address.
-    // Take it out of the address bar straight away.
-    const magic = location.hash.match(/^#(magic|confirm)=([\w-]+)$/)
-    const loginError = location.hash.match(/^#login-error=([\w-]+)$/)
-    if (magic || loginError) history.replaceState(null, '', APP_PATH)
-    this.magic = magic?.[2] ?? null
-    this.magicConfirms = magic?.[1] === 'confirm'
-    this.loginError = loginError?.[1] ?? null
-
     window.addEventListener('hashchange', () => (this.route = this.readRoute()))
-    window.addEventListener('cb-signed-out', () => { this.me = null; this.state = null })
+    // A session that has ended goes back to sign-in, which is a page from the server.
+    window.addEventListener('cb-signed-out', () => location.replace(LOGIN_PATH))
     this.addEventListener('cb-me', () => this.loadMe())
     this.addEventListener('cb-state', (e) => this.setState(e.detail.state, e.detail.fresh))
     this.addEventListener('cb-reload', (e) => (e.detail?.sync ? this.sync() : this.load()))
     // Keep "synced 3 min ago" honest, and pick up new games while the tab stays open.
     setInterval(() => this.requestUpdate(), 30_000)
     setInterval(() => this.ready && document.visibilityState === 'visible' && this.sync({ quiet: true }), SYNC_EVERY_MS)
-    if (!this.magic) await this.loadMe()
-    this.booted = true
+    await this.loadMe()
     this.afterCheckout()
   }
 
@@ -83,7 +71,10 @@ class CbApp extends View {
     }
   }
 
-  /** Signed in, consented and with an account to follow: the app itself can load. */
+  /**
+   * Signed in, consented and with an account to follow: the app itself can load. The server only sends this
+   * page to someone who is (routes/site.js), so anything else means that changed while the page was open.
+   */
   get ready() {
     return !!this.me && !this.me.needsConsent && !!this.me.username
   }
@@ -93,9 +84,12 @@ class CbApp extends View {
     try {
       this.me = await api('/api/me')
     } catch (err) {
-      this.me = null
-      if (err.status !== 401) this.notice = { err: true, text: `Could not reach Rank and File. ${err.message}` }
+      // Signed out is handled where the request is made (api in lib.js). Anything else is said here.
+      if (err.status !== 401) this.down = err.message
+      return
     }
+    // The steps before the app are the server's pages; /welcome shows whichever one is left.
+    if (!this.ready) return location.replace(WELCOME_PATH)
     if (this.ready && !wasReady) {
       await this.load()
       this.sync({ quiet: true })
@@ -239,8 +233,6 @@ class CbApp extends View {
     switch (this.route.name) {
       case 'settings':
         return html`<cb-settings .me=${this.me}></cb-settings>`
-      case 'admin':
-        return html`<cb-admin .section=${this.route.section}></cb-admin>`
       case 'games':
         return html`<cb-games .version=${this.version}></cb-games>`
       case 'opening':
@@ -253,12 +245,12 @@ class CbApp extends View {
   }
 
   render() {
-    if (this.magic) return html`<cb-magic .token=${this.magic} .signIn=${!this.magicConfirms}></cb-magic>`
-    if (!this.booted) return html`<div class="page"><p class="muted">Loading…</p></div>`
-    if (!this.me) return html`<cb-login .error=${this.loginError}></cb-login>`
-    if (this.me.needsConsent) return html`<cb-consent .me=${this.me}></cb-consent>`
-    if (!this.me.username) return html`<cb-welcome></cb-welcome>`
-    const tab = { opening: 'openings', admin: 'settings' }[this.route.name] ?? this.route.name
+    if (this.down && !this.me) {
+      return html`<div class="page"><p role="alert">Could not reach Rank and File. ${this.down}</p>
+        <p><button @click=${() => location.reload()}>Try again</button></p></div>`
+    }
+    if (!this.ready) return html`<div class="page"><p class="muted">Loading…</p></div>`
+    const tab = { opening: 'openings' }[this.route.name] ?? this.route.name
     return html`
       <header class="mast">
         <div class="dl caps">

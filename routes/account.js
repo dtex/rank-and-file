@@ -1,4 +1,4 @@
-// The signed-in user's own account: consent, email, data export and deletion.
+// The signed-in user's own account: email, data export and deletion. Consent is given on a page of its own (routes/welcome.js).
 import { CONSENT_TEXT, LINK_MINUTES, POLICY_VERSION, isEmail, normalizeEmail } from '../services/accounts.js'
 import { linkEmail } from '../services/mailer.js'
 import { describeAccounts, usernamesOf } from '../services/sites.js'
@@ -24,15 +24,6 @@ export default async function accountRoutes(app) {
       plan: planView(req.cb.plan),
       admin: req.cb.admin,
     }
-  })
-
-  app.post('/api/account/consent', async (req, reply) => {
-    const { age, terms, marketing } = req.body || {}
-    if (age !== true || terms !== true) {
-      return reply.code(400).send({ error: 'Confirm your age and accept the terms to use Rank and File.' })
-    }
-    if (!req.user.accepted_terms_at) await accounts.acceptTerms(req.user.id, { marketing: marketing === true })
-    return { ok: true }
   })
 
   app.put('/api/account/marketing', async (req) => {

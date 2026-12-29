@@ -4,7 +4,8 @@ import { readFileSync } from 'node:fs'
 import { recordVisit } from '../services/admin.js'
 import { ADVICE_WINDOW } from '../services/advice.js'
 import { FREE_OPENINGS } from '../services/missions.js'
-import { APP_PATH, BETA_PATH, ICON_TAGS, NAV, SITE_NAME, TAGLINE, WORKS_PATH, boardHtml, esc, faq, pipsHtml, schemaIds, shareTags, sitePage } from '../services/site.js'
+import { APP_PATH, BETA_PATH, ICON_TAGS, LOGIN_PATH, NAV, SITE_NAME, TAGLINE, WELCOME_PATH, WORKS_PATH, boardHtml, esc, faq, pipsHtml, schemaIds, sendPage, shareTags, sitePage } from '../services/site.js'
+import { hasUsername } from '../services/sites.js'
 import { EARLY_PLACES, EARLY_PRICE, FULL_PRICE, earlyPlaces, priceFor } from '../services/pricing.js'
 import { DEFAULT_SETTINGS } from '../services/store.js'
 import { TREE_FILE, targetFor } from '../services/tree.js'
@@ -19,8 +20,8 @@ const TARGET_MAX = targetFor(1)
 const TARGET_MIN = targetFor(99)
 const THRESHOLD = DEFAULT_SETTINGS.adviceThreshold
 
-/** What is printed beside the share card when the home page or the app is shared. */
-const SHARE = {
+/** What is printed beside the share card when the home page, the app or its sign-in page is shared. */
+export const SHARE = {
   title: 'A chess repertoire that grows one opening at a time',
   description: `${OPENINGS} openings on one map, uncovered as you play. ${SITE_NAME} tracks each mission against your own chess.com and lichess.org games.`,
 }
@@ -600,7 +601,7 @@ function pricing(config, onSale, offer) {
 }
 
 export default async function siteRoutes(app) {
-  const { config, billing, pool } = app.ctx
+  const { config, billing, pool, store } = app.ctx
   const html = (reply, page) => reply.type('text/html').header('Cache-Control', 'public, max-age=300').send(page)
   // The pages do not change while the server runs, so each is built once.
   const pages = { '/': home(config), '/features': features(config) }
@@ -631,15 +632,22 @@ export default async function siteRoutes(app) {
     return reply.code(204).send()
   })
 
-  // The app is one static page. Its icons and share tags are written in here, because they need the site's address.
+  // The app is one static page, sent only to someone who can use it: signed in, past the terms and with an account
+  // to follow. Everyone else goes to the page for the step they are on. Its icons and share tags are written in
+  // here, because they need the site's address.
   const appPage = readFileSync(new URL('../public/app.html', import.meta.url), 'utf8')
     .replace('<!-- head -->', `${shareTags({ config, url: `${config.baseUrl}${APP_PATH}`, ...SHARE })}\n  ${ICON_TAGS}`)
-  app.get(APP_PATH, async (req, reply) => reply.type('text/html').send(appPage))
+  app.get(APP_PATH, async (req, reply) => {
+    const user = await app.visitor(req, reply)
+    if (!user) return reply.redirect(LOGIN_PATH)
+    if (!user.accepted_terms_at || !hasUsername((await store.forUser(user.id).loadProgress()).settings)) return reply.redirect(WELCOME_PATH)
+    return sendPage(reply, appPage)
+  })
   app.get(`${APP_PATH}/`, async (req, reply) => reply.redirect(301, APP_PATH))
 
-  // The app is not disallowed here: it carries noindex, and sites that unfurl a shared link must be able to read its share card.
+  // The app is not disallowed here: it and the sign-in page it leads to carry noindex, and sites that unfurl a shared link must be able to read the share card.
   app.get('/robots.txt', async (req, reply) => reply.type('text/plain').send(
-    `User-agent: *\nDisallow: /api/\nDisallow: /auth/\n\nSitemap: ${config.baseUrl}/sitemap.xml\n`))
+    `User-agent: *\nDisallow: /api/\nDisallow: /auth/\nDisallow: /admin\n\nSitemap: ${config.baseUrl}/sitemap.xml\n`))
   app.get('/sitemap.xml', async (req, reply) => reply.type('application/xml').send(
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${
       [...NAV.map(([p]) => p), '/privacy', '/terms'].map((p) => `  <url><loc>${esc(config.baseUrl + p)}</loc></url>`).join('\n')}\n</urlset>\n`))

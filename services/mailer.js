@@ -1,7 +1,7 @@
 // Outgoing mail over SMTP. Built for Google Workspace's relay (smtp-relay.gmail.com),
 // but any SMTP server works: only the settings differ.
 import nodemailer from 'nodemailer'
-import { APP_PATH, SITE_NAME, TAGLINE } from './site.js'
+import { APP_PATH, LOGIN_PATH, SITE_NAME, TAGLINE } from './site.js'
 
 export function createMailer(config, log = console) {
   if (!config.smtp.host) {
@@ -48,11 +48,14 @@ const page = (title, inner, max) => `<!doctype html><html lang="en"><head><meta 
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:${max}px"><tr><td align="left">${inner}</td></tr></table>
 </td></tr></table></body></html>`
 
-/** The sign-in or confirm-address email, set as a short note. The token rides in the URL fragment, which is never sent to a server or logged. */
+/**
+ * The sign-in or confirm-address email, set as a short note. The link opens a page of ours with a button (routes/auth.js),
+ * so the token rides in the query string, which the app keeps out of its log (app.js).
+ */
 export function linkEmail({ baseUrl, token, purpose, minutes }) {
   const change = purpose === 'change_email'
-  // The app shows "remember me" for a sign-in link only, so the two kinds are told apart here.
-  const url = `${baseUrl}${APP_PATH}#${change ? 'confirm' : 'magic'}=${token}`
+  // The page offers "remember me" for a sign-in link only, so the two kinds are told apart here.
+  const url = `${baseUrl}${LOGIN_PATH}/${change ? 'confirm' : 'link'}?token=${token}`
   const subject = change ? 'Confirm your new email address for Rank and File' : 'Your Rank and File sign-in link'
   const lead = change ? 'Confirm this address to use it for your Rank and File account:' : 'Use this link to sign in to Rank and File:'
   const label = change ? 'Confirm this address' : 'Sign in to Rank and File'
