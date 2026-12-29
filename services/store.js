@@ -89,6 +89,26 @@ const toGame = (row) => (row.verdict ? { ...row.data, verdict: row.verdict } : r
 export function createStore(pool) {
   return {
     pool,
+    /**
+     * The next games for the chess engine, newest first across all users, as [{ userId, game }].
+     * A game is waiting when it is standard chess of at least `minPlies`, among its user's newest
+     * `perUser` such games, and has no reading at this `version` that covers all its moves.
+     * `userId` narrows it to one user's games.
+     */
+    async nextToAnalyse({ version, perUser, minPlies, limit = 20, userId = null }) {
+      const { rows } = await pool.query(
+        `select g.user_id, g.data from (
+           select user_id, uuid, data, ended_at, row_number() over (partition by user_id order by ended_at desc, uuid desc) as n
+           from games
+           where data->>'rules' = 'chess' and data->'customStart' is null and jsonb_array_length(data->'moves') >= $3
+             and ($5::uuid is null or user_id = $5)
+         ) g left join game_analysis a on a.user_id = g.user_id and a.uuid = g.uuid
+         where g.n <= $2 and (a.uuid is null or a.version < $1 or a.plies < jsonb_array_length(g.data->'moves'))
+         order by g.ended_at desc limit $4`,
+        [version, perUser, minPlies, limit, userId],
+      )
+      return rows.map((r) => ({ userId: r.user_id, game: r.data }))
+    },
     /** The storage of one user. */
     forUser(userId) {
       return {
@@ -147,6 +167,24 @@ export function createStore(pool) {
               await db.query('update games set verdict = $3 where user_id = $1 and uuid = $2', [userId, g.uuid, JSON.stringify(g.verdict)])
             }
           })
+        },
+        /** What the engine made of this user's newest `limit` games, as a Map of game uuid -> { evals, at }: `at` is when it was read. */
+        async loadAnalyses(limit = 400) {
+          const { rows } = await pool.query(
+            `select a.uuid, a.evals, a.analysed_at from game_analysis a join games g on g.user_id = a.user_id and g.uuid = a.uuid
+             where a.user_id = $1 order by g.ended_at desc limit $2`,
+            [userId, limit],
+          )
+          return new Map(rows.map((r) => [r.uuid, { evals: r.evals, at: r.analysed_at.getTime() }]))
+        },
+        /** Record the engine's reading of one game, replacing an older one. Nothing is written if the game has gone. */
+        async saveAnalysis(uuid, { version, plies, evals }) {
+          await pool.query(
+            `insert into game_analysis (user_id, uuid, version, plies, evals)
+             select $1, $2, $3, $4, $5 where exists (select 1 from games where user_id = $1 and uuid = $2)
+             on conflict (user_id, uuid) do update set version = excluded.version, plies = excluded.plies, evals = excluded.evals, analysed_at = now()`,
+            [userId, uuid, version, plies, JSON.stringify(evals)],
+          )
         },
         /** Delete every stored game and all progress. Used when a username changes. */
         async reset() {

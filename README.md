@@ -9,7 +9,7 @@ sharing a shell with `/privacy` and `/terms` (`services/site.js`). They are plai
 server, each with its questions and answers both on the page and as FAQPage data, plus
 `/robots.txt` and `/sitemap.xml`. The figures they quote are read from the code and `data/tree.json`.
 
-The app itself is one page at `/app`, drawn in the browser: Missions, Openings, Games and Settings. Every
+The app itself is one page at `/app`, drawn in the browser: Missions, Openings, Games, Slips and Tips, and Settings. Every
 other screen is a page the server writes, with plain forms that work without script:
 
 - `/login` signs in, and `/login/link` and `/login/confirm` are the pages an emailed link opens (`routes/auth.js`).
@@ -71,6 +71,31 @@ that the game ended too soon to judge, are left out of that game's score.
 A check can look as far as move 30, the part of each game that is stored. A game with fewer moves
 than a check needs is left out, never counted as a miss. That includes old games still kept to
 move 15.
+
+## Slips and Tips
+
+A chess engine reads the stored moves of each player's newest 300 games and marks every move that cost
+20 points or more of their chance of winning. The Slips and Tips screen adds those up by kind (a piece
+moved to where it is taken, a piece left under attack, a forced mate allowed and so on), most common
+first, with a tip for each kind, where in the game they fall and how losses ended. Everyone's games are
+read and everyone sees the figures and tips. Members can also open the slips themselves: the move
+played, the move the engine preferred and the position. The plan is in
+`design/03-mistakes-from-an-engine.md`.
+
+- **The engine** is Stockfish from the `stockfish` npm package (GPL-3.0), run as a separate process
+  (`services/stockfish.js`) at depth 12. `STOCKFISH_PATH` swaps in any other UCI engine.
+- **The worker** (`services/analysis.js`) runs inside the app, one game at a time, newest first across
+  all players. It is woken at start-up and after every sync and stops when nothing is waiting. There is
+  no list of jobs: a game is waiting when `game_analysis` has no up-to-date row for it. `ANALYSIS=off`
+  switches it off. Run one app process, or games are read twice.
+- **What is stored** is the engine's score and expected line for each position, not the mistakes. Those
+  are worked out when asked for (`services/mistakes.js`), so the rules that sort them can change without
+  reading any game again. Raise `ANALYSIS_VERSION` when the engine or depth changes, and every game is
+  read again.
+- **Who sees it:** admins only, until `SLIPS_SCREEN=everyone` is set. Before setting it, add the screen
+  to `/features`, and have the tips in `services/mistakes.js` reviewed by a strong player.
+- A game costs about half a second of one core on a recent Mac, so a new player's 300 games take about
+  three minutes there. Expect two to three times that on a small cloud VM.
 
 ## Running it
 

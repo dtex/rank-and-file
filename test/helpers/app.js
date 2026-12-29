@@ -9,7 +9,7 @@ export const uniqueEmail = (name = 'user') => `${name}-${randomUUID().slice(0, 8
 export async function testApp({ env = {}, fetchImpl, ...over } = {}) {
   const pool = await testPool()
   const config = loadConfig({
-    BASE_URL: 'http://localhost:3210', SESSION_SECRET: 'test-secret',
+    BASE_URL: 'http://localhost:3210', SESSION_SECRET: 'test-secret', ANALYSIS: 'off',
     GOOGLE_CLIENT_ID: 'g-id', GOOGLE_CLIENT_SECRET: 'g-secret', GITHUB_CLIENT_ID: 'h-id', GITHUB_CLIENT_SECRET: 'h-secret', ...env,
   })
   const mail = []

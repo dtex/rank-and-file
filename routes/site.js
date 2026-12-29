@@ -103,9 +103,9 @@ const FEATURES_FAQ = [
   ['Why did one of my games not count?',
     `The game log gives a reason for every game. The usual ones are that your opponent left the line before the opening was reached, that you left it yourself, that the game ended too early, or that its time control is switched off in your settings.`],
   ['Does Rank and File use a chess engine?',
-    `No. Rank and File does not run an engine on your games or rate individual moves. It checks whether a game reached an opening position and whether your moves matched that opening's written ideas.`],
+    `Yes, but only after a game is over. Rank and File runs the Stockfish engine over the first 30 moves of your finished games to find the moves that cost you most. Missions and advice scores do not use it: they check whether a game reached an opening position and whether your moves matched that opening's written ideas.`],
   ['What data does Rank and File keep, and can I delete it?',
-    `Rank and File keeps your email address, your chess.com and lichess.org usernames, the opening moves and results of your finished games, and your progress. It has no passwords, no advertising and no analytics trackers. In Settings you can download everything held about you or delete your account at once.`],
+    `Rank and File keeps your email address, your chess.com and lichess.org usernames, the first 30 moves and the results of your finished games, a chess engine's evaluation of those moves, and your progress. It has no passwords, no advertising and no analytics trackers. In Settings you can download everything held about you or delete your account at once.`],
 ]
 
 const PRICING_FAQ = [

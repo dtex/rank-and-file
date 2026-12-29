@@ -47,6 +47,8 @@ if (config.production) {
 try {
   await app.listen({ port, host })
   console.log(`\nRank and File is running at ${config.baseUrl}\n`)
+  // Carry on with any games the chess engine had not reached when the app last stopped.
+  app.ctx.analysis?.wake()
 } catch (err) {
   app.log.error(err)
   process.exit(1)

@@ -21,7 +21,7 @@
     "popularity": "node tools/openings/popularity.js",
     "connect-gcloud": "gcloud compute ssh saas-app-1 --zone us-central1-a --tunnel-through-iap --project rank-and-file-515518",
     "connect-ssh": "ssh -i ~/.ssh/google_compute_engine donovan@34.72.80.17",
-    "deploy": "npm run build && gcloud compute scp --recurse --tunnel-through-iap --zone us-central1-a --project rank-and-file-515518 app.js start.js package.json package-lock.json data migrations public routes scripts services saas-app-1:/srv/rankandfile && gcloud compute ssh saas-app-1 --zone us-central1-a --tunnel-through-iap --project rank-and-file-515518 --command 'pm2 restart rankandfile'"
+    "deploy": "npm run build && gcloud compute scp --recurse --tunnel-through-iap --zone us-central1-a --project rank-and-file-515518 app.js start.js package.json package-lock.json data migrations public routes scripts services saas-app-1:/srv/rankandfile && gcloud compute ssh saas-app-1 --zone us-central1-a --tunnel-through-iap --project rank-and-file-515518 --command 'cd /srv/rankandfile && npm ci --omit=dev && pm2 restart rankandfile'"
   },
   "engines": {
     "node": ">=20.0.0"
@@ -35,6 +35,7 @@
     "lit": "^3.2.0",
     "nodemailer": "^10.6.1",
     "pg": "^8.23.1",
+    "stockfish": "^19.0.2",
     "stripe": "^23.2.0"
   },
   "devDependencies": {
