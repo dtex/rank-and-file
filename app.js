@@ -6,11 +6,13 @@ import fastifyCookie from '@fastify/cookie'
 import fastifyRateLimit from '@fastify/rate-limit'
 import fastifyStatic from '@fastify/static'
 import { createAccounts } from './services/accounts.js'
+import { createAnalysis } from './services/analysis.js'
 import { createBilling } from './services/billing.js'
 import { loadConfig } from './services/config.js'
 import { loadPlan } from './services/entitlement.js'
 import { createMailer } from './services/mailer.js'
 import { createStore } from './services/store.js'
+import { createEngine } from './services/stockfish.js'
 import accountRoutes from './routes/account.js'
 import authRoutes, { SESSION_COOKIE, sessionCookie } from './routes/auth.js'
 import billingRoutes, { stripeWebhook } from './routes/billing.js'
@@ -28,7 +30,7 @@ const ROOT = path.dirname(fileURLToPath(import.meta.url))
 /** Paths a signed-in user may use before finishing the consent step. */
 const BEFORE_CONSENT = ['/api/me', '/api/account']
 
-export function buildApp({ pool, config = loadConfig(), fetchImpl = fetch, mailer, stripe, logger = true } = {}) {
+export function buildApp({ pool, config = loadConfig(), fetchImpl = fetch, mailer, stripe, engine, logger = true } = {}) {
   const app = Fastify({
     trustProxy: config.trustProxy,
     // Query strings can carry sign-in codes and tokens, so they stay out of the log.
@@ -38,8 +40,11 @@ export function buildApp({ pool, config = loadConfig(), fetchImpl = fetch, maile
   const accounts = createAccounts(pool, { secret: config.sessionSecret })
   stripe ??= config.stripe.secretKey ? new Stripe(config.stripe.secretKey) : null
   const billing = createBilling({ pool, config, stripe })
+  // The chess engine reads games in the background. It starts when woken: at boot (start.js) and after each sync.
+  const analysis = config.analysis.on ? createAnalysis({ store, engine: engine ?? createEngine({ path: config.analysis.enginePath }), log: app.log }) : null
+  app.addHook('onClose', async () => analysis?.stop())
   app.decorate('ctx', {
-    pool, store, accounts, billing, config, fetchImpl,
+    pool, store, accounts, billing, config, fetchImpl, analysis,
     mailer: mailer ?? createMailer(config, app.log),
     // Deleting an account also removes the customer at Stripe, ending any subscription.
     beforeDelete: (user) => billing.forget(user),
@@ -116,7 +121,9 @@ export function buildApp({ pool, config = loadConfig(), fetchImpl = fetch, maile
       const user = await app.visitor(req, reply)
       if (!user) return reply.code(401).send({ error: 'Sign in to continue.' })
       req.user = user
-      req.cb = { store: store.forUser(user.id), fetchImpl, plan: await loadPlan(pool, user, { billing: billing.enabled }), admin: app.isAdmin(user) }
+      const admin = app.isAdmin(user)
+      // `slips`: whether this user is shown the Slips and Tips screen yet.
+      req.cb = { store: store.forUser(user.id), fetchImpl, plan: await loadPlan(pool, user, { billing: billing.enabled }), admin, slips: admin || config.slipsFor === 'everyone' }
       if (!user.accepted_terms_at && !BEFORE_CONSENT.some((p) => req.url.startsWith(p))) {
         return reply.code(403).send({ error: 'Accept the terms to continue.', needsConsent: true })
       }

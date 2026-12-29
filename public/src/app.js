@@ -4,10 +4,11 @@ import './missions.js'
 import './openings.js'
 import './settings.js'
 import './games.js'
+import './slips.js'
 import './opening.js'
 import './account.js'
 
-const TABS = [['missions', 'Missions'], ['openings', 'Openings'], ['games', 'Games'], ['settings', 'Settings']]
+const TABS = [['missions', 'Missions'], ['openings', 'Openings'], ['games', 'Games'], ['slips', 'Slips and Tips'], ['settings', 'Settings']]
 const SYNC_EVERY_MS = 5 * 60 * 1000
 /** How long after a sync the masthead says when it was, before it offers to check again. */
 const SYNC_FRESH_S = 10 * 60
@@ -235,6 +236,10 @@ class CbApp extends View {
         return html`<cb-settings .me=${this.me}></cb-settings>`
       case 'games':
         return html`<cb-games .version=${this.version}></cb-games>`
+      case 'slips':
+        // Not everyone has this screen yet; without it the address opens Missions.
+        if (!this.state.slips) return html`<cb-missions .state=${this.state}></cb-missions>`
+        return html`<cb-slips .version=${this.version} .plan=${this.state.plan}></cb-slips>`
       case 'opening':
         return html`<cb-opening .openingId=${this.route.id} .version=${this.version}></cb-opening>`
       case 'openings':
@@ -260,7 +265,7 @@ class CbApp extends View {
         </div>
         ${wordmark('#missions')}
         <div class="tagline">${TAGLINE}</div>
-        <nav class="tabs caps">${TABS.map(([id, label]) => html`<a class="tab ${tab === id ? 'on' : ''}" href="#${id}">${label}</a>`)}</nav>
+        <nav class="tabs caps">${TABS.filter(([id]) => id !== 'slips' || this.state?.slips).map(([id, label]) => html`<a class="tab ${tab === id ? 'on' : ''}" href="#${id}">${label}</a>`)}</nav>
       </header>
       ${this.notice
         ? html`<div class="notice ${this.notice.err ? 'err' : ''}" role="status"><span>${this.notice.text}</span><span class="sp"></span>

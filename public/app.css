@@ -225,6 +225,18 @@ table { border-collapse: collapse; width: 100%; font-size: 15px; }
 th, td { text-align: left; padding: 8px 14px 8px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
 th { color: var(--muted); white-space: nowrap; border-bottom: 1px solid var(--ink); border-top: 3px solid var(--ink); padding-top: 7px; }
 td.nw { white-space: nowrap; }
+/* Slips and Tips */
+.heads { margin: 14px 0 0; padding-left: 20px; display: grid; gap: 4px; font-size: 18px; max-width: 40em; }
+.tip { margin: 4px 0 6px; max-width: 44em; color: var(--muted); }
+.tip .kicker { margin-right: 6px; }
+.sliptip { max-width: 40em; }
+.sliplist { font-size: 14px; }
+.sliplist th { border-top: 0; }
+.slipfig { display: flex; gap: 18px; align-items: flex-start; flex-wrap: wrap; margin: 8px 0; }
+.slipfig .board { --sq: 30px; margin: 3px; }
+.slipfig figcaption { max-width: 22em; }
+.slipcols { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px 40px; margin-top: 28px; }
+.slipcols .eyebrow { margin-bottom: 6px; }
 /* the admin screens */
 .figs td.n, .figs th.n { text-align: right; font-variant-numeric: tabular-nums; }
 .admin > .seg { margin-top: 14px; }

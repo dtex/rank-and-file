@@ -55,6 +55,10 @@ export function loadConfig(env = process.env) {
       dataLocation: env.DATA_LOCATION || '',
       governingLaw: env.GOVERNING_LAW || '',
     },
+    // The chess engine that reads games in the background (services/analysis.js). ANALYSIS=off leaves it idle.
+    analysis: { on: env.ANALYSIS !== 'off', enginePath: env.STOCKFISH_PATH || '' },
+    // Who is shown the Slips and Tips screen: admins only until SLIPS_SCREEN=everyone.
+    slipsFor: env.SLIPS_SCREEN === 'everyone' ? 'everyone' : 'admins',
     mailFrom: env.MAIL_FROM || 'Rank and File <no-reply@localhost>',
   }
 }

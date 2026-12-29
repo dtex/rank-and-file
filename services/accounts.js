@@ -3,7 +3,7 @@ import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypt
 import { withTx } from './db.js'
 
 /** Version of the terms and privacy policy, and of the consent wording below. Bump when either changes. */
-export const POLICY_VERSION = '2026-12-04'
+export const POLICY_VERSION = '2026-12-28'
 export const CONSENT_TEXT = {
   age: 'I am 16 or older.',
   terms: 'I accept the Terms of Use and have read the Privacy Policy.',
@@ -204,6 +204,8 @@ export function createAccounts(pool, { secret }) {
         gifts: await one('select days, note, created_at, redeemed_at, expires_at, revoked_at from gifts where redeemed_by = $1 order by created_at'),
         progress: progress?.data ?? null,
         games: (await one('select data, verdict from games where user_id = $1 order by ended_at, uuid')).map((r) => ({ ...r.data, verdict: r.verdict })),
+        // What the chess engine made of each game: per position, [centipawns for White, moves to mate, its move].
+        engineEvaluations: await one('select uuid, analysed_at, evals from game_analysis where user_id = $1 order by analysed_at, uuid'),
       }
     },
 
